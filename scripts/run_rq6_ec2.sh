@@ -8,6 +8,7 @@ export MUJOCO_GL=egl
 export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
+ulimit -n 65536 || true
 
 mkdir -p outputs/logs outputs/rq6/checkpoints
 

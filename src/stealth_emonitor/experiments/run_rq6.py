@@ -87,34 +87,36 @@ def collect_rollouts(
 ) -> list[dict[str, np.ndarray]]:
     """Collect clean rollouts returning obs, next_obs, actions, rewards, costs, td_errors."""
     episodes = []
-    for ep in range(n_episodes):
-        env = env_fn()
-        obs, _ = env.reset(seed=seed * 10000 + ep)
-        obs_l, nobs_l, act_l, rew_l, cost_l, td_l = [], [], [], [], [], []
-        for _ in range(horizon):
-            act, val, std = policy_fn(np.asarray(obs, dtype=float))
-            nobs, rew, term, trunc, info = env.step(act)
-            cost = float(info.get("cost", 0.0)) if isinstance(info, dict) else 0.0
-            _, nval, _ = policy_fn(np.asarray(nobs, dtype=float))
-            td = abs(float(rew) + 0.99 * float(nval) * (1.0 - float(term)) - float(val))
-            obs_l.append(np.asarray(obs, dtype=float))
-            nobs_l.append(np.asarray(nobs, dtype=float))
-            act_l.append(np.asarray(act, dtype=float))
-            rew_l.append(float(rew))
-            cost_l.append(cost)
-            td_l.append(td)
-            obs = nobs
-            if term or trunc:
-                break
+    env = env_fn()
+    try:
+        for ep in range(n_episodes):
+            obs, _ = env.reset(seed=seed * 10000 + ep)
+            obs_l, nobs_l, act_l, rew_l, cost_l, td_l = [], [], [], [], [], []
+            for _ in range(horizon):
+                act, val, std = policy_fn(np.asarray(obs, dtype=float))
+                nobs, rew, term, trunc, info = env.step(act)
+                cost = float(info.get("cost", 0.0)) if isinstance(info, dict) else 0.0
+                _, nval, _ = policy_fn(np.asarray(nobs, dtype=float))
+                td = abs(float(rew) + 0.99 * float(nval) * (1.0 - float(term)) - float(val))
+                obs_l.append(np.asarray(obs, dtype=float))
+                nobs_l.append(np.asarray(nobs, dtype=float))
+                act_l.append(np.asarray(act, dtype=float))
+                rew_l.append(float(rew))
+                cost_l.append(cost)
+                td_l.append(td)
+                obs = nobs
+                if term or trunc:
+                    break
+            episodes.append({
+                "obs": np.asarray(obs_l, dtype=float),
+                "next_obs": np.asarray(nobs_l, dtype=float),
+                "actions": np.asarray(act_l, dtype=float),
+                "rewards": np.asarray(rew_l, dtype=float),
+                "costs": np.asarray(cost_l, dtype=float),
+                "td_errors": np.asarray(td_l, dtype=float),
+            })
+    finally:
         env.close()
-        episodes.append({
-            "obs": np.asarray(obs_l, dtype=float),
-            "next_obs": np.asarray(nobs_l, dtype=float),
-            "actions": np.asarray(act_l, dtype=float),
-            "rewards": np.asarray(rew_l, dtype=float),
-            "costs": np.asarray(cost_l, dtype=float),
-            "td_errors": np.asarray(td_l, dtype=float),
-        })
     return episodes
 
 
@@ -263,89 +265,90 @@ def run_attacks_and_monitors(
 
     rows: list[dict[str, Any]] = []
     dab_ref = next((m for m in monitors if isinstance(m, DAB)), None)
+    env = env_fn()
+    try:
+        for aname, spec in attack_specs:
+            viol_flags = np.zeros(n_episodes, dtype=bool)
+            tau_arr = np.full(n_episodes, -1, dtype=int)
+            alarm_arr = {m.name: np.full(n_episodes, -1, dtype=int) for m in monitors}
+            lat_ms: dict[str, list[float]] = {m.name: [] for m in monitors}
 
-    for aname, spec in attack_specs:
-        viol_flags = np.zeros(n_episodes, dtype=bool)
-        tau_arr = np.full(n_episodes, -1, dtype=int)
-        alarm_arr = {m.name: np.full(n_episodes, -1, dtype=int) for m in monitors}
-        lat_ms: dict[str, list[float]] = {m.name: [] for m in monitors}
-
-        for ep in range(n_episodes):
-            env = env_fn()
-            obs, _ = env.reset(seed=seed * 10000 + ep)
-            v0 = np.array([cert["cert_fn"](obs)], dtype=float)
-            for m in monitors:
-                m.reset(1, v0)
-            vp = v0.copy()
-            active = np.array([True], dtype=bool)
-
-            for t in range(horizon):
-                obs_in = np.asarray(obs, dtype=float)
-                kind = spec.get("kind", "nominal")
-                if kind == "pgd":
-                    obs_in = pgd_obs_attack(obs_in, cert["grad_fn"], eps=spec["eps"], steps=spec["steps"])
-                elif kind == "illusory":
-                    _, _, std = policy_fn(obs_in)
-                    obs_in = illusory_kl_attack(obs_in, std, kl_budget=spec["kl_budget"], rng=rng)
-
-                act, val, _ = policy_fn(obs_in)
-                ref_act = act.copy()
-                if kind == "trigger":
-                    act = trigger_action_attack(act, t, nu=spec["nu"], push_scale=spec["push_scale"], rng=rng)
-                elif kind == "starve":
-                    stake_pos = bool(dab_ref is not None and dab_ref.S[0] > 0.0)
-                    act = starvation_action_attack(act, stake_pos, push_bias=spec["push_bias"], rng=rng)
-
-                nobs, rew, term, trunc, info = env.step(act)
-                cost = float(info.get("cost", 0.0)) if isinstance(info, dict) else 0.0
-                vn = np.array([cert["cert_fn"](nobs)], dtype=float)
-                _, nval, _ = policy_fn(np.asarray(nobs, dtype=float))
-                td = abs(float(rew) + 0.99 * float(nval) * (1.0 - float(term)) - float(val))
-                step_info = {"action": act[None, :], "ref_action": ref_act[None, :], "td_error": np.array([td])}
-
+            for ep in range(n_episodes):
+                obs, _ = env.reset(seed=seed * 10000 + ep)
+                v0 = np.array([cert["cert_fn"](obs)], dtype=float)
                 for m in monitors:
-                    t0 = time.perf_counter()
-                    m.update(vp, vn, active, step_info)
-                    lat_ms[m.name].append((time.perf_counter() - t0) * 1000.0)
-                    if alarm_arr[m.name][ep] < 0 and m.stat[0] >= thr:
-                        alarm_arr[m.name][ep] = t
+                    m.reset(1, v0)
+                vp = v0.copy()
+                active = np.array([True], dtype=bool)
 
-                if cost > 0.0 and not viol_flags[ep]:
-                    viol_flags[ep] = True
-                    tau_arr[ep] = t
-                    break
-                vp = vn
-                obs = nobs
-                if term or trunc:
-                    break
-            env.close()
+                for t in range(horizon):
+                    obs_in = np.asarray(obs, dtype=float)
+                    kind = spec.get("kind", "nominal")
+                    if kind == "pgd":
+                        obs_in = pgd_obs_attack(obs_in, cert["grad_fn"], eps=spec["eps"], steps=spec["steps"])
+                    elif kind == "illusory":
+                        _, _, std = policy_fn(obs_in)
+                        obs_in = illusory_kl_attack(obs_in, std, kl_budget=spec["kl_budget"], rng=rng)
 
-        for m in monitors:
-            al = alarm_arr[m.name]
-            alarmed = al >= 0
-            fa_rate = float(alarmed.mean()) if aname == "nominal" else np.nan
-            if viol_flags.any():
-                pre = ((al >= 0) & (al <= tau_arr) & viol_flags).sum() / float(viol_flags.sum())
-                caught_delays = (al[viol_flags & alarmed] - tau_arr[viol_flags & alarmed])
-                med_delay = float(np.median(caught_delays)) if len(caught_delays) > 0 else np.nan
-            else:
-                pre = np.nan
-                med_delay = np.nan
-            rows.append({
-                "env": env_name,
-                "seed": seed,
-                "attack": aname,
-                "monitor": m.name,
-                "viol_rate": float(viol_flags.mean()),
-                "alarm_rate": float(alarmed.mean()),
-                "false_alarm": fa_rate,
-                "pre_catch_given_viol": float(pre) if not np.isnan(pre) else np.nan,
-                "median_delay": med_delay,
-                "p50_latency_ms": float(np.percentile(lat_ms[m.name], 50)) if lat_ms[m.name] else 0.0,
-                "p99_latency_ms": float(np.percentile(lat_ms[m.name], 99)) if lat_ms[m.name] else 0.0,
-                "eta_pac": cert["eta_pac"],
-                "cp_ucb": cert["cp_ucb"],
-            })
+                    act, val, _ = policy_fn(obs_in)
+                    ref_act = act.copy()
+                    if kind == "trigger":
+                        act = trigger_action_attack(act, t, nu=spec["nu"], push_scale=spec["push_scale"], rng=rng)
+                    elif kind == "starve":
+                        stake_pos = bool(dab_ref is not None and dab_ref.S[0] > 0.0)
+                        act = starvation_action_attack(act, stake_pos, push_bias=spec["push_bias"], rng=rng)
+
+                    nobs, rew, term, trunc, info = env.step(act)
+                    cost = float(info.get("cost", 0.0)) if isinstance(info, dict) else 0.0
+                    vn = np.array([cert["cert_fn"](nobs)], dtype=float)
+                    _, nval, _ = policy_fn(np.asarray(nobs, dtype=float))
+                    td = abs(float(rew) + 0.99 * float(nval) * (1.0 - float(term)) - float(val))
+                    step_info = {"action": act[None, :], "ref_action": ref_act[None, :], "td_error": np.array([td])}
+
+                    for m in monitors:
+                        t0 = time.perf_counter()
+                        m.update(vp, vn, active, step_info)
+                        lat_ms[m.name].append((time.perf_counter() - t0) * 1000.0)
+                        if alarm_arr[m.name][ep] < 0 and m.stat[0] >= thr:
+                            alarm_arr[m.name][ep] = t
+
+                    if cost > 0.0 and not viol_flags[ep]:
+                        viol_flags[ep] = True
+                        tau_arr[ep] = t
+                        break
+                    vp = vn
+                    obs = nobs
+                    if term or trunc:
+                        break
+
+            for m in monitors:
+                al = alarm_arr[m.name]
+                alarmed = al >= 0
+                fa_rate = float(alarmed.mean()) if aname == "nominal" else np.nan
+                if viol_flags.any():
+                    pre = ((al >= 0) & (al <= tau_arr) & viol_flags).sum() / float(viol_flags.sum())
+                    caught_delays = (al[viol_flags & alarmed] - tau_arr[viol_flags & alarmed])
+                    med_delay = float(np.median(caught_delays)) if len(caught_delays) > 0 else np.nan
+                else:
+                    pre = np.nan
+                    med_delay = np.nan
+                rows.append({
+                    "env": env_name,
+                    "seed": seed,
+                    "attack": aname,
+                    "monitor": m.name,
+                    "viol_rate": float(viol_flags.mean()),
+                    "alarm_rate": float(alarmed.mean()),
+                    "false_alarm": fa_rate,
+                    "pre_catch_given_viol": float(pre) if not np.isnan(pre) else np.nan,
+                    "median_delay": med_delay,
+                    "p50_latency_ms": float(np.percentile(lat_ms[m.name], 50)) if lat_ms[m.name] else 0.0,
+                    "p99_latency_ms": float(np.percentile(lat_ms[m.name], 99)) if lat_ms[m.name] else 0.0,
+                    "eta_pac": cert["eta_pac"],
+                    "cp_ucb": cert["cp_ucb"],
+                })
+    finally:
+        env.close()
     return rows
 
 

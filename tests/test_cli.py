@@ -40,10 +40,11 @@ def test_export_refuses_synthetic(tmp_path):
     assert not (tmp_path / "exp" / "results" / "rq1_kl_vs_violation.csv").exists()
 
 
-def test_rq6_refuses_without_dependencies(tmp_path):
+def test_rq6_refuses_without_dependencies(tmp_path, monkeypatch):
     import pytest
 
     from stealth_emonitor.experiments.run_rq6 import RQ6Unavailable
+    monkeypatch.setattr("stealth_emonitor.experiments.run_rq6.check_dependencies", lambda: ["safety_gymnasium"])
     with pytest.raises(RQ6Unavailable):
         main(["run", "--config", str(ROOT / "configs/synthetic_demo.yaml"), "--rq", "rq6",
               "--out", str(tmp_path), "--run-id", "r6"])
