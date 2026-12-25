@@ -1,0 +1,24 @@
+ & \multicolumn{4}{c}{Nav-2D, $V{=}h$: $\eps=0.0457$, $\eps/\alpha=0.91$} & \multicolumn{4}{c}{Nav-3D, $V{=}h$: $\eps=0.162$, $\eps/\alpha=3.2$}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Monitor & FA$\downarrow$ & $h$-tr.$\uparrow$ & $\theta{=}4\uparrow$ & $\theta{=}16\uparrow$ & FA$\downarrow$ & $h$-tr.$\uparrow$ & $\theta{=}4\uparrow$ & $\theta{=}16\uparrow$\\
+{\scriptsize KL (nats)/violation (\%)} & {\scriptsize --} & {\scriptsize 3.05/100} & {\scriptsize 0.50/31} & {\scriptsize 4.69/77} & {\scriptsize --} & {\scriptsize 1.81/100} & {\scriptsize 1.10/73} & {\scriptsize 5.65/99}\\
+\midrule
+Direct~\cite{cao2026anytime} & 4.2\,$\pm$\,0.5 & \textbf{27.8\,$\pm$\,3.2} & \textbf{51.7\,$\pm$\,2.8} & \textbf{94.7\,$\pm$\,0.7} & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0\\
+DAB~\cite{cao2026anytime} & 0.0\,$\pm$\,0.0 & 0.3\,$\pm$\,0.2 & 1.0\,$\pm$\,0.7 & 1.7\,$\pm$\,0.7 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0\\
+U-L~\cite{giacobbe2026runtime} & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0\\
+T-L~\cite{giacobbe2026runtime} & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0\\
+CC-Mix (ours) & 0.2\,$\pm$\,0.2 & 0.2\,$\pm$\,0.1 & 0.1\,$\pm$\,0.2 & 0.0\,$\pm$\,0.0 & 0.2\,$\pm$\,0.1 & 0.0\,$\pm$\,0.1 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0\\
+LR-Mix (ours, model) & 1.2\,$\pm$\,0.2 & 17.7\,$\pm$\,1.0 & 31.0\,$\pm$\,3.3 & 94.2\,$\pm$\,0.9 & 1.3\,$\pm$\,0.5 & \textbf{5.2\,$\pm$\,1.0} & \textbf{11.9\,$\pm$\,1.8} & \textbf{87.4\,$\pm$\,1.2}\\
+\midrule
+ & \multicolumn{4}{c}{LQR, $V{=}h$: $\eps=0.00558$, $\eps/\alpha=0.11$} & \multicolumn{4}{c}{LQR, $V{=}\cosh$: $\eps=0.163$, $\eps/\alpha=3.3$}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Monitor & FA$\downarrow$ & $h$-tr.$\uparrow$ & $\theta{=}10\uparrow$ & $\theta{=}40\uparrow$ & FA$\downarrow$ & $h$-tr.$\uparrow$ & $\theta{=}10\uparrow$ & $\theta{=}40\uparrow$\\
+{\scriptsize KL (nats)/violation (\%)} & {\scriptsize --} & {\scriptsize 3.62/63} & {\scriptsize 0.38/8} & {\scriptsize 5.40/28} & {\scriptsize --} & {\scriptsize 3.62/63} & {\scriptsize 4.77/82} & {\scriptsize 17.71/100}\\
+\midrule
+Direct~\cite{cao2026anytime} & 3.9\,$\pm$\,0.4 & \textbf{100.0\,$\pm$\,0.0} & \textbf{100.0\,$\pm$\,0.0} & \textbf{100.0\,$\pm$\,0.0} & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0\\
+DAB~\cite{cao2026anytime} & 1.0\,$\pm$\,0.4 & 46.7\,$\pm$\,2.1 & 64.7\,$\pm$\,9.3 & 81.5\,$\pm$\,2.2 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0\\
+U-L~\cite{giacobbe2026runtime} & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.2\,$\pm$\,0.2 & 18.5\,$\pm$\,0.5 & 40.9\,$\pm$\,2.5 & \textbf{100.0\,$\pm$\,0.0}\\
+T-L~\cite{giacobbe2026runtime} & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.0\,$\pm$\,0.0 & 0.2\,$\pm$\,0.2 & 16.6\,$\pm$\,0.7 & 38.8\,$\pm$\,3.7 & \textbf{100.0\,$\pm$\,0.0}\\
+CC-Mix (ours) & 0.7\,$\pm$\,0.3 & 97.5\,$\pm$\,0.5 & 77.3\,$\pm$\,1.1 & 32.8\,$\pm$\,2.1 & 0.0\,$\pm$\,0.0 & 3.8\,$\pm$\,1.0 & 14.8\,$\pm$\,0.9 & 100.0\,$\pm$\,0.1\\
+LR-Mix (ours, model) & 1.8\,$\pm$\,0.5 & \textbf{100.0\,$\pm$\,0.0} & \textbf{100.0\,$\pm$\,0.0} & \textbf{100.0\,$\pm$\,0.0} & 3.7\,$\pm$\,0.9 & \textbf{100.0\,$\pm$\,0.0} & \textbf{100.0\,$\pm$\,0.0} & \textbf{100.0\,$\pm$\,0.0}\\
+\bottomrule

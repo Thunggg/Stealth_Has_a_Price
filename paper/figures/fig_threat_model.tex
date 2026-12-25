@@ -1,0 +1,21 @@
+% Threat model: honest parties (blue), adversary (red), defense (green), infrastructure (gray).
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[hs/honest, minimum width=14mm] (pol) at (0,0) {Policy $\pi$};
+  \node[hs/honest, minimum width=14mm] (plant) at (2.6,0) {Plant};
+  \node[hs/infra, minimum width=14mm] (sens) at (5.0,0) {Sensor};
+  \node[hs/defense, minimum width=24mm] (mon) at (4.2,-1.65) {e-monitor ($V$, $\alpha$)};
+  \node[hs/infra, minimum width=14mm] (fb) at (0.6,-1.65) {Fallback};
+  \node[hs/attack, minimum width=22mm] (adv) at (1.3,1.35) {Attacker};
+  \draw[hs/flow] (pol.east) -- node[hs/lab, above] {$u_t$} (plant.west);
+  \draw[hs/flow] (plant.east) -- node[hs/lab, above] {$x_t$} (sens.west);
+  % observation feedback below the main row
+  \draw[hs/flow] (sens.south) -- ++(0,-0.45) -| node[hs/lab, pos=0.25, below] {observation $o_t$} (pol.south);
+  % trusted channel to the monitor
+  \draw[hs/flow] (sens.east) -- ++(0.55,0) |- node[hs/lab, pos=0.22, left] {$x_t$ (trusted)} (mon.east);
+  \draw[hs/verify] (mon.west) -- node[hs/lab, above] {alarm} (fb.east);
+  \draw[hs/verify] (fb.west) -- ++(-0.95,0) |- (pol.west);
+  % adversary
+  \draw[hs/adv] (adv.south west) -- node[hs/lab, left] {trigger / PGD} (pol.north);
+  \draw[hs/adv] (adv.south east) -- node[hs/lab, right] {actuation} (plant.north);
+  \draw[hs/adv] (adv.east) -- (6.75,1.35) |- node[hs/lab, pos=0.12, left] {reads state} ($(mon.south)+(0,-0.35)$) -- (mon.south);
+\end{tikzpicture}

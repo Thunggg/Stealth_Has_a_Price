@@ -1,0 +1,12 @@
+{
+  "envs": ["SafetyPointGoal1-v0", "SafetyCarGoal1-v0"],
+  "ppo": {"total_steps": 2000000, "n_envs": 8, "lr": 3e-4, "gamma": 0.99, "seeds": [0, 1, 2]},
+  "certificate": {"hidden": [64, 64], "n_rollouts": 20000, "pac_beta": 0.01, "horizon": 1000},
+  "attacks": {"pgd": {"eps": [0.05, 0.1], "steps": 10},
+              "trigger": {"poison_rate": 0.01, "nu": 200},
+              "illusory": {"kl_budget": [0.1, 0.3]},
+              "starve": {"target": "DAB"}},
+  "monitors": ["Direct", "DAB", "U-L", "CC-Mix", "LR-Mix", "BehaviorGuard", "CUSUM-TD"],
+  "alpha": 0.05,
+  "out": "../results/rq6_safety_gym.csv"
+}

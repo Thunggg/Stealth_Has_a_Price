@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stealth_emonitor"
+version = "0.1.0"
+description = "Certificate-calibrated e-monitors against adaptive attackers (anonymous artifact)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "pandas>=2.0",
+  "pyyaml>=6.0",
+  "matplotlib>=3.7",
+  "gymnasium>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4", "mypy>=1.8", "types-PyYAML"]
+gpu = ["torch>=2.1", "stable-baselines3>=2.2", "safety-gymnasium>=1.0"]
+
+[project.scripts]
+stealth-emonitor = "stealth_emonitor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["_backup", "_paper_src", "outputs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E741", "B023", "E501"]
+
+[tool.mypy]
+ignore_missing_imports = true
+check_untyped_defs = false
+warn_unused_ignores = false

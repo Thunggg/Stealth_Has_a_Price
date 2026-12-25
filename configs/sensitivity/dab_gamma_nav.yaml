@@ -1,0 +1,5 @@
+# Sensitivity of RQ3 on Nav-2D to DAB memory (complements ablation dab_gamma).
+inherit: ../default.yaml
+result_type: real_experiment
+rq3: {cases: [[nav2d, h]]}
+sensitivity: {key: monitors.dab.gamma, values: [0.8, 0.92, 0.98], rq: rq3}

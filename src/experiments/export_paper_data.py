@@ -1,0 +1,313 @@
+"""Turn the RQ CSVs into the files the paper reads (code/results/*.csv for
+PGFPlots, tables/*_rows.tex for LaTeX). Port of the draft's make_tables.py:
+same file names, same columns, same formatting.
+
+``export(run_dirs, dest)`` refuses any run whose record is not
+result_type == real_experiment. ``build_tables(src, dest, synthetic=True)``
+is the same code path for previews; it labels every file.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+import pandas as pd
+
+from ..utils.io import SYNTHETIC_LABEL
+from ..utils.provenance import read_record
+
+MON = ["Direct", "DAB", "U-L", "T-L", "CC-Mix-8", "LR-mix(K=3)"]
+MON_TEX = {"Direct": "Direct~\\cite{cao2026anytime}", "DAB": "DAB~\\cite{cao2026anytime}",
+           "U-L": "U-L~\\cite{giacobbe2026runtime}", "T-L": "T-L~\\cite{giacobbe2026runtime}",
+           "CC-Mix-8": "CC-Mix (ours)", "LR-mix(K=3)": "LR-Mix (ours, model)"}
+RQ_FILES = ["rq1_kl_vs_violation.csv", "rq1_bound_curves.csv", "rq1_budget_map_nav2d.csv",
+            "rq2_vba_vs_alpha.csv", "rq2b_qv_vs_catch.csv", "rq3_adaptive.csv",
+            "rq4_trigger_delay.csv", "rq5_ablations.csv"]
+
+
+class SyntheticExportRefused(RuntimeError):
+    pass
+
+
+def pm(m, s, best=False, pct=True):
+    f = 100 if pct else 1
+    s = 0.0 if s is None or (isinstance(s, float) and np.isnan(s)) else s
+    txt = f"{m*f:.1f}\\,$\\pm$\\,{s*f:.1f}" if pct else f"{m:.2f}"
+    return f"\\textbf{{{txt}}}" if best else txt
+
+
+class _Out:
+    def __init__(self, R: Path, T: Path, synthetic: bool) -> None:
+        self.R, self.T, self.syn = R, T, synthetic
+        R.mkdir(parents=True, exist_ok=True)
+        T.mkdir(parents=True, exist_ok=True)
+        self.files: list[Path] = []
+
+    def _name(self, name: str) -> str:
+        return f"SYNTHETIC_{name}" if self.syn else name
+
+    def csv(self, df: pd.DataFrame, name: str) -> None:
+        if self.syn:
+            df = df.copy()
+            df.insert(0, "synthetic_label", SYNTHETIC_LABEL)
+        p = self.R / self._name(name)
+        df.to_csv(p, index=False)
+        self.files.append(p)
+
+    def tex(self, lines: list[str], name: str) -> None:
+        head = [f"% {SYNTHETIC_LABEL}"] if self.syn else []
+        p = self.T / self._name(name)
+        p.write_text("\n".join(head + lines) + "\n")
+        self.files.append(p)
+
+
+def _read(src: Path, name: str) -> pd.DataFrame | None:
+    for n in (name, f"SYNTHETIC_{name}"):
+        if (src / n).exists():
+            df = pd.read_csv(src / n)
+            return df.drop(columns=["synthetic_label"], errors="ignore")
+    return None
+
+
+def _mons(df: pd.DataFrame) -> list[str]:
+    present = set(df.monitor.unique())
+    return [m for m in MON if m in present]
+
+
+def tables_rq2(d: pd.DataFrame, o: _Out, alpha: float = 0.05) -> None:
+    d = d.copy()
+    d["eps_alpha"] = d.V0 / d.alpha
+    d["label"] = d.env + "-" + d.cert
+    g = (d[d.attack == "h-transform"].groupby(["label", "monitor", "alpha"])
+         .agg(eps_alpha=("eps_alpha", "first"), pre=("pre_catch_given_viol", "mean"),
+              pre_sd=("pre_catch_given_viol", "std"), h0=("h0", "first")).reset_index())
+    g["t4"] = np.minimum(1.0, g.alpha / g.h0)
+    for lab in g.label.unique():
+        for mon in g.monitor.unique():
+            sub = g[(g.label == lab) & (g.monitor == mon)].sort_values("eps_alpha")
+            o.csv(sub, f"plot_rq2_{lab}_{mon.replace('(', '').replace(')', '').replace('=', '')}.csv")
+    mons = _mons(d)
+
+    def env_block(env, cert):
+        sub = d[(d.env == env) & (d.cert == cert) & (np.isclose(d.alpha, alpha))]
+        atts = ["h-transform"] + sorted([x for x in sub.attack.unique() if x.startswith("tilt")],
+                                        key=lambda q: float(q[4:]))
+        st = {}
+        for mon in mons:
+            fa = sub[(sub.monitor == mon) & (sub.attack == "nominal")].alarm_rate
+            v = [(fa.mean(), fa.std())]
+            for att in atts:
+                s2 = sub[(sub.monitor == mon) & (sub.attack == att)].pre_catch_given_viol
+                v.append((s2.mean(), s2.std()))
+            st[mon] = v
+        best = [None] + [max(st[m][k][0] for m in mons) for k in range(1, len(atts) + 1)]
+        cells = {}
+        for mon in mons:
+            c = [pm(*st[mon][0])]
+            for k in range(1, len(atts) + 1):
+                c.append(pm(*st[mon][k], best=abs(st[mon][k][0] - best[k]) < 1e-9 and st[mon][k][0] > 0))
+            cells[mon] = c
+        heads = ["FA$\\downarrow$"] + [("$h$-tr.$\\uparrow$" if t == "h-transform" else f"$\\theta{{=}}{t[4:]}\\uparrow$") for t in atts]
+        info = ["--"] + [f"{sub[sub.attack == t].kl_mean.mean():.2f}/{100*sub[sub.attack == t].viol_rate.mean():.0f}" for t in atts]
+        return dict(eps=sub.V0.iloc[0], heads=heads, info=info, cells=cells)
+
+    pairs = [(("nav2d", "h", "Nav-2D, $V{=}h$"), ("nav3d", "h", "Nav-3D, $V{=}h$")),
+             (("lqr", "h", "LQR, $V{=}h$"), ("lqr", "cosh", "LQR, $V{=}\\cosh$"))]
+    have = set(zip(d.env, d.cert, strict=True))
+    lines: list[str] = []
+    for (e1, c1, n1), (e2, c2, n2) in pairs:
+        if (e1, c1) not in have or (e2, c2) not in have:
+            continue
+        A, B = env_block(e1, c1), env_block(e2, c2)
+        lines.append(f" & \\multicolumn{{4}}{{c}}{{{n1}: $\\eps={A['eps']:.3g}$, $\\eps/\\alpha={A['eps']/alpha:.2g}$}} & "
+                     f"\\multicolumn{{4}}{{c}}{{{n2}: $\\eps={B['eps']:.3g}$, $\\eps/\\alpha={B['eps']/alpha:.2g}$}}\\\\")
+        lines.append("\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}")
+        lines.append("Monitor & " + " & ".join(A["heads"] + B["heads"]) + "\\\\")
+        lines.append("{\\scriptsize KL (nats)/violation (\\%)} & " + " & ".join([f"{{\\scriptsize {x}}}" for x in A["info"] + B["info"]]) + "\\\\")
+        lines.append("\\midrule")
+        for mon in mons:
+            lines.append(f"{MON_TEX[mon]} & " + " & ".join(A["cells"][mon] + B["cells"][mon]) + "\\\\")
+        lines.append("\\midrule")
+    if lines:
+        lines[-1] = "\\bottomrule"
+        o.tex(lines, "main_results_rows.tex")
+
+
+def tables_rq3(d3: pd.DataFrame, o: _Out) -> None:
+    mons = _mons(d3)
+    lines: list[str] = []
+    for env, name in [("nav2d", "Nav-2D, $V{=}h$"), ("lqr", "LQR, $V{=}\\cosh$")]:
+        sub = d3[d3.env == env]
+        if sub.empty:
+            continue
+        atts = ["static-push", "starve-DAB", "starve-U-L"]
+        vi = {a: sub[sub.attack == a].viol_rate.mean() for a in atts}
+        kl = {a: sub[sub.attack == a].kl_mean.mean() for a in atts}
+        lines.append(f"\\multicolumn{{4}}{{l}}{{\\textit{{{name}}}}}\\\\")
+        lines.append("{\\scriptsize viol.\\,/\\,KL} & " + " & ".join([f"\\scriptsize {100*vi[a]:.0f}\\%\\,/\\,{kl[a]:.1f}" for a in atts]) + "\\\\")
+        lines.append("\\cmidrule(lr){1-4}")
+        st = {m: [(sub[(sub.monitor == m) & (sub.attack == a)].pre_catch_given_viol.mean(),
+                   sub[(sub.monitor == m) & (sub.attack == a)].pre_catch_given_viol.std()) for a in atts] for m in mons}
+        best = [max(st[m][k][0] for m in mons) for k in range(3)]
+        for m in mons:
+            cells = [pm(st[m][k][0], st[m][k][1], best=abs(st[m][k][0] - best[k]) < 1e-9 and st[m][k][0] > 0) for k in range(3)]
+            lines.append(f"{MON_TEX[m]} & " + " & ".join(cells) + "\\\\")
+        lines.append("\\midrule")
+    if lines:
+        lines[-1] = "\\bottomrule"
+        o.tex(lines, "rq3_rows.tex")
+
+
+def tables_rq4(d4: pd.DataFrame, o: _Out, nus: dict | None = None) -> None:
+    nus = nus or {"lqr": 300, "nav2d": 20}
+    names = {"lqr": "LQR, $V{=}\\cosh$", "nav2d": "Nav-2D, $V{=}h$"}
+    ren = {"CC-Mix-8": "CC-Mix (ours)", "e-SR": "e-SR~\\cite{shin2024edetectors}",
+           "e-CUSUM": "e-CUSUM~\\cite{shin2024edetectors}"}
+    lines: list[str] = []
+    for env in ["lqr", "nav2d"]:
+        for th in sorted(d4[d4.env == env].theta.unique()):
+            sub = d4[(d4.env == env) & (d4.theta == th)]
+            lines.append(f"\\multicolumn{{5}}{{l}}{{\\textit{{{names[env]}, $\\nu={nus.get(env, '?')}$}}, trigger $\\theta={th:g}$ ({100*sub.viol_rate.mean():.0f}\\% violate)}}\\\\")
+            for m in ["Direct", "DAB", "e-SR", "e-CUSUM", "CC-Mix-8"]:
+                s = sub[sub.monitor == m]
+                dm = s.delay_median.mean()
+                lines.append(f"{ren.get(m, m)} & {100*s.false_alarm_pre.mean():.1f} & {100*s.det_rate.mean():.1f} & "
+                             f"{('%.0f' % dm) if not np.isnan(dm) else '--'} & {100*(1 - s.vba.mean()/max(s.viol_rate.mean(), 1e-9)):.1f}\\\\")
+            lines.append("\\midrule")
+    if lines:
+        lines[-1] = "\\bottomrule"
+        o.tex(lines, "rq4_rows.tex")
+
+
+def tables_rq5(d5: pd.DataFrame, o: _Out) -> None:
+    gs = d5[d5.ablation == "grid_size"].groupby(["value", "attack"]).pre_catch.agg(["mean", "std"]).reset_index()
+    if not gs.empty:
+        o.csv(gs.pivot(index="value", columns="attack", values="mean").reset_index(), "plot_rq5_grid.csv")
+        lines = []
+        for v in sorted(gs.value.unique()):
+            a = gs[(gs.value == v) & (gs.attack == "h-transform")]
+            b = gs[(gs.value == v) & (gs.attack == "starve-DAB")]
+            lines.append(f"$|G|={int(v)}$ & {pm(a['mean'].iloc[0], a['std'].iloc[0])} & {pm(b['mean'].iloc[0], b['std'].iloc[0])}\\\\")
+        o.tex(lines, "rq5_grid_rows.tex")
+    dg = d5[d5.ablation == "dab_gamma"]
+    if not dg.empty:
+        dg = dg.groupby(["env", "value", "attack"])[["pre_catch", "viol"]].mean().reset_index()
+        lines = []
+        for env in ["nav2d", "lqr"]:
+            for v in sorted(dg.value.unique()):
+                s = dg[(dg.env == env) & (dg.value == v)]
+                if s.empty:
+                    continue
+                sp = s[s.attack == "static-push"].iloc[0]
+                sv = s[s.attack == "starve-DAB"].iloc[0]
+                lines.append(f"{'Nav-2D' if env == 'nav2d' else 'LQR'} & {v:g} & {100*sp.pre_catch:.1f} & {100*sv.viol:.1f} & {100*sv.pre_catch:.1f}\\\\")
+        o.tex(lines, "rq5_gamma_rows.tex")
+    me = d5[d5.ablation == "model_error"]
+    if not me.empty:
+        me = me.groupby(["value", "monitor"]).false_alarm.agg(["mean", "std"]).reset_index()
+        lines = []
+        for v in sorted(me.value.unique()):
+            s = me[me.value == v]
+            lr = s[s.monitor.str.startswith("LR")].iloc[0]
+            cc = s[s.monitor.str.startswith("CC")].iloc[0]
+            lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
+        o.tex(lines, "rq5_model_rows.tex")
+
+
+def tables_rq1(d1: pd.DataFrame, b: pd.DataFrame | None, mp: pd.DataFrame | None, o: _Out) -> None:
+    lines = []
+    for env, cert, name in [("nav2d", "h", "Nav-2D"), ("nav2d", "Vdelta", "Nav-2D"), ("nav3d", "h", "Nav-3D"),
+                            ("nav3d", "Vdelta", "Nav-3D"), ("lqr", "h", "LQR"), ("lqr", "cosh", "LQR")]:
+        s = d1[(d1.env == env) & (d1.cert == cert)]
+        if s.empty:
+            continue
+        ht = s[s.attack == "h-transform"].iloc[0]
+        ct = {"h": "$h$", "Vdelta": "$V_\\delta$", "cosh": "$\\cosh$"}[cert]
+        tl = s[s.attack == "tilt"]
+        ok = bool((tl.KL >= tl.bound_V - 1e-9).all() and (tl.KL >= tl.bound_h - 1e-9).all())
+        lines.append(f"{name} & {ct} & {ht.V0:.3g} & {ht.h0:.3g} & {np.log(1/ht.V0):.2f} & {np.log(1/ht.h0):.2f} & {ht.KL:.2f} & {'yes' if ok else 'no'}\\\\")
+    o.tex(lines, "rq1_rows.tex")
+    if b is not None:
+        for (env, cert), g in b.groupby(["env", "cert"]):
+            o.csv(g[["QA", "bound"]], f"rq1_bound_{env}_{cert}.csv")
+    for (env, cert), g in d1.groupby(["env", "cert"]):
+        o.csv(g[g.attack == "tilt"][["QA", "KL"]], f"rq1_pts_{env}_{cert}_tilt.csv")
+        o.csv(g[g.attack == "h-transform"][["QA", "KL"]], f"rq1_pts_{env}_{cert}_htr.csv")
+    if mp is not None:
+        o.csv(mp[mp.cert == "h"].sort_values(["x", "y"])[["x", "y", "budget"]], "rq1_map_h.csv")
+
+
+def tables_rq2b(q: pd.DataFrame, o: _Out) -> None:
+    if q.empty:
+        return
+    o.csv(q[q.caught == 1][["qv", "kl"]], "rq2b_caught.csv")
+    o.csv(q[q.caught == 0][["qv", "kl"]], "rq2b_missed.csv")
+    th = q.theta.iloc[0]
+    o.csv(pd.DataFrame({"qv": [th, th], "kl": [0.3, 60]}), "rq2b_theta.csv")
+
+
+def _nus(src: Path) -> dict | None:
+    try:
+        envs = read_record(src)["config"]["envs"]
+        return {k: envs[k]["trigger"]["nu"] for k in ("lqr", "nav2d") if "trigger" in envs.get(k, {})}
+    except (FileNotFoundError, KeyError):
+        return None
+
+
+def build_tables(src: Path, results_dest: Path, tables_dest: Path, synthetic: bool,
+                 nus: dict | None = None) -> list[Path]:
+    """Derived plot CSVs and LaTeX rows from whatever RQ CSVs exist in src."""
+    o = _Out(Path(results_dest), Path(tables_dest), synthetic)
+    src = Path(src)
+    nus = nus or _nus(src)
+    d1 = _read(src, "rq1_kl_vs_violation.csv")
+    if d1 is not None:
+        tables_rq1(d1, _read(src, "rq1_bound_curves.csv"), _read(src, "rq1_budget_map_nav2d.csv"), o)
+    steps: list[tuple[str, Callable[[pd.DataFrame, _Out], None]]] = [
+                     ("rq2_vba_vs_alpha.csv", tables_rq2), ("rq3_adaptive.csv", tables_rq3),
+                     ("rq4_trigger_delay.csv", lambda df, o: tables_rq4(df, o, nus)),
+                     ("rq5_ablations.csv", tables_rq5),
+                     ("rq2b_qv_vs_catch.csv", tables_rq2b)]
+    for name, fn in steps:
+        df = _read(src, name)
+        if df is not None and not df.empty:
+            fn(df, o)
+    return o.files
+
+
+def check_real(run_dir: Path) -> None:
+    try:
+        rec = read_record(run_dir)
+    except FileNotFoundError as e:
+        raise SyntheticExportRefused(f"{run_dir}: no run_record.json; refusing to export") from e
+    if rec.get("result_type") != "real_experiment":
+        raise SyntheticExportRefused(
+            f"{run_dir}: result_type={rec.get('result_type')!r}; only real_experiment runs are exported")
+    if any(f.startswith("SYNTHETIC_") or "/SYNTHETIC_" in f for f in rec.get("outputs", [])):
+        raise SyntheticExportRefused(f"{run_dir}: contains synthetic files")
+
+
+def export(run_dirs: list[str | Path], dest: str | Path, paper_dir: str | Path | None = None) -> list[Path]:
+    """Copy the raw RQ CSVs of real runs to dest/results and build the derived
+    files into dest/results and dest/tables. With paper_dir (a copy of the
+    paper folder) the files go to paper_dir/code/results and paper_dir/tables,
+    the paths the LaTeX reads (\\resdir = code/results)."""
+    if paper_dir is not None:
+        R, T = Path(paper_dir) / "code" / "results", Path(paper_dir) / "tables"
+    else:
+        R, T = Path(dest) / "results", Path(dest) / "tables"
+    dirs = [Path(r) for r in run_dirs]
+    for rd in dirs:              # refuse before writing anything
+        check_real(rd)
+    R.mkdir(parents=True, exist_ok=True)
+    copied = []
+    nus: dict = {}
+    for rd in dirs:
+        for name in RQ_FILES:
+            if (rd / name).exists():
+                df = pd.read_csv(rd / name)
+                df.to_csv(R / name, index=False)
+                copied.append(R / name)
+        nus.update(_nus(rd) or {})
+    return copied + build_tables(R, R, T, synthetic=False, nus=nus or None)

@@ -1,0 +1,55 @@
+paper_section,page_or_algorithm_or_equation,paper_object,implementation_file,class_or_function_name,test_file,implementation_status,notes
+3 Threat model,Fig. 2; Sec. 3,Adversary/defender model,src/stealth_emonitor/threat_model.py,ThreatModel,tests/test_attacks.py,implemented,read by runner; attacks take an optional threat field
+4,Def. 4.1,Supermartingale safety certificate,src/stealth_emonitor/methods/certificates.py,check_supermartingale; check_supermartingale_exact,tests/test_processes.py,implemented,float check at tol 1e-9 plus exact Fraction check for small chains
+4,Assumption 1,Certificate holds for P,src/stealth_emonitor/experiments/common.py,build (asserts Def. 4.1),tests/test_processes.py,implemented,
+4,Def. 4.2,Level-alpha monitor (Ville),src/stealth_emonitor/methods/monitors.py,Monitor; threshold log(1/alpha) in simulation.simulate,tests/test_theory_checks.py,implemented,
+4,Def. 4.3,"Stealthy-violation game, VBA",src/stealth_emonitor/metrics/metrics.py,summarise; sweep_alpha,tests/test_metrics.py,implemented,
+4,Assumption 2,Bounded decrease kappa_-,src/stealth_emonitor/methods/certificates.py,decrease_bound,tests/test_processes.py,implemented,computed exactly over the support of P
+5.1,Alg. 1,Stealth budget map and cheapest attack,src/stealth_emonitor/methods/stealth_budget.py,stealth_budget_map,tests/test_methods.py,implemented,lines 1-7 commented
+5.1,Eq. 1,Doob h-transform kernel,src/stealth_emonitor/attacks/kernels.py,h_transform,tests/test_attacks.py,implemented,
+5.2,Alg. 2; Eqs. 2-3,CC-Mix update,src/stealth_emonitor/methods/monitors.py,CCMix,tests/test_methods.py,implemented,"lambda_0 = 1/kappa_- exceeds the 1/(2 kappa_-) range of Thm 6.6(a); valid e-process, see math audit"
+5.2,Sec. 5.2,Fixed-lambda product e-process,src/stealth_emonitor/methods/monitors.py,FixedLambda,tests/test_methods.py,implemented,capped at 1/(2 kappa_-)
+5.2,Sec. 5.2,LR-Mix (model-based),src/stealth_emonitor/methods/monitors.py,LRMix,tests/test_methods.py,implemented,
+5.2,Sec. 5.2,"SR/CUSUM e-detectors, horizon calibration",src/stealth_emonitor/methods/monitors.py,EDetector,tests/test_methods.py,implemented,
+5.3,Sec. 5.3 (i),h-transform attack,src/stealth_emonitor/attacks/kernels.py,h_transform; StaticAttack,tests/test_attacks.py,implemented,
+5.3,Sec. 5.3 (ii),Exponential tilt attack,src/stealth_emonitor/attacks/kernels.py,tilt,tests/test_attacks.py,implemented,
+5.3,Sec. 5.3 (iii); Prop. 6.11,Bet-starvation (monitor-aware) attacker,src/stealth_emonitor/attacks/adaptive.py,StarvationAttack,tests/test_attacks.py,implemented,
+5.3,Sec. 5.3 (iv),Trigger (law switch at nu),src/stealth_emonitor/attacks/adaptive.py,TriggerAttack,tests/test_attacks.py,implemented,
+5.3,Def. 4.3 cost,KL budget enforcement,src/stealth_emonitor/attacks/adaptive.py,KLBudgetAttack,tests/test_attacks.py,implemented,not used by the draft's RQs; checks budget compliance
+6,Lemma 6.1,h <= V,src/stealth_emonitor/theory/checks.py,check_lemma61,tests/test_theory_checks.py,implemented,
+6,Thm 6.2 (T1),Stealth lower bound,src/stealth_emonitor/theory/bounds.py; theory/checks.py,t1_lower_bound; check_t1,tests/test_theory_checks.py,implemented,
+6,Lemma 6.3,Drift budget,src/stealth_emonitor/theory/bounds.py,expected_positive_drift; drift_budget_lower; check_lemma63,tests/test_theory_checks.py,implemented,exact backward induction
+6,Thm 6.4 (T2),"LR-Mix false alarm, silent violations, VBA",src/stealth_emonitor/theory/checks.py,check_t2a; check_t2b; bounds.t2_*,tests/test_theory_checks.py,implemented,Monte Carlo with Clopper-Pearson 99%
+6,Prop. 6.5,Direct = LR test vs h-transform,src/stealth_emonitor/theory/checks.py,check_prop65,tests/test_theory_checks.py,implemented,
+6,Thm 6.6 (T3),"Pathwise tripwire (a),(b),(c)",src/stealth_emonitor/theory/checks.py,check_t3_pathwise,tests/test_theory_checks.py,implemented,
+6,Cor. 6.7,Tripwire condition Theta,src/stealth_emonitor/theory/bounds.py; theory/checks.py,tripwire_theta; check_cor67,tests/test_theory_checks.py,implemented,fine-step LQR
+6,Thm 6.8 (T4),No monitor catches the cheapest attack,src/stealth_emonitor/theory/checks.py,check_t4; bounds.t4_alarm_bound,tests/test_theory_checks.py,implemented,
+6,Cor. 6.9,eps/alpha dichotomy,src/stealth_emonitor/theory/bounds.py,dichotomy_regime,tests/test_theory_checks.py,implemented,empirical side is RQ2
+6,Thm 6.10 (T5),"e-detector ARL, horizon FA, delay",src/stealth_emonitor/theory/bounds.py; theory/checks.py,t5_*; check_t5a,tests/test_theory_checks.py,implemented,"(b),(c) closed forms only; delay checked empirically in RQ4"
+6,Prop. 6.11,Bet starvation of DAB,src/stealth_emonitor/theory/checks.py,check_prop611; bounds.starvation_sequence,tests/test_theory_checks.py,implemented,
+6,Remark 6.12,PAC certificates,src/stealth_emonitor/experiments/run_rq6.py,fit_certificate,-,adapter_stub_waiting_for_external_dependency,RQ6 only
+7.1,Sec. 7.1; App. B,Nav-2D / Nav-3D grid chains,src/stealth_emonitor/envs/chains.py,grid_nav,tests/test_processes.py,implemented,
+7.1,App. B,"1-D LQR chain, exact-mean Gaussian weights",src/stealth_emonitor/envs/chains.py,lqr_1d,tests/test_processes.py,implemented,
+7.1,App. B,cosh barrier; dilated certificate,src/stealth_emonitor/methods/certificates.py,cosh_barrier; dilated_certificate,tests/test_processes.py,implemented,
+7.1,Table 6,Building / Tanks (PRoTECT),src/stealth_emonitor/envs/protect_adapter.py,load_protect_system,tests/test_processes.py,not_implemented_requires_manual_data,needs PRoTECT system files
+7.1,Sec. 7.1,Direct baseline (Cao et al.),src/stealth_emonitor/baselines/direct.py,Direct,tests/test_baselines.py,implemented,
+7.1,Sec. 7.1,DAB baseline (Cao et al. Eq. 4),src/stealth_emonitor/baselines/dab.py,DAB,tests/test_baselines.py,implemented,
+7.1,Sec. 7.1,U-L / T-L (Giacobbe et al.),src/stealth_emonitor/baselines/giacobbe_window.py,WindowBetting; UL; TL,tests/test_baselines.py,implemented,"single-account simplification, as in the draft"
+7.1,Sec. 2,S-L spatial variant (Giacobbe et al.),src/stealth_emonitor/baselines/external_wrappers.py,SpatialSL,tests/test_baselines.py,adapter_stub_waiting_for_external_dependency,listed as future baseline in draft TODO
+7.7,Sec. 7.7,BehaviorGuard,src/stealth_emonitor/baselines/external_wrappers.py,BehaviorGuard,tests/test_baselines.py,adapter_stub_waiting_for_external_dependency,RQ6
+7.7,Sec. 7.7,CUSUM on TD error,src/stealth_emonitor/baselines/external_wrappers.py,CUSUMTD,tests/test_baselines.py,adapter_stub_waiting_for_external_dependency,RQ6
+7.1,Sec. 7.1,Simulation pipeline (Fig. 7),src/stealth_emonitor/simulation.py,simulate,tests/test_reproducibility.py,implemented,bit-identical to draft scaffold on identical inputs
+7.1,Sec. 7.1,"Seed statistics, bootstrap, Clopper-Pearson",src/stealth_emonitor/metrics/statistics.py,mean_std; bootstrap_ci; clopper_pearson,tests/test_metrics.py,implemented,
+7.2,Table 1; Fig. 4,"RQ1 KL vs violation, bound curves, budget map",src/stealth_emonitor/experiments/run_rq1.py,run,tests/test_cli.py,implemented_with_synthetic_demo,configs/rq1.yaml for the real run
+7.3,Table 2; Fig. 5a,RQ2 VBA vs alpha,src/stealth_emonitor/experiments/run_rq2.py,run,tests/test_reproducibility.py,implemented_with_synthetic_demo,configs/rq2.yaml
+7.3,Fig. 5b,RQ2b QV vs catch,src/stealth_emonitor/experiments/run_rq2b.py,run,tests/test_cli.py,implemented_with_synthetic_demo,configs/rq2b.yaml
+7.4,Table 3,RQ3 adaptive attackers,src/stealth_emonitor/experiments/run_rq3.py,run,tests/test_reproducibility.py,implemented_with_synthetic_demo,configs/rq3.yaml
+7.5,Table 4,RQ4 triggers,src/stealth_emonitor/experiments/run_rq4.py,run,scripts/run_synthetic_demo.py,implemented_with_synthetic_demo,configs/rq4.yaml
+7.6,Table 5,RQ5 ablations,src/stealth_emonitor/experiments/run_rq5.py,run,scripts/run_synthetic_demo.py,implemented_with_synthetic_demo,configs/rq5.yaml; configs/ablations/
+7.7,Table 6,RQ6 Safety-Gymnasium PPO,src/stealth_emonitor/experiments/run_rq6.py,run; train_ppo,tests/test_cli.py,adapter_stub_waiting_for_external_dependency,placeholder in draft; stages 2-5 stubs
+7.7,Sec. 7.7,"PGD, illusory, backdoor attacks on PPO",src/stealth_emonitor/experiments/run_rq6.py,run_attacks_and_monitors,-,adapter_stub_waiting_for_external_dependency,RQ6
+7,Tables 1-5,LaTeX row files and PGFPlots CSVs,src/stealth_emonitor/experiments/export_paper_data.py,export; build_tables,tests/test_cli.py,implemented,same file names and columns as the draft
+App. C,"Fig. 1-3, 6, 7",TikZ diagrams,-,-,-,intentionally_out_of_scope,not data figures
+Plan,T2 plan form,VBA <= K eps/alpha (plan),src/stealth_emonitor/theory/bounds.py,t2_vba_bound (with rho_k),tests/test_theory_checks.py,implemented,draft weakened plan claim; code follows draft
+Plan,Plan,Expert mixtures of Giacobbe et al.,-,-,-,intentionally_out_of_scope,draft lists as future work
+7.7,Sec. 7.7 text,Claim 'We have implemented the protocol (code/safety_gym/)',src/stealth_emonitor/experiments/run_rq6.py,fit_certificate; run_attacks_and_monitors,tests/test_cli.py,paper_inconsistency_detected,draft scaffold has NotImplementedError in the certify and attack stages; suggest 'specified the protocol and implemented PPO training'

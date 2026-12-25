@@ -1,0 +1,40 @@
+PY ?= python
+.PHONY: install test lint typecheck demo theory reproduce-rq1 reproduce-rq2 reproduce-rq2b reproduce-rq3 \
+        reproduce-rq4 reproduce-rq5 reproduce-rq6 reproduce-all export anonymous-archive clean
+
+install:
+	$(PY) -m pip install -e ".[dev]"
+
+test:
+	$(PY) -m pytest -q
+
+lint:
+	ruff check .
+
+typecheck:
+	mypy src
+
+theory:
+	$(PY) -m stealth_emonitor theory-checks
+
+demo:
+	$(PY) scripts/run_synthetic_demo.py
+
+reproduce-rq1 reproduce-rq2 reproduce-rq2b reproduce-rq3 reproduce-rq4 reproduce-rq5 reproduce-rq6:
+	$(PY) -m stealth_emonitor run --config configs/$(subst reproduce-,,$@).yaml --out outputs --run-id $(subst reproduce-,,$@)
+
+reproduce-all:
+	bash scripts/run_all_ec2.sh 3
+
+export:
+	$(PY) scripts/export_for_paper.py --input outputs/rq1 outputs/rq2 outputs/rq2b outputs/rq3 outputs/rq4 outputs/rq5 --dest paper_export
+
+anonymous-archive:
+	rm -f stealth_emonitor_anonymous.zip
+	zip -rq stealth_emonitor_anonymous.zip . -x '_backup/*' '_paper_src/*' 'outputs/*' '.git/*' '*.egg-info/*' \
+	    '*/__pycache__/*' '.pytest_cache/*' '.ruff_cache/*' '.mypy_cache/*' 'paper_export/*' '*.zip'
+	mkdir -p outputs && touch outputs/.gitkeep && zip -q stealth_emonitor_anonymous.zip outputs/.gitkeep
+	@echo "wrote stealth_emonitor_anonymous.zip"
+
+clean:
+	rm -rf outputs/synthetic_demo .pytest_cache .ruff_cache .mypy_cache

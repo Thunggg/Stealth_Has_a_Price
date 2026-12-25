@@ -1,0 +1,5 @@
+# Sensitivity of RQ3 to the starvation push strength on LQR (not in the draft).
+inherit: ../default.yaml
+result_type: real_experiment
+rq3: {cases: [[lqr, cosh]]}
+sensitivity: {key: envs.lqr.starve.push, values: [10, 20, 40], rq: rq3}

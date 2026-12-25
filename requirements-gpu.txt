@@ -1,0 +1,7 @@
+# RQ6 only (Safety-Gymnasium). Install on a GPU host; not needed for RQ1-RQ5.
+# Versions below are minimums, not tested here: pin them on the EC2 host after
+# a successful install (pip freeze > requirements-gpu.lock).
+-r requirements.txt
+torch>=2.1
+stable-baselines3>=2.2
+safety-gymnasium>=1.0

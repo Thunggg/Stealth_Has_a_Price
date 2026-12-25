@@ -1,0 +1,73 @@
+{
+  "topic_id": "R11",
+  "title": "Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers",
+  "required_core_terms": [
+    "Stealth Has a Price",
+    "supermartingale certificate",
+    "barrier certificate",
+    "e-process",
+    "e-monitor",
+    "certificate-calibrated",
+    "adaptive attacker",
+    "stealth budget",
+    "KL divergence",
+    "Doob h-transform",
+    "violation before alarm",
+    "Ville's inequality",
+    "mixture e-process",
+    "product e-process",
+    "bet starvation",
+    "anytime-valid"
+  ],
+  "required_equations": [
+    "V >= 0, V >= 1 on U, E[V(x_{t+1})|F_t] <= V(x_t)",
+    "P(hit U) <= V(x_0) <= eps",
+    "KL(Q||P) >= kl(Q(A)||V(x_0))",
+    "KL(P(.|A)||P) = log(1/P(A)) >= log(1/V(x_0))",
+    "Q_k(violation before alarm) <= K eps / alpha",
+    "log E_t >= lambda (V(x_t) - V(x_0)) - lambda^2 QV_t",
+    "Q_h(alarm before violation) <= alpha / P_{x0}(hit U)",
+    "E[delay] <= (log(1/alpha)+1)/g"
+  ],
+  "required_algorithm_names": [
+    "Stealth budget map (h-transform solver)",
+    "Certificate-calibrated mixture e-monitor (lambda grid)",
+    "Likelihood-ratio mixture monitor over K attacks",
+    "Shiryaev-Roberts / CUSUM e-detector",
+    "Adaptive attacker (h-transform, bet-starvation)"
+  ],
+  "required_theorem_directions": [
+    "T1 stealth lower bound (lower bound on KL cost of forcing violation)",
+    "T2 upper bound on violation-before-alarm for mixture LR monitor",
+    "T3 pathwise tripwire for product e-process via quadratic variation",
+    "T4 impossibility: upper bound on pre-violation detection of h-transform by any level-alpha monitor",
+    "T5 upper bound on worst-case detection delay after trigger"
+  ],
+  "required_experiment_variables": [
+    "violation probability under attack Q(hit U)",
+    "violation-before-alarm rate",
+    "false-alarm rate under nominal P",
+    "KL cost of attack (nats)",
+    "detection delay after trigger",
+    "eps/alpha ratio",
+    "quadratic variation at hitting time",
+    "lambda grid size"
+  ],
+  "required_baselines": [
+    "Giacobbe et al. betting monitor (arXiv:2610.19701)",
+    "Cao et al. Direct and DAB monitors (arXiv:2610.27726)",
+    "BehaviorGuard (citation pending)",
+    "CUSUM on TD error"
+  ],
+  "required_attacks": ["exact h-transform", "PGD observation attack", "backdoor trigger", "illusory attack", "bet-starvation attack"],
+  "required_benchmarks": ["tanks/building", "LQR", "2-D/3-D grid navigation", "Safety-Gymnasium-style PPO with statistical certificates"],
+  "forbidden_topic_drifts": [
+    "re-implementation, survey or incremental tuning of anchor papers",
+    "merging with R04 (Persistence Needs Memory: Backdoor-Absence Certificates)",
+    "new central domain, benchmark family, attack class or agenda name absent from the idea PDF",
+    "replacing locked research questions with easier ones",
+    "dropping adaptive-attacker or ablation experiments",
+    "certificate synthesis as the main contribution",
+    "VLA backdoor defense as the central domain"
+  ]
+}

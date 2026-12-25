@@ -1,0 +1,43 @@
+% House style for all figures (derived in audit/reference_style_report.md).
+% Blue = honest/nominal, red = adversary/failure, green = proposed defense,
+% purple = theory/guarantees, gray = infrastructure. Pastel fill, darker border.
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds, shapes.geometric,
+  shapes.symbols, decorations.pathreplacing, patterns, matrix}
+
+\definecolor{hsBlue}{HTML}{2B6CB0}   \definecolor{hsBlueF}{HTML}{E6F0FA}
+\definecolor{hsRed}{HTML}{C53030}    \definecolor{hsRedF}{HTML}{FDECEC}
+\definecolor{hsGreen}{HTML}{2F855A}  \definecolor{hsGreenF}{HTML}{E8F5EC}
+\definecolor{hsPurple}{HTML}{6B46C1} \definecolor{hsPurpleF}{HTML}{F1ECFB}
+\definecolor{hsGray}{HTML}{4A5568}   \definecolor{hsGrayF}{HTML}{F2F4F7}
+\definecolor{hsOrange}{HTML}{C05621}
+
+\tikzset{
+  hs/base/.style={draw, rounded corners=2pt, line width=0.6pt, align=center,
+    font=\footnotesize, inner sep=2.5pt, minimum height=6mm},
+  hs/honest/.style={hs/base, draw=hsBlue, fill=hsBlueF},
+  hs/attack/.style={hs/base, draw=hsRed, fill=hsRedF, dash pattern=on 2pt off 1pt},
+  hs/defense/.style={hs/base, draw=hsGreen, fill=hsGreenF, line width=0.9pt},
+  hs/theory/.style={hs/base, draw=hsPurple, fill=hsPurpleF, dash dot},
+  hs/infra/.style={hs/base, draw=hsGray, fill=hsGrayF},
+  hs/group/.style={draw=#1, rounded corners=3pt, dashed, line width=0.5pt, inner sep=4pt},
+  hs/flow/.style={-{Stealth[length=4pt]}, line width=0.6pt, draw=hsGray,
+    shorten >=2pt, shorten <=2pt},
+  hs/verify/.style={-{Stealth[length=4pt]}, line width=0.6pt, dashed, draw=hsGreen,
+    shorten >=2pt, shorten <=2pt},
+  hs/adv/.style={-{Stealth[length=4pt]}, line width=0.8pt, dotted, draw=hsRed,
+    shorten >=2pt, shorten <=2pt},
+  hs/lab/.style={midway, fill=white, inner sep=1pt, font=\scriptsize},
+  hs/badge/.style={rounded corners=2pt, font=\scriptsize\bfseries, inner sep=2pt,
+    text=white, fill=#1},
+  hs/num/.style={circle, inner sep=0.8pt, font=\scriptsize\bfseries, text=white,
+    fill=#1, minimum size=3.6mm},
+}
+% PGFPlots house style
+\pgfplotsset{compat=1.18,
+  hsplot/.style={width=\columnwidth, height=0.62\columnwidth,
+    tick label style={font=\scriptsize}, label style={font=\footnotesize},
+    legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85,
+      text opacity=1, cells={anchor=west}, row sep=-2pt},
+    grid=major, grid style={gray!20}, axis line style={gray!70},
+    every axis plot/.append style={line width=0.8pt}},
+}

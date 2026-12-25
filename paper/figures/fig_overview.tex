@@ -1,0 +1,65 @@
+% Figure 1: two-panel overview. Same entities in the same positions in (a) and (b).
+\newcommand{\ovskeleton}[1]{%
+  % #1 = suffix for node names
+  \node[hs/honest, minimum width=17mm] (plant #1) at (0,0) {Policy $\pi$ +\\plant};
+  \node[hs/attack, minimum width=17mm] (adv #1) at (0,1.55) {Adaptive\\attacker $\Qa$};
+  \node[hs/infra, minimum width=13mm] (sens #1) at (2.35,0) {Trusted\\sensor};
+  \node[hs/theory, minimum width=14mm] (cert #1) at (2.35,1.55) {Certificate\\$V$, $\eps$};
+  \draw[hs/adv] (adv #1.south) -- node[hs/lab, right, xshift=1pt] {changes law} (plant #1.north);
+  \draw[hs/flow] (plant #1.east) -- node[hs/lab, above] {$x_t$} (sens #1.west);
+  \draw[hs/flow] (cert #1.south) -- (sens #1.north);
+}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---------------- panel (a)
+\begin{scope}
+  \ovskeleton{a}
+  \node[hs/honest, minimum width=19mm, text width=19mm] (mon a) at (4.75,0) {Adaptive bet\\$\lambda_t$ from $D_{1:t}$\\(DAB, log-return)};
+  \draw[hs/flow] (sens a.east) -- node[hs/lab, above] {$D_t$} (mon a.west);
+  \draw[hs/adv] (mon a.north) -- (mon a.north |- 0,1.97) -| node[hs/lab, pos=0.3, above] {reads $\lambda_t$} (adv a.north);
+  % mini plot
+  \begin{scope}[shift={(0.0,-2.75)}]
+    \draw[gray!70, -{Stealth[length=3pt]}] (0,0) -- (6.0,0) node[below left, font=\scriptsize] {$t$};
+    \draw[gray!70, -{Stealth[length=3pt]}] (0,0) -- (0,1.75) node[left, font=\scriptsize] {$V(x_t)$};
+    \fill[hsRedF] (0,1.3) rectangle (5.8,1.6);
+    \node[font=\scriptsize, text=hsRed, anchor=west] at (0.05,1.45) {unsafe set $\U$: $V\ge1$};
+    \draw[hsRed, line width=0.9pt] (0,0.15) -- (0.5,0.05) -- (0.9,0.35) -- (1.3,0.25) -- (1.7,0.55)
+      -- (2.1,0.45) -- (2.5,0.75) -- (2.9,0.65) -- (3.3,0.95) -- (3.7,0.85) -- (4.1,1.12) -- (4.5,1.02) -- (4.8,1.45);
+    \node[circle, fill=hsRed, inner sep=1.3pt] at (4.8,1.45) {};
+    \node[font=\scriptsize, text=hsRed, anchor=west, align=left] at (4.9,1.0) {violation,\\no alarm};
+    \node[font=\scriptsize, text=hsGray, anchor=west, align=left] at (0.9,1.02) {stake $\lambda_t=0$ on every push};
+  \end{scope}
+  \node[hs/badge=hsRed, anchor=north east] at (6.15,2.35) {\faTimesCircle\ No pre-violation bound};
+  \node[font=\footnotesize\bfseries, anchor=north west] at (-0.95,2.35) {(a)};
+  \begin{scope}[on background layer]
+    \node[hs/group=hsRed, fit=(adv a)(plant a)(mon a)(cert a), inner sep=6pt, yshift=-0.98cm, minimum height=5.9cm] {};
+  \end{scope}
+\end{scope}
+% ---------------- panel (b)
+\begin{scope}[xshift=8.75cm]
+  \ovskeleton{b}
+  \node[hs/defense, minimum width=19mm, text width=19mm] (mon b) at (4.75,0) {CC-Mix: fixed\\bets $\lambda_j$, $\rho/V$\\(from $V$ only)};
+  \draw[hs/flow] (sens b.east) -- node[hs/lab, above] {$D_t$} (mon b.west);
+  \node[hs/theory, minimum width=19mm] (price b) at (4.75,1.55) {price: $\KL\ge\log\frac1\eps$,\\$\QV\ge\Theta$};
+  \draw[hs/verify] (cert b.east) -- (price b.west);
+  \draw[hs/verify] (price b.south) -- (mon b.north);
+  \begin{scope}[shift={(0.0,-2.75)}]
+    \draw[gray!70, -{Stealth[length=3pt]}] (0,0) -- (6.0,0) node[below left, font=\scriptsize] {$t$};
+    \draw[gray!70, -{Stealth[length=3pt]}] (0,0) -- (0,1.75) node[left, font=\scriptsize] {$V(x_t)$};
+    \fill[hsRedF] (0,1.3) rectangle (5.8,1.6);
+    \node[font=\scriptsize, text=hsRed, anchor=west] at (0.05,1.45) {unsafe set $\U$: $V\ge1$};
+    \draw[hsGreen, dashed, line width=0.7pt] (0,0.85) -- (5.8,0.85);
+    \node[font=\scriptsize, text=hsGreen, anchor=west] at (4.15,0.68) {tripwire};
+    \draw[hsRed, line width=0.9pt] (0,0.15) -- (0.5,0.05) -- (0.9,0.35) -- (1.3,0.25) -- (1.7,0.55)
+      -- (2.1,0.45) -- (2.5,0.75) -- (2.9,0.65) -- (3.3,0.95);
+    \draw[hsRed!40, line width=0.7pt, dotted] (3.3,0.95) -- (3.7,0.85) -- (4.1,1.12) -- (4.5,1.02) -- (4.8,1.45);
+    \node[circle, fill=hsGreen, inner sep=1.3pt] at (3.3,0.95) {};
+    \node[font=\scriptsize, text=hsGreen, anchor=south] at (3.3,1.0) {alarm};
+    \node[font=\scriptsize, text=hsGray, anchor=west, align=left] at (0.9,1.02) {bets fixed by $V$};
+  \end{scope}
+  \node[hs/badge=hsGreen, anchor=north east] at (6.15,2.35) {\faCheckCircle\ Alarm before violation};
+  \node[font=\footnotesize\bfseries, anchor=north west] at (-0.95,2.35) {(b)};
+  \begin{scope}[on background layer]
+    \node[hs/group=hsGreen, fit=(adv b)(plant b)(mon b)(cert b), inner sep=6pt, yshift=-0.98cm, minimum height=5.9cm] {};
+  \end{scope}
+\end{scope}
+\end{tikzpicture}

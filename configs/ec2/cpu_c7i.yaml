@@ -1,0 +1,6 @@
+# EC2 profile for RQ1-RQ5 (CPU only). Used by scripts/run_all_ec2.sh.
+instance_class: c7i.8xlarge     # suggestion: 32 vCPU, 64 GiB; any >= 16 vCPU works
+parallel_seeds: 3
+threads_per_job: 1             # OMP/MKL threads per worker (sparse solves are single-threaded)
+stages: [rq1, rq2, rq2b, rq3, rq4, rq5]
+output_root: outputs

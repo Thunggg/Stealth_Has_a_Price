@@ -1,0 +1,10 @@
+% Experimental setup: benchmarks -> certificates -> attacks -> monitors -> metrics -> outputs.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{col/.style={hs/base, text width=24mm, minimum height=19mm, align=left, font=\scriptsize}}
+  \node[col, draw=hsBlue, fill=hsBlueF] (b) at (0,0) {\textbf{Benchmarks}\\Nav-2D ($31^2$)\\Nav-3D ($15^3$)\\LQR ($dt{=}10^{-3}$)\\{\color{hsGray}Building, Tanks, SG-PPO (todo)}};
+  \node[col, draw=hsPurple, fill=hsPurpleF] (c) at (2.85,0) {\textbf{Certificates}\\$V=h$ (tight)\\$V_\delta$ (dilated)\\$\cosh$ barrier\\check $PV\le V$};
+  \node[col, draw=hsRed, fill=hsRedF] (a) at (5.7,0) {\textbf{Attacks}\\$h$-transform\\tilt $Q_\theta$\\starvation\\trigger at $\nu$};
+  \node[col, draw=hsGreen, fill=hsGreenF] (m) at (8.55,0) {\textbf{Monitors}\\Direct, DAB\\U-L, T-L\\CC-Mix, LR-Mix\\e-SR, e-CUSUM};
+  \node[col, draw=hsGray, fill=hsGrayF] (o) at (11.4,0) {\textbf{Metrics / out}\\pre-catch, VBA\\FA, KL, $\QV$\\delay\\\cref{tab:main,tab:rq3,tab:rq4,tab:rq5}};
+  \draw[hs/flow] (b) -- (c); \draw[hs/flow] (c) -- (a); \draw[hs/flow] (a) -- (m); \draw[hs/flow] (m) -- (o);
+\end{tikzpicture}

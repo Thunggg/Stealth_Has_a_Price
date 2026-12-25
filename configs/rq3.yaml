@@ -1,0 +1,4 @@
+# rq3: paper protocol (Sec. 7). Run on EC2: make reproduce-rq3
+inherit: default.yaml
+result_type: real_experiment
+stages: [rq3]

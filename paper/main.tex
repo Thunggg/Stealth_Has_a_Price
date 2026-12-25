@@ -1,0 +1,102 @@
+%% Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers
+%% ACM CCS 2027 submission (anonymous). Built on the ACM acmart class (sigconf).
+\documentclass[sigconf,anonymous,review]{acmart}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+%% acmart already loads amsmath, amsthm, booktabs, hyperref, natbib, graphicx, xcolor.
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{pgfplotstable}
+\usepackage{fontawesome5}
+\usepackage[capitalise,noabbrev]{cleveref}
+\input{figures/tikz_styles}
+\input{figures/pgfplots_results}
+
+%% ---------- theorem environments (acmart defines theorem, lemma, corollary,
+%% proposition, definition, example via amsthm) ----------
+\theoremstyle{acmdefinition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+\theoremstyle{acmplain}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{remark}{Remark}{Remarks}
+
+%% ---------- notation ----------
+\newcommand{\X}{\mathcal{X}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Pn}{\mathbb{P}}
+\newcommand{\Qa}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\kl}{\mathrm{kl}}
+\newcommand{\QV}{\mathrm{QV}}
+\newcommand{\VBA}{\mathrm{VBA}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\kminus}{\kappa_{-}}
+\newcommand{\kU}{\kappa_{\U}}
+\newcommand{\Ph}{\Pn^{h}}
+\newcommand{\Hnull}{\mathcal{H}_0(V)}
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\placeholder}{\textcolor{red}{\scriptsize Placeholder / expected trend only; replace with actual experimental results before submission.}}
+
+\begin{document}
+
+\title{Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers}
+
+\author{Anonymous Author(s)}
+\affiliation{\institution{Submission under review}\country{}}
+
+\input{sections/abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept><concept_id>10002978.10002997</concept_id>
+<concept_desc>Security and privacy~Intrusion/anomaly detection and malware mitigation</concept_desc>
+<concept_significance>500</concept_significance></concept>
+<concept><concept_id>10010520.10010553</concept_id>
+<concept_desc>Computer systems organization~Embedded and cyber-physical systems</concept_desc>
+<concept_significance>300</concept_significance></concept>
+<concept><concept_id>10003752.10003790.10002990</concept_id>
+<concept_desc>Theory of computation~Logic and verification</concept_desc>
+<concept_significance>300</concept_significance></concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Security and privacy~Intrusion/anomaly detection and malware mitigation}
+\ccsdesc[300]{Computer systems organization~Embedded and cyber-physical systems}
+\ccsdesc[300]{Theory of computation~Logic and verification}
+
+\keywords{runtime monitoring; supermartingale certificate; e-process; stealthy attack; Doob $h$-transform; RL security}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/threat_model}
+\input{sections/method}
+\input{sections/theory}
+\input{sections/experiments}
+\input{sections/related_work}
+\input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/ethics}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references_verified}
+
+\appendix
+\input{appendix/proofs}
+\input{appendix/additional_experiments}
+\input{appendix/implementation_details}
+
+\end{document}

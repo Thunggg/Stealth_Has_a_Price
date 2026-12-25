@@ -1,0 +1,5 @@
+# EC2 profile for RQ6 (needs manual provisioning; stages 2-5 are stubs).
+instance_class: g5.2xlarge      # suggestion: 1x A10G 24 GiB; a 32 GB GPU matches the draft estimate
+parallel_seeds: 1
+stages: [rq6]
+output_root: outputs

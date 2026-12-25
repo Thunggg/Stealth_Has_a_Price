@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "Anonymous artifact for double-blind review. Citation details will be added after review."
+title: "Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers (code)"
+authors:
+  - name: "Anonymous Authors"
+version: 0.1.0
+license: MIT

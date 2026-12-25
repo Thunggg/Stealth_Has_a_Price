@@ -1,0 +1,33 @@
+\section{Additional Experimental Material}
+\label{app:exp}
+
+\begin{figure*}[h]
+\centering
+\input{figures/fig_experimental_setup}
+\Description{Five boxes in a row: benchmarks, certificates, attacks, monitors, metrics.}
+\caption{\textbf{Every number in the evaluation comes from one pipeline that is exact on the grid benchmarks.} Benchmarks, certificates, attacks, monitors and metrics used in \cref{sec:eval}; gray entries are planned and not yet run.}
+\label{fig:setup}
+\end{figure*}
+
+\paragraph{Benchmark parameters}
+Nav-2D: width 31, goal-directed probability 0.8, lava $x_1\in[20,29]$, $x_2\in[2,9]$, start $(0,0)$, goal $(30,30)$; $h(x_0)=0.0457$, $\kminus=0.465$ for $V=h$. Nav-3D: width 15, lava $[9,13]\times[1,4]\times[0,14]$; $h(x_0)=0.162$, $\kminus=0.475$. LQR: 1{,}201 cells on $[-4,4]$, Gaussian increments truncated at $4\sigma\sqrt{dt}$ with weights centred on the exact mean; $h(x_0)=0.00558$; $\kminus=0.387$ for $V=h$ and $0.118$ for the $\cosh$ barrier ($\eps=0.163$). Fine-step LQR (RQ2b): $dt=2.5\cdot10^{-4}$, 2{,}401 cells, $\kminus=0.061$, $\kU=0.939$, $\Theta=0.050$ for $\lambda=1/(2\kminus)$ and $\alpha=0.05$. Horizons: 400 steps (Nav), 3{,}000 (LQR attacks), 4{,}000 (LQR nominal and starvation), 12{,}000 (fine LQR).
+
+\paragraph{Attack parameters}
+Tilts $\theta\in\{4,16\}$ (Nav) and $\{10,40\}$ (LQR) in RQ2; starvation push/retreat $(16,2)$ on Nav-2D and $(40,0.5)$ on LQR; triggers at $\nu=20$ (Nav-2D) and $\nu=300$ (LQR) with $\theta\in\{4,16\}$ and $\{10,40\}$. Under the $h$-transform the mission-end transition has probability zero, so LQR runs that have not violated by the horizon (37\%) are counted as non-violating.
+
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Planned runs not yet executed (placeholders).} \placeholder}
+\label{tab:todo-exps}\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+Benchmark & Certificate & Attacks & Status\\
+\midrule
+Building~\cite{wooding2026protect} & SOS barrier & $h$-tr. (grid), tilt & -- \\
+Tanks~\cite{wooding2026protect} & SOS barrier & $h$-tr. (grid), tilt & -- \\
+SG PointGoal, PPO & statistical (PAC) & PGD, trig., illus., starve & -- \\
+SG CarGoal, PPO & statistical (PAC) & PGD, trig., illus., starve & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

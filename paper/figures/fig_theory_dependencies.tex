@@ -1,0 +1,32 @@
+% Theory dependency diagram: assumptions (gray), lemmas (blue), theorems (purple), corollaries/props (green).
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\scriptsize}]
+  \tikzset{asm/.style={hs/infra, minimum width=13mm, minimum height=5mm},
+           lem/.style={hs/honest, minimum width=13mm, minimum height=5mm},
+           thm/.style={hs/theory, minimum width=13mm, minimum height=5mm},
+           cor/.style={hs/defense, minimum width=13mm, minimum height=5mm}}
+  \node[asm] (A1) at (0,0) {A1 cert.};
+  \node[asm] (A2) at (5.6,0) {A2 decrease};
+  \node[lem] (L1) at (0,-1.0) {L1 bound};
+  \node[lem] (L2) at (1.9,-1.0) {L2 drift};
+  \node[thm] (T3) at (5.6,-1.0) {T3 tripwire};
+  \node[thm] (T1) at (0,-2.0) {T1 stealth};
+  \node[thm] (T4) at (1.9,-2.0) {T4 impossible};
+  \node[thm] (T2) at (3.75,-2.0) {T2 LR-Mix};
+  \node[thm] (T5) at (5.6,-2.0) {T5 delay};
+  \node[cor] (P1) at (0,-3.1) {P1 Direct=LR};
+  \node[cor] (P2) at (1.9,-3.1) {P2 starvation};
+  \node[cor] (C2) at (3.75,-3.1) {C2 dichotomy};
+  \node[cor] (C1) at (5.6,-3.1) {C1 tripwire};
+  \draw[hs/flow] (A1) -- (L1);
+  \draw[hs/flow] (A1.east) -| (L2.north);
+  \draw[hs/flow] (L1) -- (T1);
+  \draw[hs/flow] (L1.south east) -- (T2.north west);
+  \draw[hs/flow] (T1) -- (T4);
+  \draw[hs/flow] (T1) -- (P1);
+  \draw[hs/flow] (A2) -- (T3);
+  \draw[hs/flow] (T3) -- (T5);
+  \draw[hs/flow] (T3.east) -- ++(0.3,0) |- (C1.east);
+  \draw[hs/flow] (C1) -- (C2);
+  \draw[hs/flow] (T4.south east) -- (C2.north west);
+  \draw[hs/flow] (T3.west) -- (2.95,-1.0) -- (2.95,-2.62) -| (P2.north);
+\end{tikzpicture}

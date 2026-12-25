@@ -1,0 +1,76 @@
+% PGFPlots result figures. All data are read from code/results/*.csv, written by
+% code/run_experiments.py and code/make_tables.py (re-run to refresh).
+\newcommand{\resdir}{code/results}
+
+% ---------------------------------------------------------------- RQ1 figure
+\newcommand{\figRQone}{%
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1, horizontal sep=1.15cm},
+  hsplot, width=0.25\textwidth, height=0.23\textwidth]
+% (a) nav2d
+\nextgroupplot[title={\footnotesize (a) Nav-2D}, xlabel={$\Qa(A)$}, ylabel={$\KL(\Qa\|\Pn)$ (nats)},
+  xmin=0, xmax=1.02, ymin=0, ymax=10.5, legend to name=rqonelegend, legend columns=4]
+\addplot[hsPurple, no marks] table[x=QA, y=bound, col sep=comma] {\resdir/rq1_bound_nav2d_h.csv};
+\addlegendentry{$\kl(q\|\eps)$, $V{=}h$}
+\addplot[hsPurple, dashed, no marks] table[x=QA, y=bound, col sep=comma] {\resdir/rq1_bound_nav2d_Vdelta.csv};
+\addlegendentry{$\kl(q\|\eps)$, conservative $V$}
+\addplot[hsBlue, only marks, mark=o, mark size=1.6pt] table[x=QA, y=KL, col sep=comma] {\resdir/rq1_pts_nav2d_h_tilt.csv};
+\addlegendentry{tilt attacks $Q_\theta$}
+\addplot[hsRed, only marks, mark=star, mark size=3pt] table[x=QA, y=KL, col sep=comma] {\resdir/rq1_pts_nav2d_h_htr.csv};
+\addlegendentry{$h$-transform}
+% (b) nav3d
+\nextgroupplot[title={\footnotesize (b) Nav-3D}, xlabel={$\Qa(A)$}, xmin=0, xmax=1.02, ymin=0, ymax=10.5]
+\addplot[hsPurple, no marks] table[x=QA, y=bound, col sep=comma] {\resdir/rq1_bound_nav3d_h.csv};
+\addplot[hsPurple, dashed, no marks] table[x=QA, y=bound, col sep=comma] {\resdir/rq1_bound_nav3d_Vdelta.csv};
+\addplot[hsBlue, only marks, mark=o, mark size=1.6pt] table[x=QA, y=KL, col sep=comma] {\resdir/rq1_pts_nav3d_h_tilt.csv};
+\addplot[hsRed, only marks, mark=star, mark size=3pt] table[x=QA, y=KL, col sep=comma] {\resdir/rq1_pts_nav3d_h_htr.csv};
+% (c) lqr
+\nextgroupplot[title={\footnotesize (c) LQR}, xlabel={$\Qa(A)$}, xmin=0, xmax=1.02, ymin=0, ymax=19]
+\addplot[hsPurple, no marks] table[x=QA, y=bound, col sep=comma] {\resdir/rq1_bound_lqr_h.csv};
+\addplot[hsPurple, dashed, no marks] table[x=QA, y=bound, col sep=comma] {\resdir/rq1_bound_lqr_cosh.csv};
+\addplot[hsBlue, only marks, mark=o, mark size=1.6pt] table[x=QA, y=KL, col sep=comma] {\resdir/rq1_pts_lqr_cosh_tilt.csv};
+\addplot[hsRed, only marks, mark=star, mark size=3pt] table[x=QA, y=KL, col sep=comma] {\resdir/rq1_pts_lqr_h_htr.csv};
+% (d) budget map
+\nextgroupplot[title={\footnotesize (d) $\log\frac{1}{h(x)}$ on Nav-2D}, xlabel={cell $x_2$}, ylabel={cell $x_1$},
+  view={0}{90}, colormap={hs}{color=(hsRed) color=(hsOrange!60) color=(hsBlueF) color=(hsBlue)},
+  colorbar, colorbar style={width=2.5mm, ticklabel style={font=\scriptsize}},
+  xmin=-0.5, xmax=30.5, ymin=-0.5, ymax=30.5, grid=none, enlargelimits=false, point meta min=0, point meta max=8]
+\addplot[matrix plot*, mesh/cols=31, point meta=explicit] table[x=y, y=x, meta=budget, col sep=comma] {\resdir/rq1_map_h.csv};
+\end{groupplot}
+\end{tikzpicture}\\[-1pt]
+\pgfplotslegendfromname{rqonelegend}}
+
+% ---------------------------------------------------------------- RQ2 figures
+\newcommand{\figRQtwoA}{%
+\begin{tikzpicture}
+\begin{axis}[hsplot, xmode=log, xlabel={$\eps/\alpha$ (certificate / false-alarm budget)},
+  ylabel={pre-violation catch rate}, ymin=-0.02, ymax=1.05, xmin=0.015, xmax=40,
+  legend pos=north east, legend columns=1]
+\addplot[name path=bnd, hsPurple, line width=1.1pt, domain=0.015:40, samples=80] {min(1,1/x)};
+\addlegendentry{T4 bound $\min(1,\alpha/\eps)$}
+\path[name path=top] (axis cs:0.015,1.05) -- (axis cs:40,1.05);
+\addplot[hsPurpleF, fill opacity=0.8] fill between[of=bnd and top];
+\addlegendentry{impossible region}
+\addplot[hsBlue, mark=*, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_lqr-h_Direct.csv};
+\addlegendentry{Direct, LQR}
+\addplot[hsGreen, mark=square*, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav2d-h_Direct.csv};
+\addlegendentry{Direct, Nav-2D}
+\addplot[hsOrange, mark=triangle*, mark size=1.8pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav3d-h_Direct.csv};
+\addlegendentry{Direct, Nav-3D}
+\addplot[hsGray, dashed, mark=o, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav2d-h_LR-mixK3.csv};
+\addlegendentry{LR-Mix, Nav-2D}
+\end{axis}
+\end{tikzpicture}}
+
+\newcommand{\figRQtwoB}{%
+\begin{tikzpicture}
+\begin{axis}[hsplot, xmode=log, ymode=log, xlabel={$\QV_{\sigma_c}$ (quadratic variation at the tripwire level)},
+  ylabel={path KL (nats)}, xmin=0.004, xmax=1.2, ymin=0.3, ymax=60, legend style={at={(0.98,0.03)}, anchor=south east}, legend columns=1]
+\addplot[hsGreen, only marks, mark=o, mark size=1.0pt, opacity=0.55] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_caught.csv};
+\addlegendentry{caught before $\tau$}
+\addplot[hsRed, only marks, mark=x, mark size=1.4pt, opacity=0.7] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_missed.csv};
+\addlegendentry{violation not pre-empted}
+\addplot[hsPurple, line width=1.1pt, dashdotted] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_theta.csv};
+\addlegendentry{$\Theta$ (\cref{cor:tripwire})}
+\end{axis}
+\end{tikzpicture}}

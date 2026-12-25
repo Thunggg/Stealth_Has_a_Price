@@ -1,0 +1,3 @@
+# Notation consistency check
+
+X state space; P nominal kernel; Pn_x nominal path law; Q attack law; U unsafe set; tau hitting time of U; A = {tau < inf}; h(x) = Pn_x(A); V certificate; eps = V(x0); D_t = V(x_t)-V(x_{t-1}); QV_t = sum D_s^2; kappa_- decrease bound; kappa_U = inf V on pre-boundary; sigma_c first time V >= c; G bet grid, |G| = 8; lambda_j absolute stakes; rho relative stakes; T alarm time; alpha false-alarm level; VBA violation-before-alarm; K attack-class size; rho_k one-step hitting ratio (T2). Note: rho is used both for relative stakes and rho_k in T2; the subscript k distinguishes them (kept; flagged here). kl (binary) vs KL (path) distinguished by case. Macros in main.tex enforce consistency (\Pn, \Qa, \KL, \kl, \QV, \kminus, \kU).

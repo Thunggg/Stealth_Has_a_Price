@@ -1,0 +1,5 @@
+# Ablation dab_gamma (Sec. 7.6)
+inherit: ../default.yaml
+result_type: real_experiment
+stages: [rq5]
+rq5: {parts: [dab_gamma]}

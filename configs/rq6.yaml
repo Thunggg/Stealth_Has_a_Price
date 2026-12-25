@@ -1,0 +1,4 @@
+# rq6: Safety-Gymnasium. Needs GPU + manual provisioning; stages 2-5 are stubs.
+inherit: default.yaml
+result_type: real_experiment
+stages: [rq6]

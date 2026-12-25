@@ -1,0 +1,17 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\paragraph{What is proven and what is measured}
+\Cref{thm:stealth,thm:lrmix,thm:tripwire,thm:impossible,thm:delay} and \cref{prop:direct,prop:starve} are proven (\cref{app:proofs}). The claims that CC-Mix is robust to starvation on Nav-2D, that the Building/Tanks and Safety-Gymnasium results will follow the same pattern, and that larger grids trade power for robustness as observed are empirical. RQ6 is not run.
+
+\paragraph{The guarantees need small $\eps/\alpha$ or smooth certificates}
+Pre-violation guarantees hold when $\eps\le\alpha\kU$ (relative bets) or when the per-step decrease $\kminus$ is small against $(c-\eps)/\log(|G|/\alpha)$ (absolute bets). Exact hitting probabilities on coarse grids satisfy neither when $\eps\approx\alpha$, and the tripwire condition of \cref{cor:tripwire} was vacuous on all benchmarks except the fine-step LQR. A deployment that wants pre-violation guarantees must therefore buy a certificate well below its false-alarm budget, or a smoother one. When $\alpha<\eps$, \cref{thm:impossible} shows that no monitoring scheme helps against the cheapest attack; the remedy is a better certificate or a more conservative policy, not a better monitor.
+
+\paragraph{Model-based monitoring needs a correct model}
+LR-Mix closes the gap left by model-free monitors against monitor-aware attackers on smooth certificates, but its false-alarm level holds only for the nominal kernel it was built for: 20\% feedback loss raised it to 7.8\% at $\alpha=5\%$. A robust version would need a composite nominal (a set of kernels) and a mixture over it; we leave this open.
+
+\paragraph{High-dimensional and statistical certificates}
+For learned certificates verified with PAC guarantees, every result holds on the event that the certificate is valid (\cref{rem:pac}), so false-alarm levels degrade additively. Computing $h$ is infeasible in high dimensions; the model-free bound $\log(1/V)$ remains available, and variational $h$-transform estimators~\cite{du2024doob} are a possible route for the exact cost. Our benchmarks are low-dimensional chains chosen so that every quantity is exact; this makes the theory checkable but leaves scale untested until RQ6 is run.
+
+\paragraph{Attacker model}
+We assume trusted sensing and a fixed certificate. An attacker who can corrupt the state the monitor sees, or who can change $V$, is outside the model; so is an attacker whose transitions are impossible under the nominal model, which a support check flags at once. The KL cost is an expectation; an attacker may accept a large KL on rare paths, which is why the pathwise tripwire, rather than the KL bound alone, is what turns the price into an alarm.

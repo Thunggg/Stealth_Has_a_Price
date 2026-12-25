@@ -1,0 +1,20 @@
+% Method pipeline: one box per locked step, numbered; data on arrows; trust boundary dashed.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{pbox/.style={minimum width=19mm, text width=18.5mm, minimum height=11mm}}
+  \node[hs/infra, pbox] (cert) at (0,0) {Certificate $V$\\(+ kernel $P$\\if known)};
+  \node[hs/theory, pbox] (s1) at (2.72,0) {Stealth budget\\map $\log\frac1V$;\\cheapest $P^h$};
+  \node[hs/defense, pbox] (s2) at (5.44,0) {Calibrated\\e-monitors\\(CC-Mix, LR-Mix)};
+  \node[hs/attack, pbox] (s3) at (4.6,-2.0) {Adaptive\\attackers ($h$-tr.,\\tilt, starve, trigger)};
+  \node[hs/num=hsPurple, anchor=south east, xshift=2pt, yshift=-2pt] at (s1.north west) {1};
+  \node[hs/num=hsGreen, anchor=south east, xshift=2pt, yshift=-2pt] at (s2.north west) {2};
+  \node[hs/num=hsRed, anchor=south east, xshift=2pt, yshift=-2pt] at (s3.north west) {3};
+  \draw[hs/flow] (cert.east) -- node[hs/lab, above] {$V,P$} (s1.west);
+  \draw[hs/flow] (s1.east) -- node[hs/lab, above] {$G$, $Q_k$} (s2.west);
+  \draw[hs/adv] (s1.south) |- node[hs/lab, pos=0.3, left] {$P^h$} (s3.west);
+  \draw[hs/adv] (s3.north -| s2.south) -- node[hs/lab, right] {paths $x_t$} (s2.south);
+  \draw[hs/verify] (s2.east) -- ++(0.3,0) |- node[hs/lab, pos=0.75, below] {alarm} (s3.east);
+  \begin{scope}[on background layer]
+    \node[hs/group=hsGreen, fit=(cert)(s1)(s2), inner sep=5pt, inner ysep=7pt,
+      label={[font=\scriptsize, text=hsGreen, anchor=south west, inner sep=1pt]north west:trusted boundary: $V$, sensing, monitor}] {};
+  \end{scope}
+\end{tikzpicture}

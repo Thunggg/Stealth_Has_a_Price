@@ -1,0 +1,106 @@
+# Paper-level defaults (Sec. 7.1 of the draft). Values copied from the draft's
+# scaffold code/configs/envs.json. Experiment configs inherit from this file.
+result_type: real_experiment
+synthetic: false
+experiment:
+  seeds: [0, 1, 2]          # the draft uses 3 seeds (not 5); see audits/plan_vs_draft_diff.md
+  B: 1000                   # trajectories per (case, attack, seed)
+  alphas: [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3]
+threat_model:               # Sec. 3; read by attacks and runner (src/stealth_emonitor/threat_model.py)
+  controls: [closed_loop_law]
+  channels: [actuation, observation, trigger]
+  adaptive: true
+  reads_monitor_state: true
+  knows_certificate: true
+  knows_nominal_kernel: true
+  abs_continuous: true
+  can_spoof_sensor: false
+  can_change_certificate: false
+  cost: path_KL_nats
+  kl_budget: null
+  success: violation_not_preempted
+  trigger_kind: law_switch
+  monitor_class: model_free
+  alpha: 0.05
+monitors:
+  dab: {gamma: 0.92, U: 100.0}
+  window: {m: 100, temporal_scale: 50.0, lam_max: 0.75, n_grid: 31}
+  ccmix: {n_abs: 5, rel_grid: [1.0, 0.5, 0.25]}
+envs:
+  nav2d:
+    env: nav2d
+    kw: {width: 31, p_goal: 0.8, lava: [[20, 29], [2, 9]]}
+    dilated: 1
+    tilts: [1, 2, 4, 8, 16, 32]
+    rq2_tilts: [4, 16]
+    H: 400
+    H_nominal: 400
+    H_starve: 600
+    starve: {push: 16, back: 2}
+    trigger: {nu: 20, thetas: [4, 16]}
+  nav3d:
+    env: nav3d
+    kw: {width: 15, p_goal: 0.8, lava: [[9, 13], [1, 4], [0, 14]]}
+    dilated: 1
+    tilts: [1, 2, 4, 8, 16, 32]
+    rq2_tilts: [4, 16]
+    H: 400
+    H_nominal: 400
+  lqr:
+    env: lqr1d
+    kw: {n_bins: 1201, x_max: 4.0, a: 0.5, k: 1.5, sigma: 1.2, dt: 0.001, unsafe_at: 3.0, stop_rate: 0.5}
+    tilts: [2, 5, 10, 20, 40]
+    rq2_tilts: [10, 40]
+    H: 3000
+    H_nominal: 4000
+    H_starve: 4000
+    c_level: 0.6
+    starve: {push: 40, back: 0.5}
+    trigger: {nu: 300, thetas: [10, 40]}
+  lqr_fine:
+    env: lqr1d
+    kw: {n_bins: 2401, x_max: 4.0, a: 0.5, k: 1.5, sigma: 1.2, dt: 0.00025, unsafe_at: 3.0, stop_rate: 0.5}
+    tilts: [2, 5, 10, 20, 40]
+    rq2_tilts: [10, 40]
+    H: 12000
+    H_nominal: 4000
+    H_starve: 4000
+    c_level: 0.6
+    starve: {push: 40, back: 0.5}
+    trigger: {nu: 300, thetas: [10, 40]}
+rq1:
+  envs: [nav2d, nav3d, lqr]
+  budget_map_env: nav2d
+  budget_cap: 12.0
+rq2:
+  cases: [[nav2d, h], [nav3d, h], [lqr, h], [lqr, cosh]]
+rq2b:
+  env: lqr_fine
+  cert: cosh
+  alpha: 0.05
+  tilts: [10, 20, 40]
+  n_seeds: 1
+  B: 500
+rq3:
+  cases: [[nav2d, h], [lqr, cosh]]
+rq4:
+  cases: [[lqr, cosh], [nav2d, h]]
+rq5:
+  B: 600
+  parts: [grid_size, dab_gamma, model_error]
+  grid_env: lqr
+  grid_cert: cosh
+  grid_sizes: [1, 2, 4, 8, 16]
+  dab_cases: [[nav2d, h], [lqr, cosh]]
+  gammas: [0.8, 0.92, 0.98, 1.0]
+  feedback_losses: [0.0, 0.05, 0.1, 0.2]
+rq6:
+  envs: [SafetyPointGoal1-v0, SafetyCarGoal1-v0]
+  ppo: {total_steps: 2000000, n_envs: 8, lr: 0.0003, gamma: 0.99, seeds: [0, 1, 2]}
+  certificate: {hidden: [64, 64], n_rollouts: 20000, pac_beta: 0.01, horizon: 1000}
+  attacks:
+    pgd: {eps: [0.05, 0.1], steps: 10}
+    trigger: {poison_rate: 0.01, nu: 200}
+    illusory: {kl_budget: [0.1, 0.3]}
+    starve: {target: DAB}
+  monitors: [Direct, DAB, U-L, CC-Mix, LR-Mix, BehaviorGuard, CUSUM-TD]

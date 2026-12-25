@@ -1,0 +1,32 @@
+# Small, fast configuration for local smoke tests. Outputs are labelled
+# "synthetic smoke-test output, not a paper result". Never export these.
+inherit: default.yaml
+result_type: synthetic_smoke_test
+synthetic: true
+experiment:
+  seeds: [0, 1]
+  B: 64
+envs:
+  nav2d:
+    kw: {width: 11, p_goal: 0.8, lava: [[7, 10], [1, 3]]}
+    tilts: [2, 8]
+    H: 120
+    H_nominal: 120
+    H_starve: 150
+  nav3d:
+    kw: {width: 7, p_goal: 0.8, lava: [[4, 6], [1, 2], [0, 6]]}
+    tilts: [2, 8]
+    H: 80
+    H_nominal: 80
+  lqr:
+    kw: {n_bins: 201, x_max: 4.0, a: 0.5, k: 1.5, sigma: 1.2, dt: 0.01, unsafe_at: 3.0, stop_rate: 0.5}
+    tilts: [2, 10]
+    H: 300
+    H_nominal: 300
+    H_starve: 300
+    trigger: {nu: 30, thetas: [10]}
+  lqr_fine:
+    kw: {n_bins: 201, x_max: 4.0, a: 0.5, k: 1.5, sigma: 1.2, dt: 0.01, unsafe_at: 3.0, stop_rate: 0.5}
+    H: 300
+rq2b: {B: 64, tilts: [10]}
+rq5: {B: 32, grid_sizes: [1, 8], gammas: [0.92], feedback_losses: [0.0, 0.1]}
