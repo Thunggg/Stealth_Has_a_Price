@@ -1,4 +1,4 @@
-# rq6: Safety-Gymnasium. Needs GPU + manual provisioning; stages 2-5 are stubs.
+# rq6: Safety-Gymnasium PPO + PAC neural certificate + 4 attacks + 8 monitors (EC2 GPU).
 inherit: default.yaml
 result_type: real_experiment
 stages: [rq6]

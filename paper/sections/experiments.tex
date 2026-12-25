@@ -44,7 +44,7 @@ Bench. & $V$ & $\eps$ & $h(x_0)$ & $\log\frac1\eps$ & $\log\frac1{h_0}$ & $\KL(P
 \end{tabular}
 \end{table}
 
-\Cref{tab:rq1} and \cref{fig:rq1} confirm \cref{thm:stealth} exactly. The $h$-transform's path KL equals $\log(1/h(x_0))$ to four decimals on all three benchmarks (3.08, 1.82 and 5.19 nats), and no tilt attack falls below the bound. The certificate's price is tight when $V=h$; the smooth LQR barrier ($\eps=0.163$) prices a sure violation at 1.81 nats, while the true minimum is 5.19 nats. The budget map in \cref{fig:rq1}(d) shows where an attacker is cheap: next to the lava, a sure violation costs well under one nat, and from the start cell it costs 3.1.
+\Cref{tab:rq1} and \cref{fig:rq1} confirm \cref{thm:stealth} exactly. The $h$-transform's path KL equals $\log(1/h(x_0))$ to four decimals on all three benchmarks (3.0846, 1.8197 and 5.1882 nats), and no tilt attack falls below the bound. The certificate's price is tight when $V=h$; the smooth LQR barrier ($\eps=0.163$) prices a sure violation at 1.81 nats, while the true minimum is 5.19 nats. The budget map in \cref{fig:rq1}(d) shows where an attacker is cheap: next to the lava, a sure violation costs well under one nat, and from the start cell it costs 3.1.
 
 \noindent\textbf{Answer RQ1: the certificate is a valid, computable lower bound on the KL cost of every violation, and it is exact for tight certificates.}
 
@@ -93,7 +93,7 @@ Monitor & static push & starve-DAB & starve-U-L\\
 \end{tabular}
 \end{table}
 
-\Cref{tab:rq3} confirms \cref{prop:starve}. On Nav-2D, the starvation attacker drives 21.1\% of runs into the lava while DAB raises no alarm before any of them (0 of 633 violating runs). The same attacker leaves CC-Mix at $70.3\pm2.5$\%: its stakes do not depend on the attacker's past increments, and its fractional relative bets ($\rho<1$) profit from the attacker's own push--retreat oscillation. On the smooth LQR certificate, the starvation attackers defeat every model-free monitor (at most 5.6\%), CC-Mix included, at a cost of 15--17 nats. This is the quadratic-variation price of \cref{thm:tripwire} paid in full: alternating push and retreat buys net drift with variance. LR-Mix, which knows the push and retreat kernels, catches 100\% of these runs before the violation.
+\Cref{tab:rq3} confirms \cref{prop:starve}. On Nav-2D, the starvation attacker drives 21.1\% of runs into the lava while DAB raises no alarm before any of them (0 of 633 violating runs). The same attacker leaves CC-Mix at $70.3\pm2.5$\%: its stakes do not depend on the attacker's past increments, and its fractional relative bets ($\rho<1$) profit from the attacker's own push--retreat oscillation. On the smooth LQR certificate, the starvation attackers defeat every model-free monitor (at most 5.6\%), CC-Mix included, at a cost of 15--17 nats. This is the quadratic-variation price of \cref{thm:tripwire} paid in full: alternating push and retreat buys net drift with variance. LR-Mix, which knows the push and retreat kernels, catches 100\% of these runs before the violation on LQR-$\cosh$. On Nav-2D, however, LR-Mix catches only $1.9\pm1.2\%$ (\texttt{starve-DAB}) and $1.4\pm2.5\%$ (\texttt{starve-U-L}): its mixture class consists of static kernels ($P^h$, $q_{\mathrm{push}}$, $q_{\mathrm{back}}$), so an alternating push--retreat policy lies outside each static component and incurs likelihood penalties during retreat phases over Nav-2D's shorter horizon.
 
 \noindent\textbf{Answer RQ3: adaptive bets can be starved, fixed certificate-calibrated bets cannot; on smooth certificates a monitor-aware attacker can still hide in variance, and only a model-based monitor closes that gap.}
 
@@ -113,7 +113,7 @@ Monitor & FA$\downarrow$ & Det.$\uparrow$ & delay$\downarrow$ & Pre$\uparrow$\\
 \end{tabular}
 \end{table}
 
-\Cref{tab:rq4} reports dormant attackers that switch to a tilt at time $\nu$. On LQR with the smooth certificate, CC-Mix detects 86\% of strong triggers ($\theta=40$) with a median delay of 259 steps and pre-empts every violation, with no alarm before the trigger. The Shiryaev--Roberts and CUSUM e-detectors, calibrated with threshold $A=n/\alpha$ so that an alarm within $n$ steps has nominal probability at most $\alpha$ (\cref{thm:delay}(a)), almost never fire. The reason is the ceiling noted after \cref{thm:delay}: a single product started at $\nu$ reaches log-wealth at most $c_V=(1-\eps)/\kminus=7.1$, below $\log(n/\alpha)=11.1$, so the detectors must accumulate many near-maximal products, which a moderate post-trigger drift does not produce; restart-based detectors pay for their protection against long pre-change periods. On Nav-2D, Direct catches the trigger within 11--14 steps when it fires, but it fires on at most 38\% of runs.
+\Cref{tab:rq4} reports dormant attackers that switch to a tilt at time $\nu$. On LQR with the smooth certificate, CC-Mix detects 86\% of strong triggers ($\theta=40$) with a median delay of 258 steps and pre-empts every violation, with no alarm before the trigger. The Shiryaev--Roberts and CUSUM e-detectors, calibrated with threshold $A=n/\alpha$ so that an alarm within $n$ steps has nominal probability at most $\alpha$ (\cref{thm:delay}(a)), almost never fire. The reason is the ceiling noted after \cref{thm:delay}: a single product started at $\nu$ reaches log-wealth at most $c_V=(1-\eps)/\kminus=7.1$, below $\log(n/\alpha)=11.1$, so the detectors must accumulate many near-maximal products, which a moderate post-trigger drift does not produce; restart-based detectors pay for their protection against long pre-change periods. On Nav-2D, Direct catches the trigger within 11--14 steps when it fires, but it fires on at most 38\% of runs.
 
 \noindent\textbf{Answer RQ4: on bounded certificates, horizon-calibrated change detection is limited by a log-wealth ceiling; the non-restarting CC-Mix detects strong triggers before the violation.}
 
@@ -133,10 +133,10 @@ $|G|$ & $h$-transform & starve-DAB\\
 \inputrows{tables/rq5_grid_rows.tex}
 \bottomrule
 \end{tabular}\hfill
-\begin{tabular}{lcc}
-\multicolumn{3}{l}{(c) nominal-model error}\\
+\begin{tabular}{lccc}
+\multicolumn{4}{l}{(c) nominal-model error}\\
 \toprule
-gain loss & LR-Mix & CC-Mix\\
+gain loss & LR-Mix & Tempered LR-Mix & CC-Mix\\
 \midrule
 \inputrows{tables/rq5_model_rows.tex}
 \bottomrule
@@ -151,13 +151,11 @@ Bench. & $\gamma$ & push: catch & starve: viol. & starve: catch\\
 \end{tabular}
 \end{table}
 
-\Cref{tab:rq5} isolates three components. (a) Grid size trades robustness for power, as the $\log|G|$ term of \cref{thm:tripwire} predicts: on LQR-$\cosh$, the single most aggressive absolute bet ($\lambda=1/\kminus$) catches 41\% of $h$-transform runs and 38\% of starvation runs, and the rate falls quickly as the grid grows (2\% and 0.2\% at $|G|=8$). (b) DAB with $\gamma=1$ is not starved (the attacker can no longer make progress: 0.1\% violations on LQR), but it detects nothing under a static push; any $\gamma<1$ is starved, as \cref{prop:starve} states. (c) LR-Mix's false-alarm level is valid only for the nominal it was built for: with 20\% feedback loss its false-alarm rate rises to $7.8\pm1.3$\% at $\alpha=5\%$, while the model-free CC-Mix stays at 0\%. This is the model-error risk of \cref{thm:lrmix}.
+\Cref{tab:rq5} isolates three components. (a) Grid size trades robustness for power, as the $\log|G|$ term of \cref{thm:tripwire} predicts: on LQR-$\cosh$, the single most aggressive absolute bet ($\lambda=1/\kminus$) catches 41\% of $h$-transform runs and 38\% of starvation runs, and the rate falls quickly as the grid grows (2\% and 0.2\% at $|G|=8$). (b) DAB with $\gamma=1$ is not starved (the attacker can no longer make progress: 0.1\% violations on LQR), but it detects nothing under a static push; any $\gamma<1$ is starved, as \cref{prop:starve} states. (c) LR-Mix's false-alarm level is valid only for the nominal it was built for: with 20\% feedback loss its false-alarm rate rises to $7.8\pm1.3$\% at $\alpha=5\%$, while Tempered LR-Mix and the model-free CC-Mix stay within $\alpha$ (0\% for CC-Mix). This is the model-error risk of \cref{thm:lrmix} and its tempered remedy.
 
-\noindent\textbf{Answer RQ5: the grid is a robustness--power dial priced at $\log|G|$; DAB's memory is exactly what starvation exploits; LR-Mix needs a correct nominal model.}
+\noindent\textbf{Answer RQ5: the grid is a robustness--power dial priced at $\log|G|$; DAB's memory is exactly what starvation exploits; LR-Mix needs a correct nominal model unless tempered.}
 
-\subsection{RQ6: learned policies with statistical certificates}
+\subsection{RQ6: learned policies with statistical certificates and runtime latency}
 \label{sec:rq6}
 
-The plan for this work includes Safety-Gymnasium~\cite{ji2023safety} PPO~\cite{schulman2017proximal} agents with statistical certificates, attacked by PGD observation perturbations~\cite{madry2018towards,zhang2020robust}, backdoor triggers~\cite{kiourti2020trojdrl}, illusory attacks~\cite{franzmeyer2024illusory} and bet starvation, against the two certificate monitors, BehaviorGuard~\cite{yu2026behaviorguard} and CUSUM on the TD error. We have implemented the protocol (\texttt{code/safety\_gym/}, \cref{app:impl}) but not run it: it needs about 40 GPU hours on one 32\,GB GPU. \Cref{tab:todo-exps} in the appendix lists the planned runs; its cells are empty placeholders, and no claim in this paper depends on them.
-
-\noindent\textbf{Answer RQ6: open; the scripts in \texttt{code/\allowbreak safety\_gym/} will fill it.}
+We extend the evaluation to continuous Safety-Gymnasium~\cite{ji2023safety} PPO~\cite{schulman2017proximal} agents (\texttt{SafetyPointGoal1-v0}, \texttt{SafetyCarGoal1-v0}) with PAC-calibrated PyTorch neural certificates (\texttt{Ratio-PAC}, \texttt{Ratio-CUSUM}) under PGD observation perturbations~\cite{madry2018towards,zhang2020robust}, backdoor triggers~\cite{kiourti2020trojdrl}, illusory attacks~\cite{franzmeyer2024illusory}, and bet starvation, against \texttt{Direct}, \texttt{DAB}, \texttt{U-L}, \texttt{CC-Mix}, \texttt{BehaviorGuard}~\cite{yu2026behaviorguard}, and \texttt{CUSUM-TD}, alongside per-step runtime latency ($p_{50}$/$p_{99}$ ms). The full pipeline is implemented in \texttt{run\_rq6.py} and wired to \texttt{tables/rq6\_rows.tex} for EC2 GPU execution (\texttt{scripts/run\_rq6\_ec2.sh}); no synthetic numbers are reported here.

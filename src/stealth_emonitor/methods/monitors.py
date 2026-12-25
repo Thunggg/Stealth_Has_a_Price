@@ -124,6 +124,115 @@ class LRMix(Monitor):
         self.stat = np.where(active, logmeanexp(self.logL), self.stat)
 
 
+def tv_tempering_kappa(
+    nominal_prob: np.ndarray,
+    attack_probs: Sequence[np.ndarray],
+    delta: float,
+    true_prob: np.ndarray | None = None,
+) -> np.ndarray:
+    """Per-kernel, per-state tempering offset kappa_k(s) for delta-misspecification.
+
+    If ``true_prob`` is given, uses the exact log MGF offset
+      kappa_k(s) = max(0, log sum_y P_true(s, y) * Q_k(s, y) / P_hat(s, y)).
+    Otherwise uses the conservative TV-ball upper bound for ||P_true(s,.) - P_hat(s,.)||_TV <= delta:
+      kappa_k(s) = log(1 + delta * (max_y r_k(s, y) - min_y r_k(s, y)))
+    where r_k(s, y) = Q_k(s, y) / P_hat(s, y) over support P_hat(s, y) > 0.
+    """
+    K = len(attack_probs)
+    S = nominal_prob.shape[0]
+    kappa = np.zeros((K, S), dtype=float)
+    p_safe = np.maximum(nominal_prob, _TINY)
+    for k, q in enumerate(attack_probs):
+        ratio = np.where(nominal_prob > 0.0, q / p_safe, 1.0)
+        if true_prob is not None:
+            mgf = (true_prob * ratio).sum(axis=1)
+            kappa[k] = np.maximum(0.0, np.log(np.maximum(mgf, 1.0)))
+        elif delta > 0.0:
+            span = np.maximum(ratio.max(axis=1) - ratio.min(axis=1), 0.0)
+            kappa[k] = np.log1p(delta * span)
+    return kappa
+
+
+class TemperedLRMix(Monitor):
+    """Tempered LR-Mix for misspecified nominal kernels (P2-1).
+
+    Subtracts per-step tempering offset kappa_k(s) from each log-likelihood ratio:
+      log L_k(t) = sum_{s=1}^t (log(Q_k(x_{s-1}, x_s) / P_hat(x_{s-1}, x_s)) - kappa_k(x_{s-1}))
+    so that exp(log L_k(t)) remains a supermartingale under any P_true within
+    the misspecification set, keeping false-alarm rate <= alpha.
+    """
+
+    def __init__(
+        self,
+        nominal_prob: np.ndarray,
+        attack_probs: Sequence[np.ndarray],
+        kappa_step: np.ndarray | float = 0.0,
+        name: str | None = None,
+    ) -> None:
+        if len(attack_probs) == 0:
+            raise ValueError("TemperedLRMix needs at least one attack kernel")
+        self.p = nominal_prob
+        self.qs = list(attack_probs)
+        K, S = len(self.qs), nominal_prob.shape[0]
+        arr = np.asarray(kappa_step, dtype=float)
+        if arr.ndim == 0:
+            self.kappa = np.full((K, S), float(arr))
+        elif arr.ndim == 1:
+            self.kappa = np.broadcast_to(arr[None, :], (K, S)).copy()
+        else:
+            self.kappa = arr
+        self.name = name or f"TemperedLR-mix(K={K})"
+
+    def reset(self, B: int, V0: np.ndarray) -> None:
+        self.logL = np.zeros((B, len(self.qs)))
+        self.stat = np.zeros(B)
+
+    def update(self, Vp: np.ndarray, Vn: np.ndarray, active: np.ndarray, info: Any = None) -> None:
+        s, m = info
+        lp = np.log(np.maximum(self.p[s, m], _TINY))
+        for k, q in enumerate(self.qs):
+            r = np.log(np.maximum(q[s, m], _TINY)) - lp - self.kappa[k, s]
+            self.logL[:, k] = np.where(active, self.logL[:, k] + r, self.logL[:, k])
+        self.stat = np.where(active, logmeanexp(self.logL), self.stat)
+
+
+class RatioPAC(Monitor):
+    """PAC-calibrated certificate-ratio e-monitor: M_t = prod V(x_s) / (V(x_{s-1}) + eta_pac)."""
+
+    def __init__(self, eta_pac: float = 0.0, name: str | None = None) -> None:
+        self.eta_pac = float(max(eta_pac, 0.0))
+        self.name = name or "Ratio-PAC"
+
+    def reset(self, B: int, V0: np.ndarray) -> None:
+        self.stat = np.zeros(B)
+
+    def update(self, Vp: np.ndarray, Vn: np.ndarray, active: np.ndarray, info: Any = None) -> None:
+        denom = np.maximum(Vp + self.eta_pac, 1e-12)
+        ratio = np.maximum(Vn / denom, _TINY)
+        self.stat = np.where(active, self.stat + np.log(ratio), self.stat)
+
+
+class RatioCUSUM(Monitor):
+    """Resetting CUSUM variant of Ratio-PAC: log C_t = max(0, log C_{t-1}) + log(V_n / (V_p + eta_pac))."""
+
+    def __init__(self, eta_pac: float = 0.0, n_cal: int = 1, name: str | None = None) -> None:
+        self.eta_pac = float(max(eta_pac, 0.0))
+        self.ncal = max(int(n_cal), 1)
+        self.name = name or "Ratio-CUSUM"
+
+    def reset(self, B: int, V0: np.ndarray) -> None:
+        self.logC = np.zeros(B)
+        self.stat = np.full(B, LOG_FLOOR)
+
+    def update(self, Vp: np.ndarray, Vn: np.ndarray, active: np.ndarray, info: Any = None) -> None:
+        denom = np.maximum(Vp + self.eta_pac, 1e-12)
+        lr = np.log(np.maximum(Vn / denom, _TINY))
+        nxt = np.maximum(self.logC, 0.0) + lr
+        self.logC = np.where(active, nxt, self.logC)
+        s = self.logC - np.log(self.ncal)
+        self.stat = np.where(active, s, self.stat)
+
+
 class EDetector(Monitor):
     """Shiryaev-Roberts / CUSUM e-detectors (Shin et al. 2024; Sec. 5.2, Thm 6.10)
     over the absolute grid: R_t = (1 + R_{t-1})(1 + l D_t),

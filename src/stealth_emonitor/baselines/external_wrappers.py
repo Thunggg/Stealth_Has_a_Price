@@ -22,15 +22,8 @@ class _Stub:
             "See docs/baseline_adapters.md.")
 
 
-class BehaviorGuard(_Stub):
-    name = "BehaviorGuard"
-    requires = ("the BehaviorGuard detector code and trained PPO agents on Safety-Gymnasium; "
-                "no public release was verified for this artifact")
-
-
-class CUSUMTD(_Stub):
-    name = "CUSUM-TD"
-    requires = "a trained TD value network for the target agent (RQ6 pipeline)"
+from .behavior_guard import BehaviorGuard
+from .cusum_td import CUSUMTD
 
 
 class SpatialSL(_Stub):
@@ -39,4 +32,4 @@ class SpatialSL(_Stub):
                 "a state-space partition and per-region loss bounds")
 
 
-EXTERNAL = {"BehaviorGuard": BehaviorGuard, "CUSUM-TD": CUSUMTD, "S-L": SpatialSL}
+EXTERNAL = {"S-L": SpatialSL}

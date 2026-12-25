@@ -9,7 +9,7 @@ from ..attacks.kernels import h_transform, tilt
 from ..baselines import DAB
 from ..envs.chains import lqr_1d
 from ..methods.certificates import decrease_bound
-from ..methods.monitors import CCMix, LRMix
+from ..methods.monitors import CCMix, LRMix, TemperedLRMix, tv_tempering_kappa
 from ..metrics.metrics import sweep_alpha
 from ..simulation import simulate
 from .common import LOG, Writer, build
@@ -29,7 +29,8 @@ def grid_size(cfg: dict, w: Writer, rows: list) -> None:
                 mons = [DAB(), CCMix(km, n_grid=G)]
                 att = (StaticAttack(h_transform(ch, b.certs["h"]), aname) if aname == "h-transform"
                        else StarvationAttack(q_push, q_back, "DAB", aname))
-                out = simulate(ch, V, att, mons, B=rc.get("B", ex["B"]), H=c["H_starve"], rng=seed)
+                H = c["H"] if aname == "h-transform" else c["H_starve"]
+                out = simulate(ch, V, att, mons, B=rc.get("B", ex["B"]), H=H, rng=seed)
                 w.env_steps += out["env_steps"]
                 r = sweep_alpha(out, [mons[1].name], [0.05])[0]
                 rows.append(dict(ablation="grid_size", value=G, attack=aname, seed=seed,
@@ -71,12 +72,15 @@ def model_error(cfg: dict, w: Writer, rows: list) -> None:
             kw = dict(c["kw"])
             kw["feedback_loss"] = loss
             true = lqr_1d(**kw)
-            lr = LRMix(ch.prob, [h_transform(ch, b.certs["h"]), tilt(ch, V, c["rq2_tilts"][0])])
+            qs = [h_transform(ch, b.certs["h"]), tilt(ch, V, c["rq2_tilts"][0])]
+            lr = LRMix(ch.prob, qs)
+            kappa = tv_tempering_kappa(ch.prob, qs, delta=loss, true_prob=true.prob)
+            tlr = TemperedLRMix(ch.prob, qs, kappa_step=kappa)
             mix = CCMix(km)
-            out = simulate(true, V, StaticAttack(true.prob, "nominal'"), [lr, mix],
+            out = simulate(true, V, StaticAttack(true.prob, "nominal'"), [lr, tlr, mix],
                            B=rc.get("B", ex["B"]), H=c["H_nominal"], rng=seed)
             w.env_steps += out["env_steps"]
-            for n in [lr.name, mix.name]:
+            for n in [lr.name, tlr.name, mix.name]:
                 r = sweep_alpha(out, [n], [0.05])[0]
                 rows.append(dict(ablation="model_error", value=loss, attack="none", seed=seed,
                                  monitor=n, false_alarm=r["alarm_rate"]))

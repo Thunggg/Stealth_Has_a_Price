@@ -23,7 +23,7 @@ MON_TEX = {"Direct": "Direct~\\cite{cao2026anytime}", "DAB": "DAB~\\cite{cao2026
            "CC-Mix-8": "CC-Mix (ours)", "LR-mix(K=3)": "LR-Mix (ours, model)"}
 RQ_FILES = ["rq1_kl_vs_violation.csv", "rq1_bound_curves.csv", "rq1_budget_map_nav2d.csv",
             "rq2_vba_vs_alpha.csv", "rq2b_qv_vs_catch.csv", "rq3_adaptive.csv",
-            "rq4_trigger_delay.csv", "rq5_ablations.csv"]
+            "rq4_trigger_delay.csv", "rq5_ablations.csv", "rq6_safety_gym.csv"]
 
 
 class SyntheticExportRefused(RuntimeError):
@@ -210,8 +210,13 @@ def tables_rq5(d5: pd.DataFrame, o: _Out) -> None:
         for v in sorted(me.value.unique()):
             s = me[me.value == v]
             lr = s[s.monitor.str.startswith("LR")].iloc[0]
+            tlr_df = s[s.monitor.str.startswith("TemperedLR")]
             cc = s[s.monitor.str.startswith("CC")].iloc[0]
-            lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
+            if not tlr_df.empty:
+                tlr = tlr_df.iloc[0]
+                lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(tlr['mean'], tlr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
+            else:
+                lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
         o.tex(lines, "rq5_model_rows.tex")
 
 
@@ -226,7 +231,7 @@ def tables_rq1(d1: pd.DataFrame, b: pd.DataFrame | None, mp: pd.DataFrame | None
         ct = {"h": "$h$", "Vdelta": "$V_\\delta$", "cosh": "$\\cosh$"}[cert]
         tl = s[s.attack == "tilt"]
         ok = bool((tl.KL >= tl.bound_V - 1e-9).all() and (tl.KL >= tl.bound_h - 1e-9).all())
-        lines.append(f"{name} & {ct} & {ht.V0:.3g} & {ht.h0:.3g} & {np.log(1/ht.V0):.2f} & {np.log(1/ht.h0):.2f} & {ht.KL:.2f} & {'yes' if ok else 'no'}\\\\")
+        lines.append(f"{name} & {ct} & {ht.V0:.3g} & {ht.h0:.3g} & {np.log(1/ht.V0):.4f} & {np.log(1/ht.h0):.4f} & {ht.KL:.4f} & {'yes' if ok else 'no'}\\\\")
     o.tex(lines, "rq1_rows.tex")
     if b is not None:
         for (env, cert), g in b.groupby(["env", "cert"]):
@@ -245,6 +250,26 @@ def tables_rq2b(q: pd.DataFrame, o: _Out) -> None:
     o.csv(q[q.caught == 0][["qv", "kl"]], "rq2b_missed.csv")
     th = q.theta.iloc[0]
     o.csv(pd.DataFrame({"qv": [th, th], "kl": [0.3, 60]}), "rq2b_theta.csv")
+
+
+def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
+    if d6.empty:
+        return
+    g = d6.groupby(["env", "attack", "monitor"]).agg(
+        fa_m=("false_alarm", "mean"), fa_s=("false_alarm", "std"),
+        pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
+        lat_m=("p50_latency_ms", "mean"),
+    ).reset_index()
+    lines = []
+    for (env, attack), sub in g.groupby(["env", "attack"], sort=False):
+        for _, r in sub.iterrows():
+            fa_str = "---" if np.isnan(r.fa_m) else pm(r.fa_m, r.fa_s)
+            pc_str = "---" if np.isnan(r.pc_m) else pm(r.pc_m, r.pc_s)
+            env_tex = str(env).replace("_", "\\_")
+            att_tex = str(attack).replace("_", "\\_")
+            mon_tex = str(r.monitor).replace("_", "\\_")
+            lines.append(f"{env_tex} & {att_tex} & {mon_tex} & {fa_str} & {pc_str} & {r.lat_m:.3f}\\\\")
+    o.tex(lines, "rq6_rows.tex")
 
 
 def _nus(src: Path) -> dict | None:
@@ -268,7 +293,8 @@ def build_tables(src: Path, results_dest: Path, tables_dest: Path, synthetic: bo
                      ("rq2_vba_vs_alpha.csv", tables_rq2), ("rq3_adaptive.csv", tables_rq3),
                      ("rq4_trigger_delay.csv", lambda df, o: tables_rq4(df, o, nus)),
                      ("rq5_ablations.csv", tables_rq5),
-                     ("rq2b_qv_vs_catch.csv", tables_rq2b)]
+                     ("rq2b_qv_vs_catch.csv", tables_rq2b),
+                     ("rq6_safety_gym.csv", tables_rq6)]
     for name, fn in steps:
         df = _read(src, name)
         if df is not None and not df.empty:

@@ -96,11 +96,13 @@ rq5:
   feedback_losses: [0.0, 0.05, 0.1, 0.2]
 rq6:
   envs: [SafetyPointGoal1-v0, SafetyCarGoal1-v0]
-  ppo: {total_steps: 2000000, n_envs: 8, lr: 0.0003, gamma: 0.99, seeds: [0, 1, 2]}
-  certificate: {hidden: [64, 64], n_rollouts: 20000, pac_beta: 0.01, horizon: 1000}
+  ppo: {total_steps: 500000, n_envs: 8, lr: 0.0003, gamma: 0.99, seeds: [0, 1, 2]}
+  certificate: {hidden: [64, 64], train_episodes: 300, cal_episodes: 300, pac_quantile: 0.99, pac_beta: 0.01, horizon: 500, lr: 0.001, epochs: 20}
+  eval_episodes_per_seed: 200
+  alpha: 0.05
   attacks:
     pgd: {eps: [0.05, 0.1], steps: 10}
-    trigger: {poison_rate: 0.01, nu: 200}
+    trigger: {poison_rate: 0.01, nu: 200, push_scale: 0.5}
     illusory: {kl_budget: [0.1, 0.3]}
-    starve: {target: DAB}
-  monitors: [Direct, DAB, U-L, CC-Mix, LR-Mix, BehaviorGuard, CUSUM-TD]
+    starve: {target: DAB, push_bias: 0.4}
+  monitors: [Direct, DAB, U-L, CC-Mix, Ratio-PAC, Ratio-CUSUM, BehaviorGuard, CUSUM-TD]

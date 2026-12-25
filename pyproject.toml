@@ -29,7 +29,6 @@ stealth-emonitor = "stealth_emonitor.cli:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-q"
 
