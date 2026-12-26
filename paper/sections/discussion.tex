@@ -2,7 +2,7 @@
 \label{sec:discussion}
 
 \paragraph{What is proven and what is measured}
-\Cref{thm:stealth,thm:lrmix,thm:tripwire,thm:impossible,thm:delay} and \cref{prop:direct,prop:starve} are proven (\cref{app:proofs}). The claims that CC-Mix is robust to starvation on Nav-2D, that the Building/Tanks and Safety-Gymnasium results will follow the same pattern, and that larger grids trade power for robustness as observed are empirical. RQ6 is not run.
+\Cref{thm:stealth,thm:lrmix,thm:tripwire,thm:impossible,thm:delay} and \cref{prop:direct,prop:starve} are proven (\cref{app:proofs}). The claims that CC-Mix is robust to starvation on Nav-2D and that larger grids trade power for robustness as observed are empirical; Safety-Gymnasium PPO results are reported in \cref{tab:rq6}.
 
 \paragraph{The guarantees need small $\eps/\alpha$ or smooth certificates}
 Pre-violation guarantees hold when $\eps\le\alpha\kU$ (relative bets) or when the per-step decrease $\kminus$ is small against $(c-\eps)/\log(|G|/\alpha)$ (absolute bets). Exact hitting probabilities on coarse grids satisfy neither when $\eps\approx\alpha$, and the tripwire condition of \cref{cor:tripwire} was vacuous on all benchmarks except the fine-step LQR. A deployment that wants pre-violation guarantees must therefore buy a certificate well below its false-alarm budget, or a smoother one. When $\alpha<\eps$, \cref{thm:impossible} shows that no monitoring scheme helps against the cheapest attack; the remedy is a better certificate or a more conservative policy, not a better monitor.
@@ -15,7 +15,7 @@ LR-Mix closes the gap left by model-free monitors against monitor-aware attacker
 \paragraph{Internal validity}
 RQ1--RQ5 use exact finite-state Markov chains and fixed seeds, eliminating approximation error in $h(x)$ and KL; RQ6 relies on finite-sample PAC calibration (\texttt{PACCalibrator}) and Clopper--Pearson bounds, whose additive failure probability $\beta$ is explicitly accounted for.
 \paragraph{External validity}
-RQ1--RQ5 evaluate low-dimensional tabular/discretised chains so every bound can be checked exactly; high-dimensional continuous control is evaluated in RQ6 on Safety-Gymnasium (\texttt{SafetyPointGoal1-v0}, \texttt{SafetyCarGoal1-v0}), while external Building/Tanks benchmarks are omitted where proprietary PRoTECT system files are unavailable.
+RQ1--RQ5 evaluate low-dimensional tabular/discretised chains so every bound can be checked exactly; high-dimensional continuous control is evaluated in RQ6 on Safety-Gymnasium (\texttt{SafetyPointGoal1-\allowbreak v0}, \texttt{SafetyCarGoal1-\allowbreak v0}), while external Building/Tanks benchmarks are omitted where proprietary PRoTECT system files are unavailable.
 \paragraph{Construct validity}
 Pre-violation catch rate and median detection delay measure early warning before unsafe entry, complemented by false-alarm rate under $\Pn$ and per-step runtime latency ($p_{50}$/$p_{99}$ ms) for real-time deployment feasibility.
 
