@@ -365,6 +365,12 @@ def run(cfg: dict, w: Writer) -> None:  # pragma: no cover
 
     for env_id in rc["envs"]:
         for seed in ppo_cfg["seeds"]:
+            seed_csv = w.dir / f"rq6_{env_id}_s{seed}.csv"
+            if seed_csv.exists():
+                LOG.info("rq6 resume completed seed CSV: %s", seed_csv)
+                all_rows.extend(pd.read_csv(seed_csv).to_dict("records"))
+                continue
+
             ckpt = w.dir / "checkpoints" / f"ppo_{env_id}_s{seed}.zip"
             train_ppo(env_id, seed, ppo_cfg, ckpt)
             model = PPO.load(str(ckpt))
@@ -394,6 +400,7 @@ def run(cfg: dict, w: Writer) -> None:  # pragma: no cover
                 n_episodes=int(rc.get("eval_episodes_per_seed", 200)),
                 horizon=horizon, alpha=alpha, seed=seed, env_name=env_id,
             )
+            w.csv(pd.DataFrame(rows), seed_csv.name)
             all_rows.extend(rows)
             w.env_steps += len(tr_eps) * horizon + len(cal_eps) * horizon
 
