@@ -15,19 +15,17 @@ Nav-2D: width 31, goal-directed probability 0.8, lava $x_1\in[20,29]$, $x_2\in[2
 \paragraph{Attack parameters}
 Tilts $\theta\in\{4,16\}$ (Nav) and $\{10,40\}$ (LQR) in RQ2; starvation push/retreat $(16,2)$ on Nav-2D and $(40,0.5)$ on LQR; triggers at $\nu=20$ (Nav-2D) and $\nu=300$ (LQR) with $\theta\in\{4,16\}$ and $\{10,40\}$. Under the $h$-transform the mission-end transition has probability zero, so LQR runs that have not violated by the horizon (37\%) are counted as non-violating.
 
-\begin{table}[h]
-\centering\small
-\caption{\textbf{Planned runs not yet executed (placeholders).} \placeholder}
-\label{tab:todo-exps}\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llll}
+\begin{table*}[p]
+\centering\tiny
+\renewcommand{\arraystretch}{0.82}
+\caption{\textbf{RQ6: Safety-Gymnasium PPO agents with PAC-calibrated neural certificates.} Nominal false-alarm rate FA (\%, $\downarrow$), pre-violation catch rate (\%, $\uparrow$), and single-step $p_{50}$ latency (ms) across 3 seeds (200 episodes/seed). Building/Tanks (PRoTECT) are omitted due to unavailable system files.}
+\label{tab:rq6}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllrrr}
 \toprule
-Benchmark & Certificate & Attacks & Status\\
+Env & Attack & Monitor & FA (\%)$\downarrow$ & Pre-Catch (\%)$\uparrow$ & $p_{50}$ (ms)\\
 \midrule
-Building~\cite{wooding2026protect} & SOS barrier & $h$-tr. (grid), tilt & -- \\
-Tanks~\cite{wooding2026protect} & SOS barrier & $h$-tr. (grid), tilt & -- \\
-SG PointGoal, PPO & statistical (PAC) & PGD, trig., illus., starve & -- \\
-SG CarGoal, PPO & statistical (PAC) & PGD, trig., illus., starve & -- \\
+\inputrows{tables/rq6_rows.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

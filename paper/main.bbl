@@ -8,21 +8,20 @@
 %%% NOTE TO THE USER: you can override these defaults by providing
 %%% customized versions of any of these macros before the \bibliography
 %%% command.  Each of them MUST provide its own final punctuation,
-%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
-%%% do not use final punctuation, in order to avoid confusing it with
+%%% except for \shownote{} and \showURL{}.  The latter does
+%%% not use final punctuation, in order to avoid confusing it with
 %%% the Web address.
 %%%
 %%% To suppress output of a particular field, define its macro to expand
 %%% to an empty string, or better, \unskip, like this:
 %%%
-%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
 %%%
-%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
 %%%
 %%% ====================================================================
 
 \ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
-\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
 \ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
 \ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
 \ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
@@ -36,6 +35,10 @@
 \providecommand\bibinfo[2]{#2}
 \providecommand\natexlab[1]{#1}
 \providecommand\showeprint[2][]{arXiv:#2}
+\makeatletter
+\@ifundefined{NAT@parse@date}{}{\let\NAT@parse@date@orig\NAT@parse@date}
+\@ifundefined{NAT@parse@date}{}{\def\NAT@parse@date#1#2#3#4#5#6@@{\NAT@parse@date@orig#1#2#3#4#5#6@@\def\NAT@tempyear{0000}\def\NAT@tempexlab{{?}}\ifx\NAT@year\NAT@tempyear\ifx\NAT@exlab\NAT@tempexlab\def\NAT@date{[n.\,d.]}\else\edef\NAT@date{[n.\,d.]\NAT@exlab}\fi\fi}}
+\makeatother
 
 \bibitem[Alshiekh et~al\mbox{.}(2018)]%
         {alshiekh2018safe}
@@ -84,9 +87,7 @@
   Vol.~\bibinfo{volume}{15932})}. \bibinfo{publisher}{Springer},
   \bibinfo{pages}{349--375}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1007/978-3-031-98679-6_16}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1007/978-3-031-98679-6_16}{doi:\nolinkurl{10.1007/978-3-031-98679-6_16}}
 
 
 \bibitem[Bai et~al\mbox{.}(2017)]%
@@ -96,7 +97,6 @@
   \bibinfo{year}{2017}\natexlab{}.
 \newblock \bibinfo{title}{Data-Injection Attacks in Stochastic Control Systems:
   Detectability and Performance Tradeoffs}.
-\newblock
 \newblock
 \showeprint[arxiv]{1704.00748}~[math.OC]
 
@@ -115,9 +115,7 @@
   Vol.~\bibinfo{volume}{10457}. \bibinfo{publisher}{Springer},
   \bibinfo{pages}{135--175}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1007/978-3-319-75632-5_5}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1007/978-3-319-75632-5_5}{doi:\nolinkurl{10.1007/978-3-319-75632-5_5}}
 
 
 \bibitem[Cao et~al\mbox{.}(2026)]%
@@ -127,7 +125,6 @@
   \bibinfo{person}{Bai Xue}.} \bibinfo{year}{2026}\natexlab{}.
 \newblock \bibinfo{title}{Anytime-Valid Runtime Monitoring of Learned Barrier
   Certificates}.
-\newblock
 \newblock
 \showeprint[arxiv]{2610.27726}~[eess.SY]
 
@@ -142,9 +139,7 @@
   in Computer Science}, Vol.~\bibinfo{volume}{8044})}.
   \bibinfo{publisher}{Springer}, \bibinfo{pages}{511--526}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1007/978-3-642-39799-8_34}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1007/978-3-642-39799-8_34}{doi:\nolinkurl{10.1007/978-3-642-39799-8_34}}
 
 
 \bibitem[Cover(1991)]%
@@ -155,9 +150,7 @@
 \newblock \bibinfo{journal}{\emph{Mathematical Finance}} \bibinfo{volume}{1},
   \bibinfo{number}{1} (\bibinfo{year}{1991}), \bibinfo{pages}{1--29}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{doi:\nolinkurl{10.1111/j.1467-9965.1991.tb00002.x}}
 
 
 \bibitem[Doob(1957)]%
@@ -170,9 +163,7 @@
   Math{\'e}matique de France}}  \bibinfo{volume}{85} (\bibinfo{year}{1957}),
   \bibinfo{pages}{431--458}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.24033/bsmf.1494}
-\showDOI{\tempurl}
+\href{https://doi.org/10.24033/bsmf.1494}{doi:\nolinkurl{10.24033/bsmf.1494}}
 
 
 \bibitem[Du et~al\mbox{.}(2024)]%
@@ -214,7 +205,6 @@
   \bibinfo{year}{2026}\natexlab{}.
 \newblock \bibinfo{title}{Runtime Monitoring of Supermartingale Certificates}.
 \newblock
-\newblock
 \showeprint[arxiv]{2610.19701}~[cs.AI]
 
 
@@ -229,9 +219,7 @@
   in Computer Science}, Vol.~\bibinfo{volume}{16087})}.
   \bibinfo{publisher}{Springer}, \bibinfo{pages}{54--72}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1007/978-3-032-05435-7_4}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1007/978-3-032-05435-7_4}{doi:\nolinkurl{10.1007/978-3-032-05435-7_4}}
 
 
 \bibitem[Hindy et~al\mbox{.}(2024)]%
@@ -241,7 +229,6 @@
   \bibinfo{person}{Edward Schmerling}, {and} \bibinfo{person}{Marco Pavone}.}
   \bibinfo{year}{2024}\natexlab{}.
 \newblock \bibinfo{title}{Diagnostic Runtime Monitoring with Martingales}.
-\newblock
 \newblock
 \showeprint[arxiv]{2407.21748}
 
@@ -270,9 +257,7 @@
   Reinforcement Learning}. In \bibinfo{booktitle}{\emph{57th ACM/IEEE Design
   Automation Conference (DAC)}}. \bibinfo{pages}{1--6}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1109/DAC18072.2020.9218663}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1109/DAC18072.2020.9218663}{doi:\nolinkurl{10.1109/DAC18072.2020.9218663}}
 
 
 \bibitem[Kneissl et~al\mbox{.}(2026)]%
@@ -285,8 +270,6 @@
   \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems
   (NeurIPS 2026)}}.
 \newblock
-\newblock
-\shownote{Abstract verified on the NeurIPS 2026 virtual site}.
 
 
 \bibitem[Kong et~al\mbox{.}(2026)]%
@@ -296,7 +279,6 @@
   \bibinfo{person}{Morteza Lahijanian}.} \bibinfo{year}{2026}\natexlab{}.
 \newblock \bibinfo{title}{Training with Hard Constraints: Learning Neural
   Certificates and Controllers for {SDE}s}.
-\newblock
 \newblock
 \showeprint[arxiv]{2602.23526}
 
@@ -321,9 +303,7 @@
   \bibinfo{booktitle}{\emph{Thirty-Sixth {AAAI} Conference on Artificial
   Intelligence}}. \bibinfo{pages}{7326--7336}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1609/aaai.v36i7.20695}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1609/aaai.v36i7.20695}{doi:\nolinkurl{10.1609/aaai.v36i7.20695}}
 
 
 \bibitem[Lindemann et~al\mbox{.}(2023)]%
@@ -336,9 +316,7 @@
   International Conference on Cyber-Physical Systems ({ICCPS})}}.
   \bibinfo{pages}{142--153}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1145/3576841.3585927}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1145/3576841.3585927}{doi:\nolinkurl{10.1145/3576841.3585927}}
 
 
 \bibitem[Lorden(1971)]%
@@ -351,9 +329,7 @@
   \bibinfo{volume}{42}, \bibinfo{number}{6} (\bibinfo{year}{1971}),
   \bibinfo{pages}{1897--1908}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1214/aoms/1177693055}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1214/aoms/1177693055}{doi:\nolinkurl{10.1214/aoms/1177693055}}
 
 
 \bibitem[Madry et~al\mbox{.}(2018)]%
@@ -377,9 +353,7 @@
   Certificates}. In \bibinfo{booktitle}{\emph{Thirty-Ninth {AAAI} Conference on
   Artificial Intelligence}}. \bibinfo{pages}{27538--27546}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1609/aaai.v39i26.34966}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1609/aaai.v39i26.34966}{doi:\nolinkurl{10.1609/aaai.v39i26.34966}}
 
 
 \bibitem[Page(1954)]%
@@ -400,7 +374,6 @@
 \newblock \bibinfo{title}{Path Integral Methods for Synthesizing and Preventing
   Stealthy Attacks in Nonlinear Cyber-Physical Systems}.
 \newblock
-\newblock
 \showeprint[arxiv]{2504.17118}~[eess.SY]
 
 
@@ -415,9 +388,7 @@
   \bibinfo{volume}{52}, \bibinfo{number}{8} (\bibinfo{year}{2007}),
   \bibinfo{pages}{1415--1428}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1109/TAC.2007.902736}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1109/TAC.2007.902736}{doi:\nolinkurl{10.1109/TAC.2007.902736}}
 
 
 \bibitem[Ramdas et~al\mbox{.}(2023)]%
@@ -430,9 +401,7 @@
 \newblock \bibinfo{journal}{\emph{Statist. Sci.}} \bibinfo{volume}{38},
   \bibinfo{number}{4} (\bibinfo{year}{2023}), \bibinfo{pages}{576--601}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1214/23-STS894}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1214/23-STS894}{doi:\nolinkurl{10.1214/23-STS894}}
 
 
 \bibitem[Rao et~al\mbox{.}(2026)]%
@@ -444,7 +413,6 @@
 \newblock \bibinfo{title}{The Geometry of Flow-Matching Uncertainty: A
   Cost-free Uncertainty Proxy and Its Application in Flow-based {VLA} Failure
   Detection}.
-\newblock
 \newblock
 \showeprint[arxiv]{2607.27933}
 
@@ -466,7 +434,6 @@
 \newblock \bibinfo{title}{Balancing detectability and performance of attacks on
   the control channel of {M}arkov Decision Processes}.
 \newblock
-\newblock
 \showeprint[arxiv]{2109.07171}~[eess.SY]
 
 
@@ -476,7 +443,6 @@
   Wolski}, \bibinfo{person}{Prafulla Dhariwal}, \bibinfo{person}{Alec Radford},
   {and} \bibinfo{person}{Oleg Klimov}.} \bibinfo{year}{2017}\natexlab{}.
 \newblock \bibinfo{title}{Proximal Policy Optimization Algorithms}.
-\newblock
 \newblock
 \showeprint[arxiv]{1707.06347}
 
@@ -491,9 +457,7 @@
   Series A: Statistics in Society}}  \bibinfo{volume}{184}
   (\bibinfo{year}{2021}), \bibinfo{pages}{407--431}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1111/rssa.12647}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1111/rssa.12647}{doi:\nolinkurl{10.1111/rssa.12647}}
 
 
 \bibitem[Shafer et~al\mbox{.}(2011)]%
@@ -518,9 +482,7 @@
   Science}} \bibinfo{volume}{2}, \bibinfo{number}{2} (\bibinfo{year}{2024}),
   \bibinfo{pages}{229--260}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.51387/23-NEJSDS51}
-\showDOI{\tempurl}
+\href{https://doi.org/10.51387/23-NEJSDS51}{doi:\nolinkurl{10.51387/23-NEJSDS51}}
 
 
 \bibitem[Singh(2026)]%
@@ -529,7 +491,6 @@
   \bibinfo{year}{2026}\natexlab{}.
 \newblock \bibinfo{title}{Limits of Statistical Assurance for Embodied and
   Agentic {AI} under Adaptive Adversaries}.
-\newblock
 \newblock
 \showeprint[arxiv]{2610.18948}~[cs.CR]
 
@@ -544,9 +505,7 @@
 \newblock \bibinfo{journal}{\emph{Automatica}}  \bibinfo{volume}{51}
   (\bibinfo{year}{2015}), \bibinfo{pages}{135--148}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1016/j.automatica.2014.10.067}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1016/j.automatica.2014.10.067}{doi:\nolinkurl{10.1016/j.automatica.2014.10.067}}
 
 
 \bibitem[Timans et~al\mbox{.}(2025)]%
@@ -570,7 +529,6 @@
 \newblock \bibinfo{title}{Anytime-Valid Certification of Robustness Margins for
   Safe Control via {E}-Values}.
 \newblock
-\newblock
 \showeprint[arxiv]{2610.23746}~[eess.SY]
 
 
@@ -583,7 +541,6 @@
   {et~al\mbox{.}}} \bibinfo{year}{2018}\natexlab{}.
 \newblock \bibinfo{title}{Rigorous Agent Evaluation: An Adversarial Approach to
   Uncover Catastrophic Failures}.
-\newblock
 \newblock
 \showeprint[arxiv]{1812.01647}
 
@@ -621,9 +578,7 @@
   Thirtieth International Joint Conference on Artificial Intelligence
   ({IJCAI}-21)}}. \bibinfo{pages}{3699--3705}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.24963/ijcai.2021/509}
-\showDOI{\tempurl}
+\href{https://doi.org/10.24963/ijcai.2021/509}{doi:\nolinkurl{10.24963/ijcai.2021/509}}
 
 
 \bibitem[Waudby-Smith and Ramdas(2024)]%
@@ -636,9 +591,7 @@
   Series B: Statistical Methodology}} \bibinfo{volume}{86}, \bibinfo{number}{1}
   (\bibinfo{year}{2024}), \bibinfo{pages}{1--27}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1093/jrsssb/qkad009}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1093/jrsssb/qkad009}{doi:\nolinkurl{10.1093/jrsssb/qkad009}}
 
 
 \bibitem[Wooding et~al\mbox{.}(2026)]%
@@ -663,9 +616,7 @@
   on Artificial Intelligence}}, Vol.~\bibinfo{volume}{39}.
   \bibinfo{pages}{26409--26417}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1609/aaai.v39i25.34840}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1609/aaai.v39i25.34840}{doi:\nolinkurl{10.1609/aaai.v39i25.34840}}
 
 
 \bibitem[Yu et~al\mbox{.}(2026)]%
@@ -679,9 +630,7 @@
   Thirty-Fifth International Joint Conference on Artificial Intelligence
   ({IJCAI}-26)}}. \bibinfo{pages}{5245--5253}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.24963/ijcai.2026/584}
-\showDOI{\tempurl}
+\href{https://doi.org/10.24963/ijcai.2026/584}{doi:\nolinkurl{10.24963/ijcai.2026/584}}
 
 
 \bibitem[Zhang et~al\mbox{.}(2020)]%
@@ -704,7 +653,6 @@
 \newblock \bibinfo{title}{Optimal Design of Stealthy Attacks in Partially
   Observed Linear Systems: A Likelihood-Based Approach}.
 \newblock
-\newblock
 \showeprint[arxiv]{2605.05545}
 
 
@@ -719,9 +667,7 @@
   {AAAI} Conference on Artificial Intelligence}}.
   \bibinfo{pages}{11926--11935}.
 \newblock
-\urldef\tempurl%
-\url{https://doi.org/10.1609/aaai.v37i10.26407}
-\showDOI{\tempurl}
+\href{https://doi.org/10.1609/aaai.v37i10.26407}{doi:\nolinkurl{10.1609/aaai.v37i10.26407}}
 
 
 \end{thebibliography}
