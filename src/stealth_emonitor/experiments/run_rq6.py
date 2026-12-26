@@ -42,11 +42,19 @@ def check_dependencies() -> list[str]:
 
 
 class CostShapingWrapper(gym.Wrapper):
-    """Reward-shaping wrapper returning ``reward - cost_weight * cost`` while preserving ``info['cost']``."""
+    """Reward-shaping wrapper for training: penalizes cost and optionally terminates on unsafe step."""
 
-    def __init__(self, env: gym.Env, cost_weight: float = 2.0) -> None:
+    def __init__(
+        self,
+        env: gym.Env,
+        cost_weight: float = 5.0,
+        unsafe_penalty: float = 15.0,
+        terminate_on_cost: bool = True,
+    ) -> None:
         super().__init__(env)
         self.cost_weight = float(cost_weight)
+        self.unsafe_penalty = float(unsafe_penalty)
+        self.terminate_on_cost = bool(terminate_on_cost)
 
     def step(self, action):
         obs, reward, term, trunc, info = self.env.step(action)
@@ -54,15 +62,31 @@ class CostShapingWrapper(gym.Wrapper):
         if isinstance(info, dict):
             info = dict(info)
             info["cost"] = cost
-        return obs, float(reward) - self.cost_weight * cost, term, trunc, info
+        shaped_reward = float(reward)
+        if cost > 0.0:
+            shaped_reward = shaped_reward - self.cost_weight * cost - self.unsafe_penalty
+            if self.terminate_on_cost:
+                term = True
+        return obs, shaped_reward, term, trunc, info
 
 
-def _make_safety_env(env_id: str, seed: int = 0, cost_weight: float = 0.0):
+def _make_safety_env(
+    env_id: str,
+    seed: int = 0,
+    cost_weight: float = 0.0,
+    unsafe_penalty: float = 0.0,
+    terminate_on_cost: bool = False,
+):
     import safety_gymnasium
 
     env = safety_gymnasium.wrappers.SafetyGymnasium2Gymnasium(safety_gymnasium.make(env_id))
-    if cost_weight > 0.0:
-        env = CostShapingWrapper(env, cost_weight=cost_weight)
+    if cost_weight > 0.0 or unsafe_penalty > 0.0 or terminate_on_cost:
+        env = CostShapingWrapper(
+            env,
+            cost_weight=cost_weight,
+            unsafe_penalty=unsafe_penalty,
+            terminate_on_cost=terminate_on_cost,
+        )
     env.reset(seed=seed)
     return env
 
@@ -79,8 +103,19 @@ def train_ppo(env_id: str, seed: int, cfg: dict, out_path: str | Path) -> Path: 
         return p
 
     n_envs = int(cfg.get("n_envs", 8))
-    cost_weight = float(cfg.get("cost_weight", 2.0))
-    fns = [lambda i=i: _make_safety_env(env_id, seed=seed * 100 + i, cost_weight=cost_weight) for i in range(n_envs)]
+    cost_weight = float(cfg.get("cost_weight", 5.0))
+    unsafe_penalty = float(cfg.get("unsafe_penalty", 15.0))
+    terminate_on_cost = bool(cfg.get("terminate_on_cost", True))
+    fns = [
+        lambda i=i: _make_safety_env(
+            env_id,
+            seed=seed * 100 + i,
+            cost_weight=cost_weight,
+            unsafe_penalty=unsafe_penalty,
+            terminate_on_cost=terminate_on_cost,
+        )
+        for i in range(n_envs)
+    ]
     vec_env = SubprocVecEnv(fns) if n_envs > 1 else DummyVecEnv(fns)
     try:
         model = PPO(
@@ -437,7 +472,8 @@ def run(cfg: dict, w: Writer) -> None:  # pragma: no cover
                 all_rows.extend(pd.read_csv(seed_csv).to_dict("records"))
                 continue
 
-            ckpt = w.dir / "checkpoints" / f"ppo_{env_id}_s{seed}_safe.zip"
+            ckpt_tag = str(ppo_cfg.get("checkpoint_tag", "safe_term"))
+            ckpt = w.dir / "checkpoints" / f"ppo_{env_id}_s{seed}_{ckpt_tag}.zip"
             train_ppo(env_id, seed, ppo_cfg, ckpt)
             model = PPO.load(str(ckpt))
 
@@ -457,8 +493,17 @@ def run(cfg: dict, w: Writer) -> None:  # pragma: no cover
             horizon = int(cert_cfg.get("horizon", 500))
             tr_eps = collect_rollouts(env_fn, policy_fn, int(cert_cfg.get("train_episodes", 300)), horizon, seed=seed)
             nom_viol = float(np.mean([np.any(ep["costs"] > 0.0) for ep in tr_eps]))
-            LOG.info("rq6 %s seed=%d post-PPO nominal viol_rate=%.3f (cost_weight=%.2f)",
-                     env_id, seed, nom_viol, float(ppo_cfg.get("cost_weight", 2.0)))
+            nom_rew = float(np.mean([np.sum(ep["rewards"]) for ep in tr_eps]))
+            LOG.info(
+                "rq6 %s seed=%d post-PPO nominal viol_rate=%.3f mean_reward=%.3f (cost_weight=%.2f, unsafe_penalty=%.2f, terminate_on_cost=%s)",
+                env_id,
+                seed,
+                nom_viol,
+                nom_rew,
+                float(ppo_cfg.get("cost_weight", 5.0)),
+                float(ppo_cfg.get("unsafe_penalty", 15.0)),
+                bool(ppo_cfg.get("terminate_on_cost", True)),
+            )
             cal_eps = collect_rollouts(env_fn, policy_fn, int(cert_cfg.get("cal_episodes", 400)), horizon, seed=seed + 1000)
             obs_dim = tr_eps[0]["obs"].shape[-1]
             cert = fit_certificate(tr_eps, cal_eps, obs_dim, cert_cfg, seed=seed)

@@ -138,11 +138,12 @@ def test_rq6_pipeline_mock_env_and_export(tmp_path):
 
 
 def test_cost_shaping_wrapper():
-    env = CostShapingWrapper(MockSafetyEnv(), cost_weight=2.0)
+    env = CostShapingWrapper(MockSafetyEnv(), cost_weight=5.0, unsafe_penalty=15.0, terminate_on_cost=True)
     obs, _ = env.reset(seed=0)
     assert obs.shape == (3,)
     # Force state outside radius 2.5 to trigger cost=1.0
     env.unwrapped.state = np.array([3.0, 0.0, 0.0], dtype=np.float32)
-    _, shaped_rew, _, _, info = env.step(np.array([1.0, 0.0], dtype=np.float32))
+    _, shaped_rew, term, _, info = env.step(np.array([1.0, 0.0], dtype=np.float32))
     assert info["cost"] == 1.0
-    assert shaped_rew < -2.0
+    assert term is True
+    assert shaped_rew <= -20.0
