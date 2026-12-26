@@ -255,11 +255,18 @@ def tables_rq2b(q: pd.DataFrame, o: _Out) -> None:
 def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
     if d6.empty:
         return
-    g = d6.groupby(["env", "attack", "monitor"]).agg(
+    if "median_delay" in d6.columns:
+        neg = d6["median_delay"].dropna()
+        if (neg < 0).any():
+            raise ValueError(f"rq6_safety_gym.csv contains negative median_delay (min={neg.min():.3f})")
+    agg_kw = dict(
         fa_m=("false_alarm", "mean"), fa_s=("false_alarm", "std"),
         pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
         lat_m=("p50_latency_ms", "mean"),
-    ).reset_index()
+    )
+    if "p99_latency_ms" in d6.columns:
+        agg_kw["lat99_m"] = ("p99_latency_ms", "mean")
+    g = d6.groupby(["env", "attack", "monitor"]).agg(**agg_kw).reset_index()
     lines = []
     for (env, attack), sub in g.groupby(["env", "attack"], sort=False):
         for _, r in sub.iterrows():
@@ -268,7 +275,8 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
             env_tex = str(env).replace("_", "\\_")
             att_tex = str(attack).replace("_", "\\_")
             mon_tex = str(r.monitor).replace("_", "\\_")
-            lines.append(f"{env_tex} & {att_tex} & {mon_tex} & {fa_str} & {pc_str} & {r.lat_m:.3f}\\\\")
+            lat99_str = f" & {r.lat99_m:.3f}" if "lat99_m" in g.columns else ""
+            lines.append(f"{env_tex} & {att_tex} & {mon_tex} & {fa_str} & {pc_str} & {r.lat_m:.3f}{lat99_str}\\\\")
     o.tex(lines, "rq6_rows.tex")
 
 

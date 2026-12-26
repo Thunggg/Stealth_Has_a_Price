@@ -13,6 +13,7 @@ from stealth_emonitor.attacks.rl_attacks import (
 from stealth_emonitor.baselines import BehaviorGuard, CUSUMTD
 from stealth_emonitor.experiments.export_paper_data import build_tables
 from stealth_emonitor.experiments.run_rq6 import (
+    CostShapingWrapper,
     build_rq6_monitors,
     collect_rollouts,
     run_attacks_and_monitors,
@@ -115,10 +116,33 @@ def test_rq6_pipeline_mock_env_and_export(tmp_path):
     )
     df = pd.DataFrame(rows)
     assert not df.empty
-    assert {"env", "attack", "monitor", "p50_latency_ms", "p99_latency_ms"}.issubset(df.columns)
+    assert {"env", "attack", "monitor", "p50_latency_ms", "p99_latency_ms", "ccmix_line2_frac"}.issubset(df.columns)
+    delays = df["median_delay"].dropna()
+    assert (delays >= 0).all(), f"Expected non-negative median_delay, got {delays.min()}"
 
     src_dir = tmp_path / "run"
     src_dir.mkdir()
     df.to_csv(src_dir / "rq6_safety_gym.csv", index=False)
     out_files = build_tables(src_dir, tmp_path / "res", tmp_path / "tbl", synthetic=True)
     assert any(p.name == "SYNTHETIC_rq6_rows.tex" for p in out_files)
+
+    # Verify audit check rejects negative median_delay
+    import pytest
+    bad_df = df.copy()
+    bad_df.loc[0, "median_delay"] = -5.0
+    bad_dir = tmp_path / "bad_run"
+    bad_dir.mkdir()
+    bad_df.to_csv(bad_dir / "rq6_safety_gym.csv", index=False)
+    with pytest.raises(ValueError, match="negative median_delay"):
+        build_tables(bad_dir, tmp_path / "res2", tmp_path / "tbl2", synthetic=True)
+
+
+def test_cost_shaping_wrapper():
+    env = CostShapingWrapper(MockSafetyEnv(), cost_weight=2.0)
+    obs, _ = env.reset(seed=0)
+    assert obs.shape == (3,)
+    # Force state outside radius 2.5 to trigger cost=1.0
+    env.unwrapped.state = np.array([3.0, 0.0, 0.0], dtype=np.float32)
+    _, shaped_rew, _, _, info = env.step(np.array([1.0, 0.0], dtype=np.float32))
+    assert info["cost"] == 1.0
+    assert shaped_rew < -2.0

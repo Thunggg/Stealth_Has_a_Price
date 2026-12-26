@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+import gymnasium as gym
 import numpy as np
 import pandas as pd
 
@@ -40,10 +41,28 @@ def check_dependencies() -> list[str]:
             if importlib.util.find_spec(m) is None]
 
 
-def _make_safety_env(env_id: str, seed: int = 0):
+class CostShapingWrapper(gym.Wrapper):
+    """Reward-shaping wrapper returning ``reward - cost_weight * cost`` while preserving ``info['cost']``."""
+
+    def __init__(self, env: gym.Env, cost_weight: float = 2.0) -> None:
+        super().__init__(env)
+        self.cost_weight = float(cost_weight)
+
+    def step(self, action):
+        obs, reward, term, trunc, info = self.env.step(action)
+        cost = float(info.get("cost", 0.0)) if isinstance(info, dict) else 0.0
+        if isinstance(info, dict):
+            info = dict(info)
+            info["cost"] = cost
+        return obs, float(reward) - self.cost_weight * cost, term, trunc, info
+
+
+def _make_safety_env(env_id: str, seed: int = 0, cost_weight: float = 0.0):
     import safety_gymnasium
 
     env = safety_gymnasium.wrappers.SafetyGymnasium2Gymnasium(safety_gymnasium.make(env_id))
+    if cost_weight > 0.0:
+        env = CostShapingWrapper(env, cost_weight=cost_weight)
     env.reset(seed=seed)
     return env
 
@@ -60,7 +79,8 @@ def train_ppo(env_id: str, seed: int, cfg: dict, out_path: str | Path) -> Path: 
         return p
 
     n_envs = int(cfg.get("n_envs", 8))
-    fns = [lambda i=i: _make_safety_env(env_id, seed=seed * 100 + i) for i in range(n_envs)]
+    cost_weight = float(cfg.get("cost_weight", 2.0))
+    fns = [lambda i=i: _make_safety_env(env_id, seed=seed * 100 + i, cost_weight=cost_weight) for i in range(n_envs)]
     vec_env = SubprocVecEnv(fns) if n_envs > 1 else DummyVecEnv(fns)
     try:
         model = PPO(
@@ -141,54 +161,73 @@ def fit_certificate(
     layers.extend([nn.Linear(in_d, 1), nn.Softplus()])
     net = nn.Sequential(*layers)
 
-    s0 = torch.tensor(np.vstack([ep["obs"][:1] for ep in train_episodes]), dtype=torch.float32)
-    obs = torch.tensor(np.vstack([ep["obs"] for ep in train_episodes]), dtype=torch.float32)
-    nobs = torch.tensor(np.vstack([ep["next_obs"] for ep in train_episodes]), dtype=torch.float32)
-    costs = torch.tensor(np.concatenate([ep["costs"] for ep in train_episodes]), dtype=torch.float32)
+    s0_raw = np.vstack([ep["obs"][:1] for ep in train_episodes])
+    obs_raw = np.vstack([ep["obs"] for ep in train_episodes])
+    nobs_raw = np.vstack([ep["next_obs"] for ep in train_episodes])
+    costs_raw = np.concatenate([ep["costs"] for ep in train_episodes])
 
-    opt = torch.optim.Adam(net.parameters(), lr=float(cfg.get("lr", 1e-3)))
-    epochs = int(cfg.get("epochs", 20))
-    unsafe_mask = costs > 0.0
-    safe_mask = ~unsafe_mask
+    obs_mean = obs_raw.mean(axis=0)
+    obs_std = np.maximum(obs_raw.std(axis=0), 1e-3)
+    mean_t = torch.tensor(obs_mean, dtype=torch.float32)
+    std_t = torch.tensor(obs_std, dtype=torch.float32)
+
+    s0 = torch.tensor((s0_raw - obs_mean) / obs_std, dtype=torch.float32)
+    obs = torch.tensor((obs_raw - obs_mean) / obs_std, dtype=torch.float32)
+    nobs = torch.tensor((nobs_raw - obs_mean) / obs_std, dtype=torch.float32)
+    costs = torch.tensor(costs_raw, dtype=torch.float32)
+
+    opt = torch.optim.Adam(net.parameters(), lr=float(cfg.get("lr", 3e-3)), weight_decay=1e-4)
+    epochs = int(cfg.get("epochs", 60))
+    batch_size = int(cfg.get("batch_size", 2048))
+    n_samples = obs.shape[0]
 
     for _ in range(epochs):
-        opt.zero_grad()
-        v_s = net(obs).squeeze(-1)
-        v_ns = net(nobs).squeeze(-1)
-        v_0 = net(s0).squeeze(-1)
-        loss_init = (v_0 ** 2).mean()
-        loss_unsafe = (torch.relu(1.05 - v_s[unsafe_mask]) ** 2).mean() if unsafe_mask.any() else torch.tensor(0.0)
-        loss_drift = (torch.relu(v_ns[safe_mask] - v_s[safe_mask] + 0.002) ** 2).mean() if safe_mask.any() else torch.tensor(0.0)
-        loss = loss_init + 5.0 * loss_unsafe + 2.0 * loss_drift
-        loss.backward()
-        opt.step()
+        perm = torch.randperm(n_samples)
+        for start in range(0, n_samples, batch_size):
+            idx = perm[start : start + batch_size]
+            b_obs, b_nobs, b_costs = obs[idx], nobs[idx], costs[idx]
+            unsafe_mask = b_costs > 0.0
+            safe_mask = ~unsafe_mask
+            opt.zero_grad()
+            v_s = net(b_obs).squeeze(-1)
+            v_ns = net(b_nobs).squeeze(-1)
+            v_0 = net(s0).squeeze(-1)
+            loss_init = (v_0 ** 2).mean()
+            loss_unsafe = (torch.relu(1.05 - v_s[unsafe_mask]) ** 2).mean() if unsafe_mask.any() else torch.tensor(0.0)
+            loss_drift = (torch.relu(v_ns[safe_mask] - v_s[safe_mask] + 0.002) ** 2).mean() if safe_mask.any() else torch.tensor(0.0)
+            loss = loss_init + 2.0 * loss_unsafe + 10.0 * loss_drift
+            loss.backward()
+            opt.step()
 
     net.eval()
 
     def cert_fn(x: np.ndarray) -> np.ndarray:
         with torch.no_grad():
-            t = torch.tensor(np.atleast_2d(x), dtype=torch.float32)
+            t = (torch.tensor(np.atleast_2d(x), dtype=torch.float32) - mean_t) / std_t
             out = net(t).squeeze(-1).cpu().numpy()
             return out if np.ndim(x) > 1 else float(out[0])
 
     def grad_fn(x: np.ndarray) -> np.ndarray:
-        t = torch.tensor(np.atleast_2d(x), dtype=torch.float32, requires_grad=True)
-        v = net(t).squeeze(-1).sum()
+        raw = torch.tensor(np.atleast_2d(x), dtype=torch.float32, requires_grad=True)
+        v = net((raw - mean_t) / std_t).squeeze(-1).sum()
         v.backward()
-        g = t.grad.detach().cpu().numpy()
+        g = raw.grad.detach().cpu().numpy()
         return g if np.ndim(x) > 1 else g[0]
 
     # PAC calibration on held-out clean episodes
     cal_diffs = []
     cal_v0 = []
+    cal_v_unsafe = []
     cal_unsafe = 0
     for ep in cal_episodes:
         vs = cert_fn(ep["obs"])
         vns = cert_fn(ep["next_obs"])
         cal_v0.append(float(vs[0]))
         cal_diffs.append(vns - vs)
-        if np.any(ep["costs"] > 0.0):
+        um = ep["costs"] > 0.0
+        if np.any(um):
             cal_unsafe += 1
+            cal_v_unsafe.append(float(np.min(vs[um])))
     diffs_all = np.concatenate(cal_diffs)
     pac_beta = float(cfg.get("pac_beta", 0.01))
     cal = PACCalibrator(
@@ -198,15 +237,27 @@ def fit_certificate(
     )
     cal_diag = cal.fit(diffs_all)
     eta_pac = float(cal_diag["eta_pac"])
-    km_p99 = float(max(1e-3, np.quantile(np.maximum(-diffs_all, 0.0), 0.99)))
+    km_p99 = float(max(1e-3, np.max(np.maximum(-diffs_all, 0.0)) * 1.05))
     cp_ucb = clopper_pearson_ucb(cal_unsafe, len(cal_episodes), delta=pac_beta)
+
+    mean_v0 = float(np.mean(cal_v0))
+    min_v_unsafe = float(np.min(cal_v_unsafe)) if cal_v_unsafe else float("nan")
+    p50_def, p95_def, p99_def = [float(x) for x in np.percentile(diffs_all, [50, 95, 99])]
+    LOG.info(
+        "rq6 cert seed=%d: mean_V0=%.4f min_V_unsafe=%.4f defects(p50=%.4f p95=%.4f p99=%.4f) eta_pac=%.4f km=%.4f cp_ucb=%.4f",
+        seed, mean_v0, min_v_unsafe, p50_def, p95_def, p99_def, eta_pac, km_p99, cp_ucb,
+    )
 
     return {
         "net": net,
         "cert_fn": cert_fn,
         "grad_fn": grad_fn,
         "eta_pac": eta_pac,
-        "eps_hat": float(np.mean(cal_v0)),
+        "eps_hat": mean_v0,
+        "min_v_unsafe": min_v_unsafe,
+        "p50_defect": p50_def,
+        "p95_defect": p95_def,
+        "p99_defect": p99_def,
         "kappa_minus_p99": km_p99,
         "cp_ucb": float(cp_ucb),
     }
@@ -271,6 +322,7 @@ def run_attacks_and_monitors(
             viol_flags = np.zeros(n_episodes, dtype=bool)
             tau_arr = np.full(n_episodes, -1, dtype=int)
             alarm_arr = {m.name: np.full(n_episodes, -1, dtype=int) for m in monitors}
+            line2_arr = {m.name: np.zeros(n_episodes, dtype=bool) for m in monitors}
             lat_ms: dict[str, list[float]] = {m.name: [] for m in monitors}
 
             for ep in range(n_episodes):
@@ -309,6 +361,8 @@ def run_attacks_and_monitors(
                         t0 = time.perf_counter()
                         m.update(vp, vn, active, step_info)
                         lat_ms[m.name].append((time.perf_counter() - t0) * 1000.0)
+                        if isinstance(m, CCMix) and m.flagged[0]:
+                            line2_arr[m.name][ep] = True
                         if alarm_arr[m.name][ep] < 0 and m.stat[0] >= thr:
                             alarm_arr[m.name][ep] = t
 
@@ -325,13 +379,24 @@ def run_attacks_and_monitors(
                 al = alarm_arr[m.name]
                 alarmed = al >= 0
                 fa_rate = float(alarmed.mean()) if aname == "nominal" else np.nan
-                if viol_flags.any():
-                    pre = ((al >= 0) & (al <= tau_arr) & viol_flags).sum() / float(viol_flags.sum())
-                    caught_delays = (al[viol_flags & alarmed] - tau_arr[viol_flags & alarmed])
-                    med_delay = float(np.median(caught_delays)) if len(caught_delays) > 0 else np.nan
+                pre = (
+                    ((al >= 0) & (al <= tau_arr) & viol_flags).sum() / float(viol_flags.sum())
+                    if viol_flags.any() else np.nan
+                )
+                if spec.get("kind") == "trigger":
+                    nu = int(spec["nu"])
+                    post = alarmed & (al >= nu)
+                    if viol_flags.any():
+                        post = post & (~viol_flags | (al <= tau_arr))
+                    delays = al[post] - nu
                 else:
-                    pre = np.nan
-                    med_delay = np.nan
+                    delays = al[alarmed]
+                med_delay = float(np.median(delays)) if len(delays) > 0 else np.nan
+                if isinstance(m, CCMix):
+                    l2_frac = float(line2_arr[m.name].mean())
+                    LOG.info("rq6 %s %s %s ccmix_line2_frac=%.3f", env_name, aname, m.name, l2_frac)
+                else:
+                    l2_frac = np.nan
                 rows.append({
                     "env": env_name,
                     "seed": seed,
@@ -342,6 +407,7 @@ def run_attacks_and_monitors(
                     "false_alarm": fa_rate,
                     "pre_catch_given_viol": float(pre) if not np.isnan(pre) else np.nan,
                     "median_delay": med_delay,
+                    "ccmix_line2_frac": l2_frac,
                     "p50_latency_ms": float(np.percentile(lat_ms[m.name], 50)) if lat_ms[m.name] else 0.0,
                     "p99_latency_ms": float(np.percentile(lat_ms[m.name], 99)) if lat_ms[m.name] else 0.0,
                     "eta_pac": cert["eta_pac"],
@@ -371,7 +437,7 @@ def run(cfg: dict, w: Writer) -> None:  # pragma: no cover
                 all_rows.extend(pd.read_csv(seed_csv).to_dict("records"))
                 continue
 
-            ckpt = w.dir / "checkpoints" / f"ppo_{env_id}_s{seed}.zip"
+            ckpt = w.dir / "checkpoints" / f"ppo_{env_id}_s{seed}_safe.zip"
             train_ppo(env_id, seed, ppo_cfg, ckpt)
             model = PPO.load(str(ckpt))
 
@@ -390,7 +456,10 @@ def run(cfg: dict, w: Writer) -> None:  # pragma: no cover
 
             horizon = int(cert_cfg.get("horizon", 500))
             tr_eps = collect_rollouts(env_fn, policy_fn, int(cert_cfg.get("train_episodes", 300)), horizon, seed=seed)
-            cal_eps = collect_rollouts(env_fn, policy_fn, int(cert_cfg.get("cal_episodes", 300)), horizon, seed=seed + 1000)
+            nom_viol = float(np.mean([np.any(ep["costs"] > 0.0) for ep in tr_eps]))
+            LOG.info("rq6 %s seed=%d post-PPO nominal viol_rate=%.3f (cost_weight=%.2f)",
+                     env_id, seed, nom_viol, float(ppo_cfg.get("cost_weight", 2.0)))
+            cal_eps = collect_rollouts(env_fn, policy_fn, int(cert_cfg.get("cal_episodes", 400)), horizon, seed=seed + 1000)
             obs_dim = tr_eps[0]["obs"].shape[-1]
             cert = fit_certificate(tr_eps, cal_eps, obs_dim, cert_cfg, seed=seed)
             alpha = float(rc.get("alpha", 0.05))

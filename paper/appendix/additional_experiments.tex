@@ -21,9 +21,9 @@ Tilts $\theta\in\{4,16\}$ (Nav) and $\{10,40\}$ (LQR) in RQ2; starvation push/re
 \caption{\textbf{RQ6: Safety-Gymnasium PPO agents with PAC-calibrated neural certificates.} Nominal false-alarm rate FA (\%, $\downarrow$), pre-violation catch rate (\%, $\uparrow$), and single-step $p_{50}$ latency (ms) across 3 seeds (200 episodes/seed). Building/Tanks (PRoTECT) are omitted due to unavailable system files.}
 \label{tab:rq6}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lllrrr}
+\begin{tabular}{lllrrrr}
 \toprule
-Env & Attack & Monitor & FA (\%)$\downarrow$ & Pre-Catch (\%)$\uparrow$ & $p_{50}$ (ms)\\
+Env & Attack & Monitor & FA (\%)$\downarrow$ & Pre-Catch (\%)$\uparrow$ & $p_{50}$ (ms) & $p_{99}$ (ms)\\
 \midrule
 \inputrows{tables/rq6_rows.tex}
 \bottomrule
