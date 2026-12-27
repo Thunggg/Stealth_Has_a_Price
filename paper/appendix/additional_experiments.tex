@@ -17,7 +17,7 @@ Tilts $\theta\in\{4,16\}$ (Nav) and $\{10,40\}$ (LQR) in RQ2; starvation push/re
 
 \begin{table*}[t]
 \centering\scriptsize
-\caption{\textbf{RQ6: Safety-Gymnasium PPO agents with PAC-calibrated neural certificates.} Nominal false-alarm rate FA (\%, $\downarrow$), pre-violation catch rate (\%, $\uparrow$) across six attack scenarios, and single-step $p_{50}/p_{99}$ latency (ms) across 3 seeds (200 episodes/seed). $^\dagger$Nominal FA exceeds the $\alpha=0.05$ budget due to positive neural-certificate drift defects (see \S\ref{sec:eval}). On CarGoal \texttt{Trig.} and \texttt{Starve}, absolute violation counts are modest ($15$--$32$ per seed out of $200$). Building/Tanks (PRoTECT) are omitted due to unavailable system files.}
+\caption{\textbf{RQ6: Safety-Gymnasium PPO agents with PAC-calibrated neural certificates.} Nominal false-alarm rate FA (\%, $\downarrow$), pre-violation catch rate (\%, $\uparrow$) across six attack scenarios, and single-step $p_{50}/p_{99}$ latency (ms) across 3 seeds (200 episodes/seed). $^\dagger$Nominal FA exceeds $\alpha=0.05$ due to positive neural-certificate drift defects (catch-rate columns grayed out to prevent misleading comparison with $\alpha$-valid monitors; see \S\ref{sec:eval}). On CarGoal \texttt{Trig.} and \texttt{Starve}, absolute violation counts are modest ($15$--$32$ per seed out of $200$) with overlapping 3-seed intervals ($\mathrm{std}\ge\mathrm{mean}$), so small catch differences are not ranked. Building/Tanks (PRoTECT) are omitted due to unavailable system files.}
 \label{tab:rq6}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lcccccccc}

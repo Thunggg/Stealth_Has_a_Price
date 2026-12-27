@@ -1,7 +1,7 @@
 \section{Security Analysis}
 \label{sec:theory}
 
-All results hold on a countable state space; full proofs are in \cref{app:proofs}, and \cref{fig:deps} in the appendix shows how the results depend on each other. We use two assumptions, each stated where it is first needed.
+All results hold on a countable state space under local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$, i.e., $Q(x,\cdot)\ll P(x,\cdot)$ for every attacker $\Qa$ and state $x$, as required in \cref{sec:threat}); full proofs are in \cref{app:proofs}, and \cref{fig:deps} in the appendix shows how the results depend on each other. We use two assumptions, each stated where it is first needed.
 
 \begin{assumption}[Certificate]\label{ass:cert}
 $V$ satisfies Definition~\ref{def:cert} for the nominal kernel $P$, and $\eps:=V(x_0)\in(0,1)$.
@@ -65,7 +65,7 @@ $D_t\ge-\kminus$ almost surely under every law considered, for a known $\kminus>
 \noindent \Cref{ass:dec} is the loss bound of \citet{giacobbe2026runtime}; it holds for bounded state change per step and a Lipschitz $V$, and a violation of it is itself flagged by CC-Mix (\cref{alg:ccmix}, line 2).
 
 \begin{theorem}[Pathwise tripwire, T3]\label{thm:tripwire}
-Under \cref{ass:cert,ass:dec}, on every path and under every law $\Qa$:
+Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, on every path ($\Qa$-a.s.) and under every law $\Qa$:
 (a) for a fixed $\lambda\in(0,1/(2\kminus)]$, $\log\prod_{s\le t}(1+\lambda D_s)\ge\lambda\big(V(x_t)-V(x_0)\big)-\lambda^2\QV_t$;
 (b) for $\rho\in(0,1]$, $\log\prod_{s\le t}(1+\rho D_s/V(x_{s-1}))\ge\rho\log\big(V(x_t)/V(x_0)\big)$;
 (c) consequently, with $\lambda_j\le1/(2\kminus)$ in the grid,
@@ -81,7 +81,7 @@ and CC-Mix has level $\alpha$ against $\Hnull$.
 \noindent Let $\kU=\inf\{V(x):x\notin\U,\ P(x,\U)>0\}$ be the certificate level on the pre-boundary of $\U$ (every path into $\U$ passes through it), and $\sigma_c=\inf\{t:V(x_t)\ge c\}$.
 
 \begin{corollary}[Tripwire condition]\label{cor:tripwire}
-Under \cref{ass:cert,ass:dec}, for every $c\le\kU$ and every attacker: on every path that enters $\U$, CC-Mix alarms strictly before $\tau$ if either $1\in R$ with $\kU\ge|G|\eps/\alpha$, or $\QV_{\sigma_c}\le\Theta_j:=\big(\lambda_j(c-\eps)-\log(|G|/\alpha)\big)/\lambda_j^2$ for some $j$ with $\lambda_j\le 1/(2\kminus)$. The Direct monitor alone alarms before $\tau$ on every violating path if $\kU\ge\eps/\alpha$.
+Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, for every $c\le\kU$ and every attacker: on every path ($\Qa$-a.s.) that enters $\U$, CC-Mix alarms strictly before $\tau$ if either $1\in R$ with $\kU\ge|G|\eps/\alpha$, or $\QV_{\sigma_c}\le\Theta_j:=\big(\lambda_j(c-\eps)-\log(|G|/\alpha)\big)/\lambda_j^2$ for some $j$ with $\lambda_j\le 1/(2\kminus)$. The Direct monitor alone alarms before $\tau$ on every violating path if $\kU\ge\eps/\alpha$.
 \end{corollary}
 
 \noindent\emph{Interpretation.} The statement is pathwise and holds against every adaptive attacker: to violate unnoticed, a path must either jump over the tripwire or carry a large quadratic variation. \emph{Limitation.} The absolute condition is non-vacuous only if $\lambda_j(c-\eps)>\log(|G|/\alpha)$ for some $\lambda_j\le1/(2\kminus)$, that is, $\kminus<(c-\eps)/(2\log(|G|/\alpha))$; certificates that are steep near $\U$ (such as exact hitting probabilities on coarse grids) violate this, which our experiments show.
