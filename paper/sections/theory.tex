@@ -4,7 +4,7 @@
 All results hold on a countable state space; full proofs are in \cref{app:proofs}, and \cref{fig:deps} in the appendix shows how the results depend on each other. We use two assumptions, each stated where it is first needed.
 
 \begin{assumption}[Certificate]\label{ass:cert}
-$V$ satisfies \cref{def:cert} for the nominal kernel $P$, and $\eps:=V(x_0)\in(0,1)$.
+$V$ satisfies Definition~\ref{def:cert} for the nominal kernel $P$, and $\eps:=V(x_0)\in(0,1)$.
 \end{assumption}
 
 \begin{lemma}[Certificate bound; \cite{kushner1967stochastic,prajna2007framework}]\label{lem:cert}
@@ -26,7 +26,7 @@ The chain rule for KL over the partition $\{A,A^c\}$ gives
 \begin{multline*}
 \KL(\Qa\|\Pn)=\kl(q\|\Pn(A))+q\,\KL(\Qa(\cdot|A)\|\Pn(\cdot|A))\\+(1-q)\,\KL(\Qa(\cdot|A^c)\|\Pn(\cdot|A^c));
 \end{multline*}
-drop the last two terms and use that $p\mapsto\kl(q\|p)$ decreases on $(0,q]$ together with \cref{lem:cert}. Equality holds iff both conditional laws are the nominal ones. That $\Pn(\cdot|A)$ is Markov with kernel $P^h$ is Doob's $h$-transform: $h$ is $P$-harmonic off $\U$, so $\Pn(x_{t+1}=y\mid\F_t,A)=P(x_t,y)h(y)/h(x_t)$.
+drop the last two terms and use that $p\mapsto\kl(q\|p)$ decreases on $(0,q]$ together with Lemma~\ref{lem:cert}. Equality holds iff both conditional laws are the nominal ones. That $\Pn(\cdot|A)$ is Markov with kernel $P^h$ is Doob's $h$-transform: $h$ is $P$-harmonic off $\U$, so $\Pn(x_{t+1}=y\mid\F_t,A)=P(x_t,y)h(y)/h(x_t)$.
 \end{proof}
 
 \noindent\emph{Interpretation.} The certificate is a computable map from state to stealth budget: an attacker who wants a sure violation from $x$ must pay at least $\log(1/V(x))$ nats of expected log-likelihood ratio, whatever channel it uses. A $10^{-3}$ certificate prices a sure violation at $6.9$ nats. \emph{Limitation.} The bound is in expectation; a specific monitor still has to turn this budget into an alarm, which is what the next results address.

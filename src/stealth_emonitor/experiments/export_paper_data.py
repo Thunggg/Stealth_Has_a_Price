@@ -58,7 +58,7 @@ class _Out:
     def tex(self, lines: list[str], name: str) -> None:
         head = [f"% {SYNTHETIC_LABEL}"] if self.syn else []
         p = self.T / self._name(name)
-        p.write_text("\n".join(head + lines) + "\n")
+        p.write_text("\n".join(head + lines) + "\n", encoding="utf-8", newline="\n")
         self.files.append(p)
 
 
@@ -259,24 +259,48 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
         neg = d6["median_delay"].dropna()
         if (neg < 0).any():
             raise ValueError(f"rq6_safety_gym.csv contains negative median_delay (min={neg.min():.3f})")
-    agg_kw = dict(
+    mon_order = ["Direct", "DAB", "U-L", "CC-Mix-8", "Ratio-PAC", "Ratio-CUSUM", "BehaviorGuard", "CUSUM-TD"]
+    att_cols = ["pgd_eps0.05", "pgd_eps0.1", "illusory_kl0.1", "illusory_kl0.3", "trigger", "starve"]
+    g = d6.groupby(["env", "attack", "monitor"]).agg(
         fa_m=("false_alarm", "mean"), fa_s=("false_alarm", "std"),
         pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
-        lat_m=("p50_latency_ms", "mean"),
-    )
-    if "p99_latency_ms" in d6.columns:
-        agg_kw["lat99_m"] = ("p99_latency_ms", "mean")
-    g = d6.groupby(["env", "attack", "monitor"]).agg(**agg_kw).reset_index()
+    ).reset_index()
+    lat = d6.groupby(["env", "monitor"])[["p50_latency_ms", "p99_latency_ms"]].mean().reset_index()
+    vr = d6[d6.attack == "nominal"].groupby("env")["viol_rate"].mean()
     lines = []
-    for (env, attack), sub in g.groupby(["env", "attack"], sort=False):
-        for _, r in sub.iterrows():
-            fa_str = "---" if np.isnan(r.fa_m) else pm(r.fa_m, r.fa_s)
-            pc_str = "---" if np.isnan(r.pc_m) else pm(r.pc_m, r.pc_s)
-            env_tex = str(env).replace("_", "\\_")
-            att_tex = str(attack).replace("_", "\\_")
-            mon_tex = str(r.monitor).replace("_", "\\_")
-            lat99_str = f" & {r.lat99_m:.3f}" if "lat99_m" in g.columns else ""
-            lines.append(f"{env_tex} & {att_tex} & {mon_tex} & {fa_str} & {pc_str} & {r.lat_m:.3f}{lat99_str}\\\\")
+    envs = [e for e in ["SafetyPointGoal1-v0", "SafetyCarGoal1-v0"] if e in set(d6.env.unique())]
+    if not envs:
+        envs = sorted(d6.env.unique())
+    for ei, env in enumerate(envs):
+        if ei > 0:
+            lines.append("\\midrule")
+        env_tex = str(env).replace("_", "\\_")
+        v_str = f" (nominal viol. {100 * vr[env]:.1f}\\%)" if env in vr else ""
+        lines.append(f"\\multicolumn{{9}}{{l}}{{\\textit{{{env_tex}}}{v_str}}}\\\\")
+        lines.append("\\midrule")
+        sub_g = g[g.env == env]
+        sub_lat = lat[lat.env == env].set_index("monitor")
+        present_mons = [m for m in mon_order if m in set(sub_g.monitor.unique())]
+        for m in sorted(set(sub_g.monitor.unique()) - set(present_mons)):
+            present_mons.append(m)
+        for mon in present_mons:
+            mon_g = sub_g[sub_g.monitor == mon].set_index("attack")
+            if "nominal" in mon_g.index and not np.isnan(mon_g.loc["nominal", "fa_m"]):
+                fa_str = pm(mon_g.loc["nominal", "fa_m"], mon_g.loc["nominal", "fa_s"])
+            else:
+                fa_str = "---"
+            cells = []
+            for att in att_cols:
+                if att in mon_g.index and not np.isnan(mon_g.loc[att, "pc_m"]):
+                    cells.append(pm(mon_g.loc[att, "pc_m"], mon_g.loc[att, "pc_s"]))
+                else:
+                    cells.append("---")
+            if mon in sub_lat.index:
+                lat_str = f"{sub_lat.loc[mon, 'p50_latency_ms']:.3f}/{sub_lat.loc[mon, 'p99_latency_ms']:.3f}"
+            else:
+                lat_str = "---"
+            mon_tex = str(mon).replace("_", "\\_")
+            lines.append(f"{mon_tex} & {fa_str} & {' & '.join(cells)} & {lat_str}\\\\")
     o.tex(lines, "rq6_rows.tex")
 
 
