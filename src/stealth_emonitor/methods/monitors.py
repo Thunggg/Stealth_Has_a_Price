@@ -88,8 +88,9 @@ class CCMix(Monitor):
     def update(self, Vp, Vn, active, info=None):
         d = Vn - Vp                                                     # line 1
         violated = active & (d < -self.km - 1e-12)                       # line 2
-        lam = np.concatenate([np.broadcast_to(self.lams, (len(Vp), len(self.lams))),
-                              self.rhos[None] / np.maximum(Vp, 1e-12)[:, None]], 1)
+        rel_lam = np.where(Vp[:, None] > 0.0,
+                           self.rhos[None] / np.maximum(Vp, 1e-12)[:, None], 0.0)
+        lam = np.concatenate([np.broadcast_to(self.lams, (len(Vp), len(self.lams))), rel_lam], 1)
         f = np.maximum(1.0 + lam * d[:, None], _TINY)                    # lines 3-4
         self.logw = np.where(active[:, None], self.logw + np.log(f), self.logw)
         s = logmeanexp(self.logw)                                        # line 5

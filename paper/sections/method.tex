@@ -56,7 +56,7 @@ For a dormant attacker that switches on at an unknown time (a backdoor trigger),
 \State $D\gets V(x_t)-V(x_{t-1})$
 \If{$D<-\kminus$} \Return \textsc{Alarm} \Comment{decrease bound violated}\EndIf
 \For{$j=0,\dots,J-1$} $w_j\gets w_j+\log(1+\lambda_jD)$ \EndFor
-\For{$\rho\in R$} $w_\rho\gets w_\rho+\log(1+\rho D/V(x_{t-1}))$ \EndFor
+\For{$\rho\in R$} $r\gets (0 \text{ if } V(x_{t-1})=0 \text{ else } D/V(x_{t-1}))$; $w_\rho\gets w_\rho+\log(1+\rho r)$ \EndFor
 \State $\log M_t\gets\mathrm{logmeanexp}_g(w_g)$
 \If{$\log M_t\ge\log(1/\alpha)$} \Return \textsc{Alarm} \EndIf
 \State \Return \textsc{Continue}

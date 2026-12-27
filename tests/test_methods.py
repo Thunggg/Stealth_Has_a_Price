@@ -85,3 +85,11 @@ def test_edetector_sr_recursion():
     assert e.stat[0] == pytest.approx(math.log(3.75))
     with pytest.raises(ValueError):
         EDetector(1.0, kind="bogus")
+
+
+def test_ccmix_zero_prev_guard():
+    m = CCMix(0.5, n_abs=1, rel_grid=(1.0,))
+    m.reset(1, np.array([0.0]))
+    m.update(np.array([0.0]), np.array([0.1]), np.array([True]))
+    # abs factor = 1 + 2*0.1 = 1.2; rel factor = 1.0 when V(x_{t-1}) == 0
+    assert m.stat[0] == pytest.approx(math.log(0.5 * 1.2 + 0.5 * 1.0))

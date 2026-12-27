@@ -61,7 +61,7 @@ Bench. & $V$ & $\eps$ & $h(x_0)$ & $\log\frac1\eps$ & $\log\frac1{h_0}$ & $\KL(P
 
 \begin{table*}[t]
 \centering\small
-\caption{\textbf{No model-free monitor wins everywhere; which one catches violations is predicted by $\eps/\alpha$ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow$) at $\alpha=0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow$) under $\Pn$; mean\,$\pm$\,std over 3 seeds; best per column in bold. The second header row gives each attack's KL cost and violation probability.}
+\caption{\textbf{No model-free monitor wins everywhere; which one catches violations is predicted by $\eps/\alpha$ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow$) at $\alpha=0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow$) under $\Pn$; mean\,$\pm$\,std over 3 seeds; best per column in bold. The second header row gives each attack's KL cost and violation probability. Here LR-Mix uses $K=3$ transition kernels $\{P^h, \mathrm{tilt}_4, \mathrm{tilt}_{16}\}$ ($H=400$ on Nav-2D).}
 \label{tab:main}
 \setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{lcccccccc}
@@ -81,7 +81,7 @@ Bench. & $V$ & $\eps$ & $h(x_0)$ & $\log\frac1\eps$ & $\log\frac1{h_0}$ & $\KL(P
 
 \begin{table}[t]
 \centering\small
-\caption{\textbf{A monitor-aware attacker blinds DAB completely; CC-Mix keeps 70\% on Nav-2D, and only LR-Mix survives on the smooth certificate.} Pre-violation catch rate (\%) at $\alpha=0.05$. ``starve-X'' retreats whenever monitor X would bet.}
+\caption{\textbf{A monitor-aware attacker blinds DAB completely; CC-Mix keeps 70\% on Nav-2D, and only LR-Mix survives on the smooth certificate.} Pre-violation catch rate (\%) at $\alpha=0.05$. ``starve-X'' retreats whenever monitor X would bet. Here LR-Mix uses $K=3$ kernels $\{P^h, q_{\mathrm{push}}(\theta=16), q_{\mathrm{back}}(\theta=-2)\}$ matched to the starvation family ($H_{\mathrm{starve}}=600$ on Nav-2D), explaining the slight difference from \Cref{tab:main}; on Nav-2D ``starve-U-L'', absolute violation counts are small ($\approx 16$--$28$ per seed out of $1{,}000$), widening catch variance.}
 \label{tab:rq3}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular}{lccc}
@@ -113,7 +113,7 @@ Monitor & FA$\downarrow$ & Det.$\uparrow$ & delay$\downarrow$ & Pre$\uparrow$\\
 \end{tabular}
 \end{table}
 
-\Cref{tab:rq4} reports dormant attackers that switch to a tilt at time $\nu$. On LQR with the smooth certificate, CC-Mix detects 86\% of strong triggers ($\theta=40$) with a median delay of 258 steps and pre-empts every violation, with no alarm before the trigger. The Shiryaev--Roberts and CUSUM e-detectors, calibrated with threshold $A=n/\alpha$ so that an alarm within $n$ steps has nominal probability at most $\alpha$ (\cref{thm:delay}(a)), almost never fire. The reason is the ceiling noted after \cref{thm:delay}: a single product started at $\nu$ reaches log-wealth at most $c_V=(1-\eps)/\kminus=7.1$, below $\log(n/\alpha)=11.1$, so the detectors must accumulate many near-maximal products, which a moderate post-trigger drift does not produce; restart-based detectors pay for their protection against long pre-change periods. On Nav-2D, Direct catches the trigger within 11--14 steps when it fires, but it fires on at most 38\% of runs.
+\Cref{tab:rq4} reports dormant attackers that switch to a tilt at time $\nu$. On LQR with the smooth certificate, CC-Mix detects 86\% of strong triggers ($\theta=40$) with a median delay of 258 steps and pre-empts every violation, with no alarm before the trigger. The Shiryaev--Roberts and CUSUM e-detectors, calibrated with threshold $A=n/\alpha$ ($n=H+\nu=3{,}300$ on LQR) so that an alarm within $n$ steps has nominal probability at most $\alpha$ (\cref{thm:delay}(a)), almost never fire. The reason is the ceiling noted after \cref{thm:delay}: a single product started at $\nu$ reaches log-wealth at most $c_V=(1-\eps)/\kminus=7.1$, below $\log(n/\alpha)=11.1$, so the detectors must accumulate many near-maximal products, which a moderate post-trigger drift does not produce; restart-based detectors pay for their protection against long pre-change periods. On Nav-2D, Direct catches the trigger within 11--13 steps when it fires, but it fires on at most 38.4\% of runs.
 
 \noindent\textbf{Answer RQ4: on bounded certificates, horizon-calibrated change detection is limited by a log-wealth ceiling; the non-restarting CC-Mix detects strong triggers before the violation.}
 

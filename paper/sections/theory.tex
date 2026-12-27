@@ -81,7 +81,7 @@ and CC-Mix has level $\alpha$ against $\Hnull$.
 \noindent Let $\kU=\inf\{V(x):x\notin\U,\ P(x,\U)>0\}$ be the certificate level on the pre-boundary of $\U$ (every path into $\U$ passes through it), and $\sigma_c=\inf\{t:V(x_t)\ge c\}$.
 
 \begin{corollary}[Tripwire condition]\label{cor:tripwire}
-Under \cref{ass:cert,ass:dec}, for every $c\le\kU$ and every attacker: on every path that enters $\U$, CC-Mix alarms strictly before $\tau$ if either $\kU\ge|G|\eps/\alpha$, or $\QV_{\sigma_c}\le\Theta_j:=\big(\lambda_j(c-\eps)-\log(|G|/\alpha)\big)/\lambda_j^2$ for some $j$. The Direct monitor alone alarms before $\tau$ on every violating path if $\kU\ge\eps/\alpha$.
+Under \cref{ass:cert,ass:dec}, for every $c\le\kU$ and every attacker: on every path that enters $\U$, CC-Mix alarms strictly before $\tau$ if either $1\in R$ with $\kU\ge|G|\eps/\alpha$, or $\QV_{\sigma_c}\le\Theta_j:=\big(\lambda_j(c-\eps)-\log(|G|/\alpha)\big)/\lambda_j^2$ for some $j$ with $\lambda_j\le 1/(2\kminus)$. The Direct monitor alone alarms before $\tau$ on every violating path if $\kU\ge\eps/\alpha$.
 \end{corollary}
 
 \noindent\emph{Interpretation.} The statement is pathwise and holds against every adaptive attacker: to violate unnoticed, a path must either jump over the tripwire or carry a large quadratic variation. \emph{Limitation.} The absolute condition is non-vacuous only if $\lambda_j(c-\eps)>\log(|G|/\alpha)$ for some $\lambda_j\le1/(2\kminus)$, that is, $\kminus<(c-\eps)/(2\log(|G|/\alpha))$; certificates that are steep near $\U$ (such as exact hitting probabilities on coarse grids) violate this, which our experiments show.
@@ -109,7 +109,7 @@ Let the certificate be tight. (i) If $\alpha<\eps$, every level-$\alpha$ monitor
 \begin{theorem}[Detection delay after a trigger, T5]\label{thm:delay}
 Suppose $V(x_{t\wedge\tau})$ is a supermartingale before an unknown time $\nu$, and that for $t\ge\nu$ on $\{x_{t-1}\notin\U\}$ we have $\E_\Qa[D_t\mid\F_{t-1}]\ge\mu>0$ and $|D_t|\le\kappa$, with $\mu\le\kappa$. Let the SR e-detector use $\lambda=\mu/(2\kappa^2)$ and alarm when $R_t\ge A$.
 (a) Before the change, $\E[T]\ge A$ and $\Pn(T\le n)\le n/A$ for every $n$; the CUSUM e-detector alarms no earlier than SR.
-(b) $\E_\Qa\big[(T\wedge\tau)-\nu+1\mid\F_{\nu-1}\big]\le 4\kappa^2(\log A+\tfrac12)/\mu^2$.
+(b) On $\{x_{\nu-1}\notin\U\}$ (equivalently $\{\tau\ge\nu\}$), $\E_\Qa\big[(T\wedge\tau)-\nu+1\mid\F_{\nu-1}\big]\le 4\kappa^2(\log A+\tfrac12)/\mu^2$.
 (c) If $V(x_{\nu-1})\le 1-m\kappa$, then $\Qa(\tau\le T\mid\F_{\nu-1})\le 4\kappa^2(\log A+\frac12)/(m\mu^2)$.
 With a grid $G$ that contains $\lambda$, (a) is unchanged and $A$ is replaced by $|G|A$ in (b) and (c).
 \end{theorem}
