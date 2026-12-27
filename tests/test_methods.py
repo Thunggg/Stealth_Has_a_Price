@@ -93,3 +93,13 @@ def test_ccmix_zero_prev_guard():
     m.update(np.array([0.0]), np.array([0.1]), np.array([True]))
     # abs factor = 1 + 2*0.1 = 1.2; rel factor = 1.0 when V(x_{t-1}) == 0
     assert m.stat[0] == pytest.approx(math.log(0.5 * 1.2 + 0.5 * 1.0))
+
+
+def test_ccmix_boundary_decrease_no_nan():
+    km = 0.5
+    m = CCMix(km)
+    m.reset(1, np.array([0.8]))
+    # D = -km exactly is legal under Assumption 2; j=0 hits 1 + (1/km)*(-km) == 0 -> clamped cleanly
+    m.update(np.array([0.8]), np.array([0.8 - km]), np.array([True]))
+    assert np.isfinite(m.stat[0])
+    assert not m.flagged[0]
