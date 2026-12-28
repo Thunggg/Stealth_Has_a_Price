@@ -1,0 +1,104 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+Reallocating 'name_of_file' (item size: 1) to 21 items.
+The style file: ACM-Reference-Format.bst
+Reallocating 'name_of_file' (item size: 1) to 20 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'wiz_functions' (item size: 4) to 6000 items.
+Database file #1: references_verified.bib
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'wiz_functions' (item size: 4) to 9000 items.
+Reallocating 'glb_str_end' (item size: 4) to 20 items.
+Reallocating 'glb_str_ptr' (item size: 4) to 20 items.
+Reallocating 'global_strs' (item size: 1) to 4000000 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Warning--empty publisher in alshiekh2018safe
+Warning--empty address in alshiekh2018safe
+Warning--page numbers missing in both pages and numpages fields in alshiekh2018safe
+Warning--empty publisher in ames2019control
+Warning--empty address in ames2019control
+Warning--empty address in badings2025policy
+Warning--empty address in bartocci2018specification
+Warning--empty address in chakarov2013probabilistic
+Warning--empty publisher in du2024doob
+Warning--empty address in du2024doob
+Warning--page numbers missing in both pages and numpages fields in du2024doob
+Warning--empty publisher in franzmeyer2024illusory
+Warning--empty address in franzmeyer2024illusory
+Warning--page numbers missing in both pages and numpages fields in franzmeyer2024illusory
+Warning--empty address in henzinger2025formal
+Warning--empty publisher in ji2023safety
+Warning--empty address in ji2023safety
+Warning--page numbers missing in both pages and numpages fields in ji2023safety
+Warning--empty publisher in kiourti2020trojdrl
+Warning--empty address in kiourti2020trojdrl
+Warning--empty publisher in kneissl2026anchor
+Warning--empty address in kneissl2026anchor
+Warning--page numbers missing in both pages and numpages fields in kneissl2026anchor
+Warning--empty address in kushner1967stochastic
+Warning--empty publisher in lechner2022stability
+Warning--empty address in lechner2022stability
+Warning--empty publisher in lindemann2023conformal
+Warning--empty address in lindemann2023conformal
+Warning--empty publisher in madry2018towards
+Warning--empty address in madry2018towards
+Warning--page numbers missing in both pages and numpages fields in madry2018towards
+Warning--empty publisher in neustroev2025neural
+Warning--empty address in neustroev2025neural
+Warning--empty publisher in timans2025continuous
+Warning--empty address in timans2025continuous
+Warning--empty publisher in wang2021backdoorl
+Warning--empty address in wang2021backdoorl
+Warning--empty address in wooding2026protect
+Warning--empty publisher in yu2025neural
+Warning--empty address in yu2025neural
+Warning--empty publisher in yu2026behaviorguard
+Warning--empty address in yu2026behaviorguard
+Warning--empty publisher in zhang2020robust
+Warning--empty address in zhang2020robust
+Warning--empty publisher in zikelic2023learning
+Warning--empty address in zikelic2023learning
+You've used 50 entries,
+            6335 wiz_defined-function locations,
+            1826 strings with 29513 characters,
+and the built_in function-call counts, 57269 in all, are:
+= -- 6933
+> -- 1984
+< -- 0
++ -- 669
+- -- 667
+* -- 4202
+:= -- 5551
+add.period$ -- 237
+call.type$ -- 50
+change.case$ -- 409
+chr.to.int$ -- 50
+cite$ -- 96
+duplicate$ -- 5138
+empty$ -- 3641
+format.name$ -- 831
+if$ -- 13730
+int.to.chr$ -- 2
+int.to.str$ -- 1
+missing$ -- 162
+newline$ -- 447
+num.names$ -- 350
+pop$ -- 2004
+preamble$ -- 1
+purify$ -- 796
+quote$ -- 0
+skip$ -- 1899
+stack$ -- 0
+substring$ -- 4334
+swap$ -- 480
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 1288
+warning$ -- 46
+while$ -- 293
+width$ -- 0
+write$ -- 978
+(There were 46 warnings)

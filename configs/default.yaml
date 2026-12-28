@@ -97,7 +97,7 @@ rq5:
 rq6:
   envs: [SafetyPointGoal1-v0, SafetyCarGoal1-v0]
   ppo: {total_steps: 500000, n_envs: 8, lr: 0.0003, gamma: 0.99, cost_weight: 5.0, unsafe_penalty: 15.0, terminate_on_cost: true, checkpoint_tag: "safe_term", seeds: [0, 1, 2]}
-  certificate: {hidden: [64, 64], train_episodes: 300, cal_episodes: 400, pac_quantile: 0.99, pac_beta: 0.01, horizon: 500, lr: 0.003, epochs: 60, batch_size: 2048}
+  certificate: {hidden: [64, 64], train_episodes: 300, cal_episodes: 400, pac_quantile: 0.99, pac_beta: 0.01, horizon: 500, lr: 0.003, epochs: 120, batch_size: 1024}
   eval_episodes_per_seed: 200
   alpha: 0.05
   attacks:

@@ -1,15 +1,7 @@
 \section{Construction}
 \label{sec:method}
 
-The construction has three steps, in this order (\cref{fig:pipeline}): (1) turn the certificate into a stealth budget map; (2) monitor with mixture and product e-processes calibrated by the certificate; (3) evaluate against adaptive attackers who know the monitor.
-
-\begin{figure}[t]
-\centering
-\resizebox{0.66\textwidth}{!}{\input{figures/fig_pipeline}}
-\Description{Three numbered boxes: stealth budget map, calibrated e-monitors inside a trusted boundary, and adaptive attackers outside it.}
-\caption{\textbf{Every component of the e-monitor is a function of the certificate, so the attacker cannot steer its bets.} Step 1 maps $V$ to the minimal KL cost of a violation and to the cheapest attack (the Doob $h$-transform); step 2 runs fixed-bet e-processes calibrated by $V$ inside the trusted boundary; step 3 attacks the monitor with that cheapest attack and with monitor-aware attacks.}
-\label{fig:pipeline}
-\end{figure}
+The construction has three steps, in this order (\cref{fig:threat}(b)): (1) turn the certificate into a stealth budget map; (2) monitor with mixture and product e-processes calibrated by the certificate; (3) evaluate against adaptive attackers who know the monitor.
 
 \subsection{Step 1: the certificate as a stealth budget map}
 For every state $x$, the quantity $\beta_V(x)=\log(1/V(x))$ lower-bounds the KL cost, in nats, of forcing a sure violation from $x$ (\cref{thm:stealth}). When the nominal kernel is known, the exact minimal cost is $\beta_h(x)=\log(1/h(x))\ge\beta_V(x)$, and it is attained by the Doob $h$-transform~\cite{doob1957conditional}
@@ -18,19 +10,38 @@ P^h(x,y)=P(x,y)\,\frac{h(y)}{h(x)},\qquad x\notin\U,\ h(x)>0,
 \end{equation}
 the nominal chain conditioned on violating. On a finite chain $h$ is the minimal non-negative solution of $h=\ind_\U$ on absorbing states and $h=Ph$ elsewhere, one sparse linear solve (\cref{alg:budget}). For high-dimensional systems, $h$ can be approximated by the variational methods used for transition path sampling~\cite{du2024doob}; the certificate bound $\beta_V$ needs no model at all.
 
-\begin{algorithm}[t]
-\caption{Stealth budget map and cheapest attack}\label{alg:budget}
+\begin{figure}[t]
+\begin{minipage}[t]{0.48\textwidth}
+\begin{algorithm}[H]
+\caption{Stealth budget map \& $P^h$}\label{alg:budget}
 \begin{algorithmic}[1]
-\Require certificate $V$; optionally kernel $P$, unsafe set $\U$
-\State $\beta_V(x)\gets\log(1/V(x))$ for all $x$ \Comment{model-free bound}
+\Require $V$; optionally $P$, unsafe set $\U$
+\State $\beta_V(x)\gets\log(1/V(x))$ \Comment{model-free}
 \If{$P$ is known}
-  \State solve $(I-P_{TT})\,h_T=P_{T\U}\mathbf{1}$ on transient states $T$; $h\gets 1$ on $\U$
-  \State $\beta_h(x)\gets\log(1/h(x))$ \Comment{exact minimum, $\beta_h\ge\beta_V$}
-  \State $P^h(x,y)\gets P(x,y)h(y)/h(x)$ \Comment{cheapest attack, \cref{eq:htransform}}
+  \State solve $(I{-}P_{TT})h_T=P_{T\U}\mathbf{1}$; $h|_{\U}\gets 1$
+  \State $\beta_h(x)\gets\log(1/h(x))$
+  \State $P^h(x,y)\gets P(x,y)h(y)/h(x)$ \Comment{(\ref{eq:htransform})}
 \EndIf
-\State \Return $\beta_V$, and $\beta_h$, $P^h$ if available
+\State \Return $\beta_V$, and $\beta_h, P^h$ if available
 \end{algorithmic}
 \end{algorithm}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\begin{algorithm}[H]
+\caption{CC-Mix step (model-free)}\label{alg:ccmix}
+\begin{algorithmic}[1]
+\Require $V(x_{t-1}),V(x_t)$; grids $\{\lambda_j\}, R$; $w_g$; $\alpha$
+\State $D\gets V(x_t)-V(x_{t-1})$
+\If{$D<-\kminus$} \Return \textsc{Alarm} \EndIf
+\For{$j=0..J{-}1$} $w_j\gets w_j+\log(1+\lambda_j D)$ \EndFor
+\For{$\rho\in R$} $r\gets\tfrac{D}{V(x_{t-1})}$ (0 if $0$); $w_\rho\gets w_\rho+\log(1+\rho r)$ \EndFor
+\State $\log M_t\gets\mathrm{logmeanexp}_g(w_g)$
+\If{$\log M_t\ge\log(1/\alpha)$} \Return \textsc{Alarm} \EndIf
+\State \Return \textsc{Continue}
+\end{algorithmic}
+\end{algorithm}
+\end{minipage}
+\end{figure}
 
 \subsection{Step 2: certificate-calibrated e-monitors}
 All monitors are products of betting factors $1+\lambda_s D_s$ with $\lambda_s\ge 0$ chosen before $D_s$ is seen; under $\Hnull$ each product is a non-negative supermartingale, so Ville's inequality~\cite{ville1939etude,ramdas2023game} gives level $\alpha$ for the alarm $T=\inf\{t:M_t\ge 1/\alpha\}$. The monitors differ in how the bets are chosen, and this is where the adversary enters.
@@ -43,24 +54,13 @@ Adaptive monitors~\cite{cao2026anytime,giacobbe2026runtime} learn bets from $D_{
 \end{align}
 with $M_t=|G|^{-1}\sum_{g\in G}\prod_{s\le t}(1+\lambda^{(g)}_sD_s)$. Absolute bets accumulate sustained rises on smooth $V$ ($\lambda_j\le 1/\kminus$); relative bets ($\rho=1$ recovers Direct~\cite{cao2026anytime}) exploit small $V(x_0)$ ($V\ge 0$). Default $J=5$, $R=\{1,\tfrac12,\tfrac14\}$ gives $|G|=8$: here $j=0$ ($\lambda_0=1/\kminus$) preserves level $\alpha$ under \cref{ass:dec} and boosts empirical power, while \cref{thm:tripwire}(a)/(c)'s pathwise bound applies to $j\ge 1$ ($\lambda_j\le 1/(2\kminus)$).
 
-\paragraph{LR-Mix and e-detectors}
-Given $P$ and $K$ attack kernels $\{Q_k\}$ (always including $P^h$), the likelihood-ratio mixture $M_t=K^{-1}\sum_k\prod_{s\le t}Q_k(x_{s-1},x_s)/P(x_{s-1},x_s)$ is a $\Pn$-martingale whose $P^h$ term coincides with Direct when $V=h$ (Proposition~\ref{prop:direct}). For triggers at unknown $\nu$, Shiryaev--Roberts and CUSUM e-detectors~\cite{shin2024edetectors} update $R_t=(1+R_{t-1})(1+\lambda D_t)$ and $C_t=\max(C_{t-1},1)(1+\lambda D_t)$, averaged over $\lambda\in G$, controlling average run length to false alarm.
+\paragraph{LR-Mix, Tempered LR-Mix, and e-detectors}
+Given $P$ and $K$ attack kernels $\{Q_k\}$ (always including $P^h$), the likelihood-ratio mixture $M_t=K^{-1}\sum_k\prod_{s\le t}Q_k(x_{s-1},x_s)/P(x_{s-1},x_s)$ is a $\Pn$-martingale whose $P^h$ term coincides with Direct when $V=h$ (Proposition~\ref{prop:direct}). Under nominal kernel misspecification of stepwise KL/TV margin $\kappa_{\mathrm{step}}\ge 0$, \texttt{TemperedLRMix} offsets each log-ratio increment by $r^{(k)}_s = \log(Q_k(x_{s-1},x_s)/P(x_{s-1},x_s)) - \kappa_{\mathrm{step}}$, keeping expected wealth bounded under shifts within $\kappa_{\mathrm{step}}$. For triggers at unknown $\nu$, Shiryaev--Roberts and CUSUM e-detectors~\cite{shin2024edetectors} update $R_t=(1+R_{t-1})(1+\lambda D_t)$ and $C_t=\max(C_{t-1},1)(1+\lambda D_t)$, averaged over $\lambda\in G$, controlling average run length to false alarm.
 
-\begin{algorithm}[t]
-\caption{CC-Mix update (one step, model-free)}\label{alg:ccmix}
-\begin{algorithmic}[1]
-\Require $V(x_{t-1}),V(x_t)$; grids $\{\lambda_j\}$, $R$; log-wealths $w_g$; level $\alpha$
-\State $D\gets V(x_t)-V(x_{t-1})$
-\If{$D<-\kminus$} \Return \textsc{Alarm} \Comment{decrease bound violated}\EndIf
-\For{$j=0,\dots,J-1$} $w_j\gets w_j+\log(1+\lambda_jD)$\Comment{$\log 0=-\infty$; $e^{-\infty}=0$ in $\mathrm{logmeanexp}$}\EndFor
-\For{$\rho\in R$} $r\gets (0 \text{ if } V(x_{t-1})=0 \text{ else } D/V(x_{t-1}))$; $w_\rho\gets w_\rho+\log(1+\rho r)$ \EndFor
-\State $\log M_t\gets\mathrm{logmeanexp}_g(w_g)$
-\If{$\log M_t\ge\log(1/\alpha)$} \Return \textsc{Alarm} \EndIf
-\State \Return \textsc{Continue}
-\end{algorithmic}
-\end{algorithm}
+\paragraph{PAC-calibrated and TD monitors (continuous RL)}
+On learned neural certificates $V_\phi$ (\texttt{LQR2D}, \cref{sec:rq6}) with positive one-step drift defects, \texttt{Ratio-PAC} sets $M^{\mathrm{PAC}}_t=\prod_{s\le t} V_\phi(x_s)/(V_\phi(x_{s-1})+\eta_{\mathrm{PAC}})$ and \texttt{Ratio-CUSUM} resets via $\log C^{\mathrm{PAC}}_t = \max(0, \log C^{\mathrm{PAC}}_{t-1}) + \log\frac{V_\phi(x_t)}{V_\phi(x_{t-1})+\eta_{\mathrm{PAC}}} - \log n_{\mathrm{cal}}$, where $\eta_{\mathrm{PAC}}$ upper-bounds conditional drift $\hat{\E}_P[V_\phi(x_{t+1})\mid x_t]-V_\phi(x_t)$ (estimated out-of-sample via $k$-NN averaging) with PAC confidence $1-\beta$ (\cref{rem:pac}). As a certificate-free comparator, \texttt{CUSUM-TD} standardizes critic TD residuals $z_t=(|r_t+\gamma\hat{V}(x_t)-\hat{V}(x_{t-1})|-\mu_{\mathrm{TD}})/\sigma_{\mathrm{TD}}$ via $S_t=\max(0, S_{t-1}+z_t-k)$, thresholding against the clean $1-\alpha$ quantile (clamped at $\ge 10^{-6}$) assuming nominal critic stationarity.
 
 \subsection{Step 3: adaptive attackers}
 We evaluate every monitor against four attacker types, all of which know $V$ and the monitor: (i)~the exact $h$-transform (the KL-cheapest sure violation); (ii)~exponential tilts
 \[Q_\theta(x,y)\propto P(x,y)\,e^{\theta(V(y)-V(x))},\]
-a certificate-guided push that is the discrete analogue of KL-control attacks~\cite{patil2025path}; (iii)~bet-starvation attackers that read the target monitor's next stake and retreat ($Q_{-\theta'}$) whenever it is positive and push ($Q_{\theta}$) otherwise; and (iv)~trigger attacks that follow $P$ until a time $\nu$ and then switch to $Q_\theta$. PGD, illusory and backdoor attacks on neural policies are part of the Safety-Gymnasium protocol (\cref{sec:rq6}).
+a certificate-guided push that is the discrete analogue of KL-control attacks~\cite{patil2025path}; (iii)~bet-starvation attackers that read the target monitor's next stake (\texttt{starve-\allowbreak DAB}, \texttt{starve-\allowbreak U-L}, or white-box \texttt{starve-\allowbreak CCMix}) and retreat ($Q_{-\theta'}$) whenever it is positive and push ($Q_{\theta}$) otherwise; and (iv)~trigger attacks that follow $P$ until a time $\nu$ and then switch to $Q_\theta$. PGD, illusory and backdoor attacks on neural policies are part of the Safety-Gymnasium protocol (\cref{sec:rq6}).

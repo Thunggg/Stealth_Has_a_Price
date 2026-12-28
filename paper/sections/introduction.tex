@@ -10,7 +10,7 @@ For any certificate $V$ with $V(x_0)=\eps$, raising the violation probability to
 
 \begin{figure}[t]
 \centering
-\resizebox{0.85\textwidth}{!}{\input{figures/fig_overview}}
+\resizebox{0.76\textwidth}{!}{\input{figures/fig_overview}}
 \Description{Two panels with the same entities; left, an adaptive-bet monitor misses a violation; right, a certificate-calibrated monitor alarms at a tripwire before the unsafe set.}
 \caption{\textbf{Adaptive bets can be starved by an attacker who reads them; fixed certificate-calibrated bets turn the certificate into a tripwire and a price.} (a) Existing e-monitors learn $\lambda_t$ from past increments; an adaptive attacker pushes only when $\lambda_t=0$. (b) CC-Mix fixes bets from $V$; the attacker must trigger an early alarm or pay the price of \cref{thm:stealth,thm:tripwire}.}
 \label{fig:overview}
@@ -20,7 +20,7 @@ For any certificate $V$ with $V(x_0)=\eps$, raising the violation probability to
 Following \cref{sec:method}, we map $V$ to a \emph{stealth budget map} $\log(1/V(x))$ (and exact $\log(1/h(x))$ plus $P^h$ via one sparse solve), monitor with non-adaptive certificate-calibrated e-processes (model-free CC-Mix, model-based LR-Mix, and trigger e-detectors), and evaluate against monitor-aware attackers:
 \begin{itemize}
 \item \textbf{Stealth lower bounds.} Any violation probability $q$ requires $\kl(q\|\eps)$ nats; the $h$-transform achieves the exact minimum $\log(1/h(x_0))$ (\cref{thm:stealth}, verified to four decimals on three benchmarks), capping any level-$\alpha$ monitor's pre-violation catch rate at $\alpha/h(x_0)$ (\cref{thm:impossible}).
-\item \textbf{Violation-before-alarm guarantees.} We bound LR-Mix's silent violations by $K\eps/\alpha$ (\cref{thm:lrmix}), show Direct equals the $h$-transform likelihood ratio (Proposition~\ref{prop:direct}), prove CC-Mix's pathwise quadratic-variation tripwire (\cref{thm:tripwire}; satisfied on all $907/907$ low-variance fine-step LQR violating paths for $|G|=1$, $\Theta=0.050$, and $74/74$ for $|G|=8$, $\Theta\approx 0.019$), and bound e-detector delay after a trigger (\cref{thm:delay}).
+\item \textbf{Violation-before-alarm guarantees.} We bound LR-Mix's silent violations by $K\eps/\alpha$ (\cref{thm:lrmix}), show Direct equals the $h$-transform likelihood ratio (Proposition~\ref{prop:direct}), prove CC-Mix's pathwise quadratic-variation tripwire (\cref{thm:tripwire}; satisfied on all $907/907$ low-variance fine-step LQR violating paths ($\Theta=0.050$, and $81/81$ for $|G|=8$, $\Theta\approx 0.019$), and bound e-detector delay after a trigger (\cref{thm:delay}).
 \item \textbf{Empirical evaluation.} Across tabular/LQR chains, pre-violation detection flips at $\eps/\alpha\approx1$, bet starvation blinds DAB (0/633 caught) while CC-Mix retains $70\%$, and Safety-Gymnasium PPO agents (\cref{tab:rq6}) establish sub-0.1\,ms step latency while diagnosing neural-certificate drift as the central scaling challenge.
 \end{itemize}
 

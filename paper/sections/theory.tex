@@ -82,11 +82,7 @@ Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, for every $c\le\kU
 \subsection{The impossibility side}
 
 \begin{theorem}[No monitor catches the cheapest attack, T4]\label{thm:impossible}
-Under \cref{ass:cert}, for every stopping time $T$ with $\Pn_{x_0}(T<\infty)\le\alpha$,
-\[
-\Ph_{x_0}(T<\tau)\le\Ph_{x_0}(T<\infty)\le\frac{\alpha}{h(x_0)}.
-\]
-If the certificate is tight ($V(x_0)=h(x_0)=\eps$), the bound is $\alpha/\eps$.
+Under \cref{ass:cert}, for every stopping time $T$ with $\Pn_{x_0}(T<\infty)\le\alpha$, we have $\Ph_{x_0}(T<\tau)\le\Ph_{x_0}(T<\infty)\le\alpha/h(x_0)$. If the certificate is tight ($V(x_0)=h(x_0)=\eps$), the bound is $\alpha/\eps$.
 \end{theorem}
 \begin{proof}
 $\Ph=\Pn(\cdot\mid A)$ by \cref{thm:stealth}, so $\Ph(E)=\Pn(E\cap A)/\Pn(A)\le\Pn(E)/h(x_0)$ for any event $E$; take $E=\{T<\infty\}$.

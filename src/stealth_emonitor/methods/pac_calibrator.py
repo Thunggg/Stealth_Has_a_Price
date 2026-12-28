@@ -87,6 +87,42 @@ class PACCalibrator:
         return dict(self.diagnostics_)
 
 
+def estimate_conditional_drifts(
+    obs: np.ndarray,
+    diffs: np.ndarray,
+    k_neighbors: int = 32,
+    max_anchors: int = 2000,
+    seed: int = 0,
+) -> np.ndarray:
+    """Out-of-sample KNN estimator of E_P[V(x_{t+1}) | x_t] - V(x_t).
+
+    Splits ``(obs, diffs)`` into a neighbor pool and held-out anchor states so
+    transition noise cancels across local neighbors, preventing raw single-step
+    noise from inflating eta_pac.
+    """
+    from scipy.spatial import cKDTree
+
+    x = np.asarray(obs, dtype=np.float64)
+    d = np.asarray(diffs, dtype=np.float64).ravel()
+    n = len(d)
+    if n < 8:
+        return d
+    rng = np.random.default_rng(seed)
+    perm = rng.permutation(n)
+    split = n // 2
+    pool_idx, anc_idx = perm[:split], perm[split:]
+    if len(anc_idx) > max_anchors:
+        anc_idx = anc_idx[:max_anchors]
+
+    scale = np.maximum(x[pool_idx].std(axis=0), 1e-3)
+    tree = cKDTree(x[pool_idx] / scale)
+    k = min(int(k_neighbors), len(pool_idx))
+    _, nn = tree.query(x[anc_idx] / scale, k=k)
+    if k == 1:
+        nn = nn[:, None]
+    return d[pool_idx][nn].mean(axis=1)
+
+
 def calibrate_lqr_cert(
     env: Any,
     cert: Any,

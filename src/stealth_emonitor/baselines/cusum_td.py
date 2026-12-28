@@ -54,7 +54,7 @@ class CUSUMTD(Monitor):
             cusum = np.maximum(0.0, cusum + z[:, t] - drift_k)
             max_c = np.maximum(max_c, cusum)
         q = float(np.quantile(max_c, max(0.0, 1.0 - alpha)))
-        offset = float(np.log(1.0 / alpha)) - q
+        offset = float(np.log(1.0 / alpha)) - max(q, 1e-6)
         return cls(td_mean=mean, td_std=std, drift_k=drift_k, threshold_offset=offset)
 
     def reset(self, B: int, V0: np.ndarray) -> None:

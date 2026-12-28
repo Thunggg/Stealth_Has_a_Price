@@ -5,19 +5,24 @@
 A learned policy $\pi$ controls a plant in discrete time on a countable state space $\X$ with nominal Markov kernel $P(x,\cdot)$, path law $\Pn_x$, and filtration $\F_t=\sigma(x_0,\dots,x_t)$. Both the unsafe set $\U\subset\X$ and safe terminal states (goal reached) are absorbing; let $\tau=\inf\{t:x_t\in\U\}$ and $A=\{\tau<\infty\}$. The system ships with a supermartingale certificate $V$ (Definition~\ref{def:cert}) with $V(x_0)\le\eps$, so $\Pn_{x_0}(A)\le\eps$ (Lemma~\ref{lem:cert}).
 
 \paragraph{Defender}
-A monitor observes the true states $x_t$ through a trusted sensor, knows $V$, and raises an alarm at an $(\F_t)$-stopping time $T$ triggering intervention~\cite{cao2026anytime}. A \emph{model-free} monitor knows only $V$ and, where stated, a one-step decrease bound $\kminus$~\cite{giacobbe2026runtime}; a \emph{model-based} monitor additionally knows $P$ and a finite class of attack kernels.
+A monitor observes the true states $x_t$ through an out-of-band trusted sensor channel (isolated from compromised observation buses $o_t$ and controller actuation), knows $V$, and raises an alarm at an $(\F_t)$-stopping time $T$ triggering fallback~\cite{cao2026anytime}. A \emph{model-free} monitor knows only $V$ and, where stated, a one-step decrease bound $\kminus$~\cite{giacobbe2026runtime}; a \emph{model-based} monitor additionally knows $P$ and a finite class of attack kernels.
 
 \paragraph{Adversary}
-The adversary alters the closed-loop law from $\Pn$ to an arbitrary law $\Qa$ via actuation~\cite{bai2017data,russo2021balancing,patil2025path}, observations~\cite{zhang2020robust,franzmeyer2024illusory}, or a planted trigger~\cite{kiourti2020trojdrl,wang2021backdoorl}. The adversary is \emph{adaptive} (white-box access to history, monitor state, and threshold, and may stay dormant until a trigger), cannot tamper with sensing or $V$, and satisfies local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$; impossible transitions fail a support check). Its goal is a non-preempted violation at minimum detectability.
+The adversary alters the closed-loop law from $\Pn$ to an arbitrary law $\Qa$ via actuation~\cite{bai2017data,russo2021balancing,patil2025path}, observations~\cite{zhang2020robust,franzmeyer2024illusory}, or a planted trigger~\cite{kiourti2020trojdrl,wang2021backdoorl}. The adversary is \emph{adaptive} (white-box access to history, monitor state, and threshold, and may stay dormant until a trigger), cannot tamper with trusted sensing or $V$, and on discrete chains satisfies local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$; impossible transitions fail support checks). On continuous-time/PPO environments with small actuation noise or deterministic action outputs (RQ6), $\Qa\ll_{\mathrm{loc}}\Pn$ holds only up to physical process noise, motivating empirical drift- and TD-based monitors. Its goal is a non-preempted violation at minimum detectability.
 
 \paragraph{Stealth in KL}
 We measure detectability by path $\KL(\Qa\|\Pn)$, which upper-bounds any test via data processing $\kl(\Qa(E)\|\Pn(E))\le\KL(\Qa\|\Pn)$~\cite{franzmeyer2024illusory} and aligns with $\epsilon$-stealthy control~\cite{bai2017data,russo2021balancing,patil2025path}.
 
 \begin{figure}[t]
 \centering
-\resizebox{0.66\textwidth}{!}{\input{figures/fig_threat_model}}
-\Description{Block diagram: policy, plant, sensor, e-monitor, fallback, and an attacker acting on the policy and plant.}
-\caption{\textbf{The adversary controls the closed-loop law but not the monitor's view of the state.} The attacker (red, dotted) acts on actuation, observation or a planted trigger and may read the monitor's state; the certificate-calibrated e-monitor (green) sees the true state through a trusted channel and stops the system on alarm.}
+\begin{minipage}[t]{0.48\textwidth}\centering
+\resizebox{\linewidth}{!}{\input{figures/fig_threat_model}}\\[2pt]{\footnotesize (a) Threat model}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\resizebox{\linewidth}{!}{\input{figures/fig_pipeline}}\\[2pt]{\footnotesize (b) Trusted construction pipeline}
+\end{minipage}
+\Description{Left, block diagram of policy, plant, sensor, e-monitor, fallback, and attacker; right, three-step construction pipeline of stealth budget map, calibrated e-monitors, and adaptive attackers.}
+\caption{\textbf{(a) Threat model and (b) monitor construction.} Left: the attacker (red, dotted) alters closed-loop actuation, observation, or triggers and may read monitor state, while the e-monitor (green) reads $x_t$ via a trusted channel. Right: every e-monitor stake is a fixed function of $V$ inside the trusted boundary, eliminating bet starvation.}
 \label{fig:threat}
 \end{figure}
 
@@ -34,11 +39,7 @@ A monitor is a stopping time $T$ of $(\F_t)$. It has level $\alpha$ against a se
 \end{definition}
 
 \begin{definition}[Stealthy-violation game]\label{def:game}
-$\mathsf{Game}(T,\mathcal{A},x_0)$: (1) the defender publishes $T$; (2) the adversary $\mathcal{A}$, who knows $V$, $P$ and $T$, chooses an adaptive law $\Qa$; (3) a path is drawn from $\Qa_{x_0}$. The adversary wins if $\tau<\infty$ and $T\ge\tau$ (the violation is not pre-empted). Its advantage is the \emph{violation-before-alarm} probability
-\[
-\VBA_T(\Qa)=\Qa(\tau<\infty,\;T\ge\tau),
-\]
-and its stealth cost is $\KL(\Qa\|\Pn)$. A violation with $T>\tau$ is \emph{silent} (no alarm even at the violating step).
+$\mathsf{Game}(T,\mathcal{A},x_0)$: (1) the defender publishes $T$; (2) the adversary $\mathcal{A}$, who knows $V$, $P$ and $T$, chooses an adaptive law $\Qa$; (3) a path is drawn from $\Qa_{x_0}$. The adversary wins if $\tau<\infty$ and $T\ge\tau$ (the violation is not pre-empted). Its advantage is the \emph{violation-before-alarm} probability $\VBA_T(\Qa)=\Qa(\tau<\infty,\;T\ge\tau)$, and its stealth cost is $\KL(\Qa\|\Pn)$. A violation with $T>\tau$ is \emph{silent} (no alarm even at the violating step).
 \end{definition}
 
 \noindent Prior monitors~\cite{giacobbe2026runtime,cao2026anytime} are level-$\alpha$ in this sense, without bounding $\VBA$~\cite[Remark~5]{cao2026anytime}; the next sections characterise $\VBA$ via $V$, $\alpha$, and KL stealth cost.

@@ -1,0 +1,10 @@
+inherit: default.yaml
+result_type: real_experiment
+stages: [rq3_ext]
+experiment:
+  seeds: [0, 1, 2]
+  B: 1000
+  alphas: [0.05]
+rq3_ext:
+  B: 1000
+  cases: [[nav2d, h], [lqr, cosh]]

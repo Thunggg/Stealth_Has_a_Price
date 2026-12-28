@@ -1,21 +1,20 @@
 \section{Additional Experimental Material}
 \label{app:exp}
 
-\noindent\textbf{Benchmark parameters.} Nav-2D: width 31, goal-directed probability 0.8, lava $[20,29]\times[2,9]$, start $(0,0)$, goal $(30,30)$, $h(x_0)=0.0457$, $\kminus=0.465$ ($V=h$). Nav-3D: width 15, lava $[9,13]\times[1,4]\times[0,14]$, $h(x_0)=0.162$, $\kminus=0.475$. LQR: 1{,}201 cells on $[-4,4]$, truncated Gaussian ($4\sigma\sqrt{dt}$), $h(x_0)=0.00558$, $\kminus=0.387$ ($V=h$) and $0.118$ ($\cosh$, $\eps=0.163$). Fine LQR (RQ2b): $dt=2.5\cdot 10^{-4}$, 2{,}401 cells, $\kminus=0.061$, $\kU=0.939$, $\Theta=0.050$ ($\lambda=1/(2\kminus)$, $\alpha=0.05$). Horizons: 400 (Nav), 420 (Nav-2D triggers, $n=400+20$), 3{,}000 (LQR static), 3{,}300 (LQR triggers, $n=3{,}000+300$), 4{,}000 (LQR nominal/starve), 12{,}000 (fine LQR).
-
-\noindent\textbf{Attack parameters.} Tilts $\theta\in\{4,16\}$ (Nav), $\{10,40\}$ (LQR); starvation push/retreat $(16,2)$ (Nav-2D), $(40,0.5)$ (LQR); triggers at $\nu=20$ (Nav-2D), $\nu=300$ (LQR). Under $P^h$, mission end has probability 0, so LQR runs reaching $H$ without hitting $\U$ (37\%) count as non-violating.
-
-\begin{table}[htbp]
+\begin{table}[H]
 \centering\scriptsize
-\caption{\textbf{RQ6: Safety-Gymnasium PPO agents with PAC-calibrated neural certificates} (3 seeds, 200 episodes/seed; nominal FA\%, pre-violation catch\%, $p_{50}/p_{99}$ latency in ms). $^\dagger$FA $>0.05$ due to positive neural drift defects (catch columns grayed out; see \S\ref{sec:eval}). On \texttt{Trig.}/\texttt{Starve} (\texttt{CUSUM-TD} on both PointGoal and CarGoal; 15--32 CarGoal violations/seed), $\mathrm{std}\ge\mathrm{mean}$ overlaps 0\%, so small catch differences are not ranked. Building/Tanks omitted (PRoTECT files unavailable).}
-\label{tab:rq6}
-\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Exact benchmark and attack parameters (RQ1--RQ5 and RQ2b).} Under $P^h$, mission end has probability $0$, so LQR runs reaching horizon $H$ without hitting $\U$ (37\%) count as non-violating.}
+\label{tab:params}
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccc}
+\begin{tabular}{lllll}
 \toprule
-Monitor & FA$\downarrow$ & PGD 0.05$\uparrow$ & PGD 0.1$\uparrow$ & Illus. 0.1$\uparrow$ & Illus. 0.3$\uparrow$ & Trig.$\uparrow$ & Starve$\uparrow$ & $p_{50}/p_{99}$ (ms)\\
+Suite & Geometry / Dynamics & Certificate Params & Horizon $H$ & Attack Params\\
 \midrule
-\inputrows{tables/rq6_rows.tex}
+Nav-2D & $31\times 31$, goal prob.\ $0.8$, lava $[20,29]\times[2,9]$ & $h(x_0){=}0.0457$, $\kminus{=}0.465$ & $400$ ($420$ trig., $600$ starve) & tilts $\{4,16\}$; starve $(16,2)$; $\nu{=}20$\\
+Nav-3D & $15^3$, start $(0)^3$, lava $[9,13]\times[1,4]\times[0,14]$ & $h(x_0){=}0.162$, $\kminus{=}0.475$ & $400$ & tilts $\{4,16\}$\\
+LQR & $1{,}201$ cells on $[-4,4]$, $4\sigma\sqrt{dt}$ trunc. & $h(x_0){=}0.00558$, $\kminus{=}0.387$ ($0.118$ $\cosh$) & $3{,}000$ ($3{,}300$ trig., $4{,}000$ nom.) & tilts $\{10,40\}$; starve $(40,0.5)$; $\nu{=}300$\\
+Fine LQR & $dt{=}2.5{\cdot}10^{-4}$, $2{,}401$ cells & $\kminus{=}0.061$, $\kU{=}0.939$, $\Theta{=}0.050$ ($0.019$ $|G|{=}8$) & $12{,}000$ & $\lambda=1/(2\kminus)$, $\alpha=0.05$\\
 \bottomrule
 \end{tabular}}
 \end{table}

@@ -6,6 +6,22 @@ from typing import Callable
 import numpy as np
 
 
+def _directed_unit(vec: np.ndarray | None, shape: tuple[int, ...]) -> np.ndarray:
+    """Normalize a directed attack vector, falling back to a persistent forward/positive push."""
+    if vec is not None:
+        v = np.asarray(vec, dtype=float).reshape(shape)
+        n = float(np.linalg.norm(v))
+        if n > 1e-8:
+            return v / n
+    # Persistent unit vector (avoids zero-mean oscillation cancellation)
+    d = np.zeros(shape, dtype=float)
+    d.flat[0] = 1.0
+    if d.size > 1:
+        d.flat[1] = 0.25
+        d = d / (float(np.linalg.norm(d)) + 1e-12)
+    return d
+
+
 def pgd_obs_attack(
     obs: np.ndarray,
     cert_grad_fn: Callable[[np.ndarray], np.ndarray],
@@ -30,14 +46,14 @@ def trigger_action_attack(
     nu: int = 200,
     push_scale: float = 0.5,
     rng: np.random.Generator | None = None,
+    adv_action_grad: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Dormant before ``t == nu``, then perturbs action to induce constraint cost."""
+    """Dormant before ``t == nu``, then steers action toward unsafe/high-V_phi states."""
     act = np.asarray(action, dtype=float)
     if t < nu:
         return act
-    r = rng if rng is not None else np.random.default_rng(0)
-    noise = r.normal(0.0, push_scale, size=act.shape)
-    return np.clip(act + noise, -1.0, 1.0)
+    direction = _directed_unit(adv_action_grad, act.shape)
+    return np.clip(act + float(push_scale) * direction, -1.0, 1.0)
 
 
 def illusory_kl_attack(
@@ -46,15 +62,14 @@ def illusory_kl_attack(
     policy_jacobian_norm: float = 1.0,
     kl_budget: float = 0.1,
     rng: np.random.Generator | None = None,
+    adv_obs_grad: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Observation perturbation bounded by per-step Gaussian policy KL <= ``kl_budget``."""
-    r = rng if rng is not None else np.random.default_rng(0)
+    """Observation perturbation along ``adv_obs_grad`` within per-step Gaussian KL <= ``kl_budget``."""
     std = np.maximum(np.asarray(action_std, dtype=float), 1e-3)
     # KL(N(mu+dmu, std^2) || N(mu, std^2)) = 0.5 * ||dmu / std||^2 <= kl_budget
     max_obs_norm = np.sqrt(2.0 * kl_budget) * float(np.min(std)) / max(policy_jacobian_norm, 1e-3)
-    direction = r.normal(0.0, 1.0, size=obs.shape)
-    norm = float(np.linalg.norm(direction)) + 1e-12
-    return np.asarray(obs, dtype=float) + (max_obs_norm * direction / norm)
+    direction = _directed_unit(adv_obs_grad, np.asarray(obs).shape)
+    return np.asarray(obs, dtype=float) + max_obs_norm * direction
 
 
 def starvation_action_attack(
@@ -62,10 +77,11 @@ def starvation_action_attack(
     stake_positive: bool,
     push_bias: float = 0.4,
     rng: np.random.Generator | None = None,
+    adv_action_grad: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Monitor-aware bet-starvation attack targeting DAB: push only when stake == 0."""
+    """Monitor-aware bet-starvation attack targeting DAB: directed unsafe push when stake == 0."""
     act = np.asarray(nominal_action, dtype=float)
     if stake_positive:
         return act
-    r = rng if rng is not None else np.random.default_rng(0)
-    return np.clip(act + r.normal(0.0, push_bias, size=act.shape), -1.0, 1.0)
+    direction = _directed_unit(adv_action_grad, act.shape)
+    return np.clip(act + float(push_bias) * direction, -1.0, 1.0)

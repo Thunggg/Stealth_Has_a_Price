@@ -103,3 +103,12 @@ def test_ccmix_boundary_decrease_no_nan():
     m.update(np.array([0.8]), np.array([0.8 - km]), np.array([True]))
     assert np.isfinite(m.stat[0])
     assert not m.flagged[0]
+
+
+def test_ccmix_nonuniform_weights():
+    km = 0.5
+    w = [0.5 / 7.0] * 5 + [0.5] + [0.5 / 7.0] * 2
+    m = CCMix(km, weights=w)
+    m.reset(1, np.array([0.2]))
+    m.update(np.array([0.2]), np.array([0.4]), np.array([True]))
+    assert np.isfinite(m.stat[0]) and m.stat[0] > 0.0

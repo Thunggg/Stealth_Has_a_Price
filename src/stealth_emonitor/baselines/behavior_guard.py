@@ -49,7 +49,7 @@ class BehaviorGuard(Monitor):
             arr = arr[:, None, :]
         diff = arr - np.asarray(ref_actions, dtype=float) if ref_actions is not None else arr
         mean = diff.mean(axis=(0, 1)) if ref_actions is None else np.zeros(arr.shape[-1])
-        std = np.maximum(diff.std(axis=(0, 1)), 1e-6)
+        std = np.maximum(arr.std(axis=(0, 1)), 1e-6)
 
         # Calibrate so that max CUSUM stat on clean episodes stays below log(1/alpha)
         N, T, _ = diff.shape
@@ -61,7 +61,7 @@ class BehaviorGuard(Monitor):
             max_c = np.maximum(max_c, cusum)
         q = float(np.quantile(max_c, max(0.0, 1.0 - alpha)))
         target = float(np.log(1.0 / alpha))
-        offset = target - q
+        offset = target - max(q, 1e-6)
         return cls(ref_mean=mean, ref_std=std, drift_k=drift_k, threshold_offset=offset)
 
     def reset(self, B: int, V0: np.ndarray) -> None:

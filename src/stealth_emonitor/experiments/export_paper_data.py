@@ -300,10 +300,10 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
             else:
                 lat_str = "---"
             mon_tex = str(mon).replace("_", "\\_")
-            high_fa = "nominal" in mon_g.index and not np.isnan(mon_g.loc["nominal", "fa_m"]) and mon_g.loc["nominal", "fa_m"] > 0.05
+            high_fa = "nominal" in mon_g.index and not np.isnan(mon_g.loc["nominal", "fa_m"]) and mon_g.loc["nominal", "fa_m"] > 0.05 + 1e-6
             if high_fa:
                 mon_tex = f"{mon_tex}$^\\dagger$"
-                cells = [f"\\textcolor{{black!45}}{{{c}}}" if c != "---" else c for c in cells]
+                cells = [f"\\textcolor{{black!60}}{{\\textit{{{c}}}}}" if c != "---" else c for c in cells]
             lines.append(f"{mon_tex} & {fa_str} & {' & '.join(cells)} & {lat_str}\\\\")
     o.tex(lines, "rq6_rows.tex")
 

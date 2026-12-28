@@ -147,3 +147,126 @@ def test_cost_shaping_wrapper():
     assert info["cost"] == 1.0
     assert term is True
     assert shaped_rew <= -20.0
+
+
+def test_c1_c2_c3_regressions(tmp_path):
+    """Regression tests for C1-C3 fixes:
+    - UL receives km (not horizon)
+    - BehaviorGuard detects PGD obs perturbation via clean ref_act
+    - CUSUM-TD ignores obs_in (zero obs_in leak)
+    - Strict T < tau check (alarm at t == tau is NOT caught)
+    - fit_certificate enforces V(next_obs[cost>0]) >= 1.0 & conditional PAC drift
+    """
+    from stealth_emonitor.baselines import WindowBetting
+    from stealth_emonitor.experiments.run_rq6 import fit_certificate
+
+    cert = _mock_cert()
+    cal_eps = collect_rollouts(MockSafetyEnv, _mock_policy, n_episodes=12, horizon=25, seed=1)
+    monitors = build_rq6_monitors(cert, cal_eps, alpha=0.05, horizon=25)
+    ul = next(m for m in monitors if isinstance(m, WindowBetting) and m.name == "U-L")
+    assert ul.Bl == cert["kappa_minus_p99"] and ul.Bl != 25
+
+    # BehaviorGuard fires on PGD obs attack using clean reference actions
+    bg = next(m for m in monitors if isinstance(m, BehaviorGuard))
+    bg.reset(1, np.array([0.1]))
+    obs_clean = np.array([0.1, -0.2, 0.0])
+    ref_act, clean_val, _ = _mock_policy(obs_clean)
+    pgd_act, _, _ = _mock_policy(obs_clean + 2.0)  # strong perturbation -> big action shift
+    for _ in range(12):
+        bg.update(np.array([0.1]), np.array([0.2]), np.array([True]),
+                  {"action": pgd_act[None, :], "ref_action": ref_act[None, :]})
+    assert bg.stat[0] >= np.log(1.0 / 0.05)
+
+    # CUSUM-TD computes identical TD errors on clean obs regardless of attacker obs_in
+    ctd = next(m for m in monitors if isinstance(m, CUSUMTD))
+    ctd.reset(1, np.array([0.1]))
+    _, nval, _ = _mock_policy(np.array([0.2, -0.1, 0.0]))
+    td_clean = abs(0.0 + 0.99 * nval - clean_val)
+    ctd.update(np.array([0.1]), np.array([0.2]), np.array([True]), {"td_error": np.array([td_clean])})
+    s1 = float(ctd.stat[0])
+    ctd.reset(1, np.array([0.1]))
+    ctd.update(np.array([0.1]), np.array([0.2]), np.array([True]), {"td_error": np.array([td_clean])})
+    assert s1 == float(ctd.stat[0])
+
+    # Verify CUSUM-TD inside run_attacks_and_monitors never uses obs_in value
+    def _obs_sensitive_policy(obs: np.ndarray):
+        act = np.clip(-0.5 * obs[:2], -1.0, 1.0)
+        # If perturbed obs is passed (> 1.0 norm here), return huge dummy value; clean obs stays ~0
+        val = 1e4 if float(np.linalg.norm(obs)) > 0.8 else -float(np.linalg.norm(obs))
+        return act, val, np.array([0.2, 0.2], dtype=float)
+
+    class StaticObsEnv(MockSafetyEnv):
+        def reset(self, *, seed=None, options=None):
+            super().reset(seed=seed)
+            self.state = np.array([0.1, 0.1, 0.0], dtype=np.float32)
+            self.steps = 0
+            return self.state.copy(), {}
+
+        def step(self, action):
+            self.steps += 1
+            return self.state.copy(), 0.0, False, self.steps >= 5, {"cost": 0.0}
+
+    cal_static = np.stack([ep["td_errors"] for ep in collect_rollouts(StaticObsEnv, _obs_sensitive_policy, 6, 5, seed=0)], axis=0)
+    leak_rows = run_attacks_and_monitors(
+        StaticObsEnv, _obs_sensitive_policy, cert, [CUSUMTD.fit(cal_static, alpha=0.05)],
+        {"pgd": {"eps": [2.0], "steps": 1}, "illusory": {"kl_budget": []}},
+        n_episodes=3, horizon=5, alpha=0.05, seed=0, env_name="NoLeak",
+    )
+    nom_ctd = [r for r in leak_rows if r["attack"] == "nominal"][0]
+    pgd_ctd = [r for r in leak_rows if r["attack"] == "pgd_eps2.0"][0]
+    assert nom_ctd["alarm_rate"] == 0.0 and pgd_ctd["alarm_rate"] == 0.0, "CUSUM-TD leaked perturbed obs_in into critic value!"
+
+    # estimate_conditional_drifts cancels zero-mean transition noise across neighbors
+    from stealth_emonitor.methods.pac_calibrator import estimate_conditional_drifts
+    rng_d = np.random.default_rng(7)
+    x_d = rng_d.uniform(-1.0, 1.0, size=(2000, 3))
+    noisy_diffs = -0.01 + rng_d.normal(0.0, 0.15, size=2000)
+    cond_d = estimate_conditional_drifts(x_d, noisy_diffs, k_neighbors=32, max_anchors=500, seed=0)
+    assert np.quantile(cond_d, 0.99) < 0.5 * np.quantile(noisy_diffs, 0.99)
+
+    # Strict T < tau check: make a deterministic env where violation occurs at t=2 and alarm at t=2
+    class StepTwoUnsafeEnv(MockSafetyEnv):
+        def step(self, action):
+            self.steps += 1
+            cost = 1.0 if self.steps >= 3 else 0.0  # t=0,1 safe; t=2 violates
+            return np.array([0.0, 0.0, 0.0], dtype=np.float32), 0.0, False, self.steps >= 5, {"cost": cost}
+
+    from stealth_emonitor.methods.monitors import Monitor
+
+    class AlarmAtStep2(Monitor):
+        name = "At2"
+        def reset(self, B, V0):
+            self.t = 0
+            self.stat = np.full(B, -10.0)
+        def update(self, Vp, Vn, active, info=None):
+            if self.t == 2:
+                self.stat = np.full(len(Vp), 10.0)
+            else:
+                self.stat = np.full(len(Vp), -10.0)
+            self.t += 1
+
+    r_rows = run_attacks_and_monitors(
+        StepTwoUnsafeEnv, _mock_policy, cert, [AlarmAtStep2()],
+        {"pgd": {"eps": []}, "illusory": {"kl_budget": []}},
+        n_episodes=3, horizon=5, alpha=0.05, seed=0, env_name="StrictT",
+    )
+    nom_row = [r for r in r_rows if r["attack"] == "nominal"][0]
+    assert nom_row["pre_catch_given_viol"] == 0.0, "Alarm at t == tau must NOT count as pre-violation catch"
+
+
+def test_fit_certificate_unsafe_boundary_torch():
+    import pytest
+    pytest.importorskip("torch")
+    from stealth_emonitor.experiments.run_rq6 import fit_certificate
+
+    cal_eps = collect_rollouts(MockSafetyEnv, _mock_policy, n_episodes=12, horizon=25, seed=1)
+    unsafe_ep = {"obs": np.array([[2.3, 0.0, 0.0], [2.4, 0.0, 0.0]]),
+                 "next_obs": np.array([[2.6, 0.0, 0.0], [2.8, 0.0, 0.0]]),
+                 "actions": np.array([[1.0, 0.0], [1.0, 0.0]]),
+                 "rewards": np.array([-2.6, -2.8]),
+                 "costs": np.array([1.0, 1.0]),
+                 "td_errors": np.array([0.1, 0.1])}
+    tr = cal_eps + [unsafe_ep] * 3
+    fitted = fit_certificate(tr, cal_eps + [unsafe_ep], obs_dim=3,
+                             cfg={"epochs": 30, "cal_episodes": 12, "pac_beta": 0.05}, seed=0)
+    assert fitted["min_v_unsafe"] >= 1.0
