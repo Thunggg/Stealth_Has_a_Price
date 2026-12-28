@@ -1,15 +1,16 @@
 %% Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers
-%% Built on the official ACM acmart-primary sigconf template (v2.22).
-\documentclass[sigconf,anonymous,review]{acmart}
+%% Built on the official ACM acmart-primary acmsmall template (ISSTA 2027 / PACMSE).
+\documentclass[acmsmall,screen,review,anonymous]{acmart}
 \AtBeginDocument{%
   \providecommand\BibTeX{{%
-    Bib\TeX}}}
+    Bib\TeX}}%
+  \hypersetup{pdfauthor={},pdftitle={Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers},pdfcreator={},pdfproducer={}}}
 
 \setcopyright{none}
 \copyrightyear{2027}
 \acmYear{2027}
 \acmDOI{}
-\acmConference[ISSTA '27]{Proceedings of the ACM SIGSOFT International Symposium on Software Testing and Analysis}{2027}{}
+\acmConference[ISSTA '27]{Proceedings of the ACM SIGSOFT International Symposium on Software Testing and Analysis}{2027}{Singapore}
 \acmISBN{}
 
 %% acmart already loads amsmath, amsthm, booktabs, hyperref, natbib, graphicx, xcolor.
@@ -96,12 +97,15 @@
 \input{sections/conclusion}
 \input{sections/ethics}
 
-\bibliographystyle{ACM-Reference-Format}
-\bibliography{references_verified}
-
 \appendix
 \input{appendix/proofs}
 \input{appendix/additional_experiments}
 \input{appendix/implementation_details}
+
+\section*{Data Availability}
+\input{sections/data_availability}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references_verified}
 
 \end{document}

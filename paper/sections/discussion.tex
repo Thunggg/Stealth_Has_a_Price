@@ -1,26 +1,14 @@
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\paragraph{What is proven and what is measured}
-Theorems~\ref{thm:stealth}, \ref{thm:lrmix}, \ref{thm:tripwire}, \ref{thm:impossible}, and~\ref{thm:delay} and Propositions~\ref{prop:direct} and~\ref{prop:starve} are proven (\cref{app:proofs}). The claims that CC-Mix is robust to starvation on Nav-2D and that larger grids trade power for robustness as observed are empirical; Safety-Gymnasium PPO results are reported in \cref{tab:rq6}.
-
-\paragraph{The guarantees need small $\eps/\alpha$ or smooth certificates}
-Pre-violation guarantees hold when $\eps\le\alpha\kU$ (relative bets) or when the per-step decrease $\kminus$ is small against $(c-\eps)/\log(|G|/\alpha)$ (absolute bets). Exact hitting probabilities on coarse grids satisfy neither when $\eps\approx\alpha$, and the tripwire condition of Corollary~\ref{cor:tripwire} was vacuous on all benchmarks except the fine-step LQR. A deployment that wants pre-violation guarantees must therefore buy a certificate well below its false-alarm budget, or a smoother one. When $\alpha<\eps$, \cref{thm:impossible} shows that no monitoring scheme helps against the cheapest attack; the remedy is a better certificate or a more conservative policy, not a better monitor.
-
-\paragraph{Model-based monitoring needs a correct model}
-LR-Mix closes the gap left by model-free monitors against monitor-aware attackers on smooth certificates, but its false-alarm level holds only for the nominal kernel it was built for: 20\% feedback loss raised it to 7.8\% at $\alpha=5\%$. Tempering each log-likelihood increment by a per-step misspecification offset $\kappa_k(s)$ (\texttt{TemperedLRMix}) restores the supermartingale property and keeps false alarms within $\alpha$.
+\paragraph{Proven vs.\ empirical claims and requirements}
+Theorems~\ref{thm:stealth}--\ref{thm:delay} and Propositions~\ref{prop:direct}, \ref{prop:starve} are proven (\cref{app:proofs}), while Nav-2D starvation robustness, grid-size scaling, and continuous PPO results (\cref{tab:rq6}) are empirical. Pre-violation guarantees require $\eps\le\alpha\kU$ (relative bets) or $\kminus<(c-\eps)/(2\log(|G|/\alpha))$ (absolute bets); when $\alpha<\eps$, \cref{thm:impossible} implies a stronger certificate or policy is needed rather than a stronger monitor. Model-based LR-Mix requires an accurate nominal kernel (20\% gain loss raises FA to 7.8\% at $\alpha=5\%$), unless tempered via misspecification offsets (\texttt{TemperedLRMix}).
 
 \subsection{Threats to Validity}
 \label{sec:threats}
-\paragraph{Internal validity}
-RQ1--RQ5 use exact finite-state Markov chains and fixed seeds, eliminating approximation error in $h(x)$ and KL; RQ6 relies on finite-sample PAC calibration (\texttt{PACCalibrator}) and Clopper--Pearson bounds, whose additive failure probability $\beta$ is explicitly accounted for.
-\paragraph{External validity}
-RQ1--RQ5 evaluate low-dimensional tabular/discretised chains so every bound can be checked exactly; high-dimensional continuous control is evaluated in RQ6 on Safety-Gymnasium (\texttt{SafetyPointGoal1-\allowbreak v0}, \texttt{SafetyCarGoal1-\allowbreak v0}), while external Building/Tanks benchmarks are omitted where proprietary PRoTECT system files are unavailable.
-\paragraph{Construct validity}
-Pre-violation catch rate and median detection delay measure early warning before unsafe entry, complemented by false-alarm rate under $\Pn$ and per-step runtime latency ($p_{50}$/$p_{99}$ ms) for real-time deployment feasibility.
+\emph{Internal validity:} RQ1--RQ5 use exact Markov chains and fixed seeds, avoiding $h(x)$ or KL approximation error; RQ6 accounts explicitly for PAC failure slack $\beta$ (\texttt{PACCalibrator}) and Clopper--Pearson bounds.
+\emph{External validity:} RQ1--RQ5 verify bounds exactly on low-dimensional chains, while RQ6 evaluates high-dimensional continuous Safety-Gymnasium PPO agents (\texttt{SafetyPointGoal1-\allowbreak v0}, \texttt{SafetyCarGoal1-\allowbreak v0}; Building/Tanks omitted due to unavailable PRoTECT files).
+\emph{Construct validity:} Pre-violation catch, trigger delay, nominal FA, and $p_{50}/p_{99}$ latency measure both early warning and deployment cost.
 
-\paragraph{High-dimensional and statistical certificates}
-For learned certificates verified with PAC guarantees, every result holds on the event that the certificate is valid (\cref{rem:pac}), so false-alarm levels degrade additively. Computing $h$ is infeasible in high dimensions; the model-free bound $\log(1/V)$ remains available, and variational $h$-transform estimators~\cite{du2024doob} are a possible route for the exact cost. While RQ1--RQ5 use exact low-dimensional chains to verify every bound tightly, RQ6 (\cref{tab:rq6}) evaluates high-dimensional continuous Safety-Gymnasium policies and shows that neural-certificate drift defects remain the main scaling bottleneck.
-
-\paragraph{Attacker model}
-We assume trusted sensing and a fixed certificate. An attacker who can corrupt the state the monitor sees, or who can change $V$, is outside the model; so is an attacker whose transitions are impossible under the nominal model, which a support check flags at once. The KL cost is an expectation; an attacker may accept a large KL on rare paths, which is why the pathwise tripwire, rather than the KL bound alone, is what turns the price into an alarm.
+\paragraph{Scaling and attacker-model limits}
+Under PAC-calibrated neural certificates (\cref{rem:pac}), false alarms degrade additively by $\beta$, exact $h$ is intractable so $\log(1/V)$ or variational estimators~\cite{du2024doob} apply, and positive drift defects remain the main scaling bottleneck in RQ6. Our model assumes trusted sensing, fixed $V$, and $\Qa\ll_{\mathrm{loc}}\Pn$ (non-nominal transitions fail support checks), while pathwise tripwires cover heavy-tailed KL paths.

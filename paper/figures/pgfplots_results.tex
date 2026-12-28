@@ -4,9 +4,10 @@
 
 % ---------------------------------------------------------------- RQ1 figure
 \newcommand{\figRQone}{%
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=4 by 1, horizontal sep=1.15cm},
-  hsplot, width=0.25\textwidth, height=0.23\textwidth]
+\begin{groupplot}[group style={group size=4 by 1, horizontal sep=1.1cm},
+  hsplot, width=0.27\textwidth, height=0.21\textwidth]
 % (a) nav2d
 \nextgroupplot[title={\footnotesize (a) Nav-2D}, xlabel={$\Qa(A)$}, ylabel={$\KL(\Qa\|\Pn)$ (nats)},
   xmin=0, xmax=1.02, ymin=0, ymax=10.5, legend to name=rqonelegend, legend columns=4]
@@ -37,7 +38,7 @@
   xmin=-0.5, xmax=30.5, ymin=-0.5, ymax=30.5, grid=none, enlargelimits=false, point meta min=0, point meta max=8]
 \addplot[matrix plot*, mesh/cols=31, point meta=explicit] table[x=y, y=x, meta=budget, col sep=comma] {\resdir/rq1_map_h.csv};
 \end{groupplot}
-\end{tikzpicture}\\[-1pt]
+\end{tikzpicture}}\\[-1pt]
 \pgfplotslegendfromname{rqonelegend}}
 
 % ---------------------------------------------------------------- RQ2 figures

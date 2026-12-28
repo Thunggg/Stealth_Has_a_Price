@@ -1,7 +1,7 @@
 \section{Security Analysis}
 \label{sec:theory}
 
-All results hold on a countable state space under local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$, i.e., $Q(x,\cdot)\ll P(x,\cdot)$ for every attacker $\Qa$ and state $x$, as required in \cref{sec:threat}); full proofs are in \cref{app:proofs}, and \cref{fig:deps} in the appendix shows how the results depend on each other. We use two assumptions, each stated where it is first needed.
+All results hold on a countable state space under local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$, i.e., $Q(x,\cdot)\ll P(x,\cdot)$ for every attacker $\Qa$ and state $x$, as required in \cref{sec:threat}); full proofs are in \cref{app:proofs}. We use two assumptions, each stated where it is first needed.
 
 \begin{assumption}[Certificate]\label{ass:cert}
 $V$ satisfies Definition~\ref{def:cert} for the nominal kernel $P$, and $\eps:=V(x_0)\in(0,1)$.
@@ -22,14 +22,10 @@ Under \cref{ass:cert}, for every path law $\Qa$ with $\Qa(A)=q$:
 \end{enumerate}
 \end{theorem}
 \begin{proof}[Proof sketch]
-The chain rule for KL over the partition $\{A,A^c\}$ gives
-\begin{multline*}
-\KL(\Qa\|\Pn)=\kl(q\|\Pn(A))+q\,\KL(\Qa(\cdot|A)\|\Pn(\cdot|A))\\+(1-q)\,\KL(\Qa(\cdot|A^c)\|\Pn(\cdot|A^c));
-\end{multline*}
-drop the last two terms and use that $p\mapsto\kl(q\|p)$ decreases on $(0,q]$ together with Lemma~\ref{lem:cert}. Equality holds iff both conditional laws are the nominal ones. That $\Pn(\cdot|A)$ is Markov with kernel $P^h$ is Doob's $h$-transform: $h$ is $P$-harmonic off $\U$, so $\Pn(x_{t+1}=y\mid\F_t,A)=P(x_t,y)h(y)/h(x_t)$.
+By the chain rule on $\{A,A^c\}$, dropping the non-negative conditional KL terms leaves $\kl(q\|\Pn(A))$, and $p\mapsto\kl(q\|p)$ decreases on $(0,q]$ with $\Pn(A)\le\eps$; equality forces nominal conditionals, i.e., Doob's $h$-transform (\cref{app:proofs}).
 \end{proof}
 
-\noindent\emph{Interpretation.} The certificate is a computable map from state to stealth budget: an attacker who wants a sure violation from $x$ must pay at least $\log(1/V(x))$ nats of expected log-likelihood ratio, whatever channel it uses. A $10^{-3}$ certificate prices a sure violation at $6.9$ nats. \emph{Limitation.} The bound is in expectation; a specific monitor still has to turn this budget into an alarm, which is what the next results address.
+\noindent\emph{Interpretation.} Any attacker wanting a sure violation from $x$ pays at least $\log(1/V(x))$ nats of expected KL regardless of channel, though turning expected cost into an alarm requires a monitor.
 
 \begin{lemma}[Drift budget]\label{lem:drift}
 Under \cref{ass:cert}, for every $\Qa$ with $\E_\Qa V(x_{t\wedge\tau})<\infty$ and every $n$,
@@ -46,11 +42,8 @@ Let $Q_1,\dots,Q_K$ be attack kernels with $Q_k(x,\cdot)\ll P(x,\cdot)$, and let
 (c) if $Q_k(x,\U)\le\rho_k\,P(x,\U)$ for all non-absorbing $x$, then $\VBA_T(\Qa_k)\le\rho_kK\eps/\alpha$.
 \end{theorem}
 \begin{proof}[Proof sketch]
-(a) is Ville's inequality for the $\Pn$-martingale $M_t$. For (b), change measure on $\F_\tau$: on $\{T>\tau\}$ we have $M_\tau<1/\alpha$, hence $L_k(\tau)\le KM_\tau<K/\alpha$, and
-\[\Qa_k(\tau<\infty,T>\tau)=\E_\Pn\big[L_k(\tau)\ind\{\tau<\infty,T>\tau\}\big]\le\tfrac{K}{\alpha}\Pn(A).\] For (c), apply the same argument on $\F_{\tau-1}$ and pay the one-step ratio $\rho_k$ for the final transition into $\U$.
+(a) follows from Ville's inequality; (b)--(c) change measure via $L_k(\tau)<K/\alpha$ on $\{T>\tau\}$ (or $\F_{\tau-1}$), yielding $\VBA_T\le K\Pn(A)/\alpha$ (\cref{app:proofs}). When $\eps\ll\alpha/K$, silent violations are rare, though false-alarm validity requires the nominal likelihood (\cref{sec:rq5}).
 \end{proof}
-
-\noindent\emph{Interpretation.} When $\eps\ll\alpha/K$, a monitor that knows the attack class makes silent violations rare for every attack in the class. \emph{Limitation.} The guarantee needs the nominal likelihood; under model error the false-alarm level is no longer controlled (we measure this in \cref{sec:rq5}), and $\rho_k$ can be large for the $h$-transform from states far from $\U$.
 
 \begin{proposition}[Direct monitoring is a likelihood-ratio test]\label{prop:direct}
 If $V=h$, then $d\Ph_{x_0}/d\Pn_{x_0}|_{\F_t}=h(x_{t\wedge\tau})/h(x_0)$, which is the Direct statistic $V(x_t)/V(x_0)$ of \citet{cao2026anytime}.
@@ -69,13 +62,13 @@ Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, on every path ($\Q
 (a) for a fixed $\lambda\in(0,1/(2\kminus)]$, $\log\prod_{s\le t}(1+\lambda D_s)\ge\lambda\big(V(x_t)-V(x_0)\big)-\lambda^2\QV_t$;
 (b) for $\rho\in(0,1]$, $\log\prod_{s\le t}(1+\rho D_s/V(x_{s-1}))\ge\rho\log\big(V(x_t)/V(x_0)\big)$;
 (c) consequently, with $\lambda_j\le1/(2\kminus)$ in the grid,
-\begin{multline*}
-\log M^{\mathrm{CC}}_t\ge\max\Big\{\max_j\big[\lambda_j(V_t-V_0)-\lambda_j^2\QV_t\big],\\ \max_{\rho\in R}\rho\log\tfrac{V_t}{V_0}\Big\}-\log|G|,
-\end{multline*}
+\[
+\log M^{\mathrm{CC}}_t\ge\max\Big\{\max_j\big[\lambda_j(V_t-V_0)-\lambda_j^2\QV_t\big],\; \max_{\rho\in R}\rho\log\tfrac{V_t}{V_0}\Big\}-\log|G|,
+\]
 and CC-Mix has level $\alpha$ against $\mathcal{H}_0(V,\kminus)$ (i.e., all laws in $\Hnull$ satisfying \cref{ass:dec}).
 \end{theorem}
 \begin{proof}[Proof sketch]
-(a) uses $\log(1+u)\ge u-u^2$ for $u\ge-\frac12$ and telescoping $\sum_sD_s=V_t-V_0$. (b) uses concavity, $\log(1+\rho r)\ge\rho\log(1+r)$ for $r\ge-1$, and $1+D_s/V(x_{s-1})=V(x_s)/V(x_{s-1})$. (c) bounds a mean by its largest term divided by $|G|$. Validity: each factor has conditional mean at most one under $\Hnull$ because $\lambda_s\ge0$ is predictable.
+Parts (a)--(b) apply $\log(1+u)\ge u-u^2$ ($u\ge-\tfrac12$) and concavity ($\log(1+\rho r)\ge\rho\log(1+r)$), then bound the uniform average by its maximum; validity against $\mathcal{H}_0(V,\kminus)$ holds because each factor has conditional mean $\le 1$ (\cref{app:proofs}).
 \end{proof}
 
 \noindent Let $\kU=\inf\{V(x):x\notin\U,\ P(x,\U)>0\}$ be the certificate level on the pre-boundary of $\U$ (every path into $\U$ passes through it), and $\sigma_c=\inf\{t:V(x_t)\ge c\}$.
@@ -114,7 +107,7 @@ Let $\mathcal{G}\subset\X\setminus\U$ denote the safe absorbing states and $\tau
 With a grid $G$ that contains $\lambda$ and satisfies $1+gD_t\ge 0$ for all $g\in G$ and $t\ge 1$ (e.g., $G\subset(0,1/\kminus]$ under \cref{ass:dec}), (a) is unchanged and $A$ is replaced by $|G|A$ in (b) and (c).
 \end{theorem}
 \begin{proof}[Proof sketch]
-(a) Before the change, $R_t-t$ is a supermartingale~\cite{shin2024edetectors}, so optional stopping gives $\E[T]\ge A$; on $t\le n$, the process $R_t+(n-t)$ is a non-negative supermartingale, so Ville's inequality gives $\Pn(\max_{t\le n}R_t\ge A)\le n/A$; and $C_t\le R_t$ by induction. (b) $R_t$ dominates the single product started at $\nu$, whose log has conditional drift at least $g=\lambda\mu-\lambda^2\kappa^2=\mu^2/(4\kappa^2)$ by $\log(1+u)\ge u-u^2$ on $\{x_{s-1}\notin\U\cup\mathcal{G}\}$; optional stopping at $\sigma\wedge\tau_{\mathrm{abs}}$ with overshoot at most $\frac12$ gives the bound. (c) If $x_{\nu-1}\in\mathcal{G}$, absorption prevents entering $\U$; otherwise a violation before alarm needs $\sigma\wedge\tau_{\mathrm{abs}}\ge\tau=\tau_{\mathrm{abs}}\ge\nu-1+m$, so Markov's inequality on $\sigma\wedge\tau_{\mathrm{abs}}-\nu+1\ge 1$ completes (c).
+(a) uses that $R_t-t$ and $R_t+(n-t)$ ($t\le n$) are supermartingales and $C_t\le R_t$; (b)--(c) lower-bound $R_t$ by the post-trigger product and apply optional stopping plus Markov's inequality on non-negative $\sigma\wedge\tau_{\mathrm{abs}}-\nu+1$ (\cref{app:proofs}).
 \end{proof}
 
 \noindent\emph{Ceiling.} If $V\le1$ off $\U$ (as for all certificates in \cref{sec:eval}), then $\log(1+\lambda D)\le\lambda D$ and telescoping give, for every product started at $j\le t$, log-wealth at most $\lambda(1-\min_{s<t}V(x_s))\le c_V:=(1-\min V)/\kminus$. Hence $R_t\le t\,e^{c_V}$, and with $A=n/\alpha$ an alarm at time $t\le n$ requires $c_V\ge\log(n/(t\alpha))$ and most of the $t$ products near their maximum. The bound in (b) is informative only when $\mu$ is close to $\kappa$.

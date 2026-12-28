@@ -1,5 +1,2 @@
 \section*{Ethics Considerations}
 This work studies attacks on certified learning-enabled controllers in order to bound what such attacks can achieve and to design monitors that pre-empt them. All experiments run on simulated systems; no human subjects, personal data or deployed systems are involved. The attacks we describe (the $h$-transform, exponential tilts and bet starvation) require the ability to change the closed-loop law and, for starvation, to read the monitor's internal state; the paper's main message for practitioners is defensive: use monitors whose bets do not depend on data an attacker controls, and size certificates below the false-alarm budget. We see no plausible path by which publishing these results increases harm beyond what the KL-control and stealthy-attack literature already enables.
-
-\section*{Open Science}
-All code, configuration files and result CSVs needed to reproduce every table and figure are included in the anonymous artifact (\texttt{code/}); the tabular experiments (RQ1--RQ5) run on a CPU in under ten minutes, and the Safety-Gymnasium GPU pipeline (RQ6) is included with resumable scripts.

@@ -5,7 +5,7 @@ The construction has three steps, in this order (\cref{fig:pipeline}): (1) turn 
 
 \begin{figure}[t]
 \centering
-\input{figures/fig_pipeline}
+\resizebox{0.66\textwidth}{!}{\input{figures/fig_pipeline}}
 \Description{Three numbered boxes: stealth budget map, calibrated e-monitors inside a trusted boundary, and adaptive attackers outside it.}
 \caption{\textbf{Every component of the e-monitor is a function of the certificate, so the attacker cannot steer its bets.} Step 1 maps $V$ to the minimal KL cost of a violation and to the cheapest attack (the Doob $h$-transform); step 2 runs fixed-bet e-processes calibrated by $V$ inside the trusted boundary; step 3 attacks the monitor with that cheapest attack and with monitor-aware attacks.}
 \label{fig:pipeline}
@@ -36,18 +36,15 @@ the nominal chain conditioned on violating. On a finite chain $h$ is the minimal
 All monitors are products of betting factors $1+\lambda_s D_s$ with $\lambda_s\ge 0$ chosen before $D_s$ is seen; under $\Hnull$ each product is a non-negative supermartingale, so Ville's inequality~\cite{ville1939etude,ramdas2023game} gives level $\alpha$ for the alarm $T=\inf\{t:M_t\ge 1/\alpha\}$. The monitors differ in how the bets are chosen, and this is where the adversary enters.
 
 \paragraph{CC-Mix (model-free)}
-The adaptive bets of prior monitors are learned from past increments: DAB~\cite{cao2026anytime} sets $\lambda_t$ from discounted moments of $D_{1:t}$, and the log-return strategy of \citet{giacobbe2026runtime} maximises the historical log return. A monitor-aware attacker can therefore choose its increments so that the bet is zero exactly when it pushes (``bet starvation'', Proposition~\ref{prop:starve}). CC-Mix removes this lever. It is a uniform mixture over a fixed grid $G$ of non-adaptive bets that depend only on the certificate:
+Adaptive monitors~\cite{cao2026anytime,giacobbe2026runtime} learn bets from $D_{1:t}$, allowing an attacker who reads the stake to starve them (Proposition~\ref{prop:starve}). CC-Mix eliminates this lever using a uniform mixture over a fixed grid $G$ of non-adaptive bets determined solely by $V$:
 \begin{align}
 &\text{absolute bets: } \lambda_s=\lambda_j=\kminus^{-1}2^{-j},\quad j=0,\dots,J-1, \label{eq:abs}\\
 &\text{relative bets: } \lambda_s=\rho/V(x_{s-1}),\quad \rho\in R\subseteq(0,1], \label{eq:rel}
 \end{align}
-and $M_t=|G|^{-1}\sum_{g\in G}\prod_{s\le t}(1+\lambda^{(g)}_sD_s)$. Absolute bets accumulate evidence from a sustained rise of $V$ in absolute units and are powerful when $V$ is smooth; relative bets with $\rho=1$ reproduce the Direct monitor $V(x_t)/V(x_0)$ of \citet{cao2026anytime}, which is powerful when $V(x_0)$ is small. Both need $1+\lambda_sD_s\ge 0$: absolute bets use the decrease bound ($\lambda_j\le 1/\kminus$), relative bets use $V\ge 0$. We use $J=5$ and $R=\{1,\tfrac12,\tfrac14\}$, so $|G|=8$. Note that the $j=0$ component ($\lambda_0=1/\kminus$) remains a valid test supermartingale under \cref{ass:dec} (preserving the nominal false-alarm level $\alpha$) and improves empirical power, while the pathwise bound of \cref{thm:tripwire}(a)/(c) applies to the admissible components $j\ge 1$ ($\lambda_j\le 1/(2\kminus)$).
+with $M_t=|G|^{-1}\sum_{g\in G}\prod_{s\le t}(1+\lambda^{(g)}_sD_s)$. Absolute bets accumulate sustained rises on smooth $V$ ($\lambda_j\le 1/\kminus$); relative bets ($\rho=1$ recovers Direct~\cite{cao2026anytime}) exploit small $V(x_0)$ ($V\ge 0$). Default $J=5$, $R=\{1,\tfrac12,\tfrac14\}$ gives $|G|=8$: here $j=0$ ($\lambda_0=1/\kminus$) preserves level $\alpha$ under \cref{ass:dec} and boosts empirical power, while \cref{thm:tripwire}(a)/(c)'s pathwise bound applies to $j\ge 1$ ($\lambda_j\le 1/(2\kminus)$).
 
-\paragraph{LR-Mix (model-based)}
-If the nominal kernel $P$ and a class of $K$ attack kernels $\{Q_k\}$ are known, the likelihood-ratio mixture $M_t=K^{-1}\sum_k L_k(t)$, with $L_k(t)=\prod_{s\le t}Q_k(x_{s-1},x_s)/P(x_{s-1},x_s)$, is a $\Pn$-martingale. The class always contains the $h$-transform of step~1, which makes the monitor calibrated by the certificate in a second sense: when $V=h$, its $h$-transform component coincides with the Direct monitor (Proposition~\ref{prop:direct}).
-
-\paragraph{e-detectors for triggers}
-For a dormant attacker that switches on at an unknown time (a backdoor trigger), we use the Shiryaev--Roberts and CUSUM e-detectors of \citet{shin2024edetectors} over the same absolute grid: $R_t=(1+R_{t-1})(1+\lambda D_t)$ and $C_t=\max(C_{t-1},1)(1+\lambda D_t)$, averaged over $\lambda\in G$. They control the average run length to false alarm instead of the probability of ever alarming.
+\paragraph{LR-Mix and e-detectors}
+Given $P$ and $K$ attack kernels $\{Q_k\}$ (always including $P^h$), the likelihood-ratio mixture $M_t=K^{-1}\sum_k\prod_{s\le t}Q_k(x_{s-1},x_s)/P(x_{s-1},x_s)$ is a $\Pn$-martingale whose $P^h$ term coincides with Direct when $V=h$ (Proposition~\ref{prop:direct}). For triggers at unknown $\nu$, Shiryaev--Roberts and CUSUM e-detectors~\cite{shin2024edetectors} update $R_t=(1+R_{t-1})(1+\lambda D_t)$ and $C_t=\max(C_{t-1},1)(1+\lambda D_t)$, averaged over $\lambda\in G$, controlling average run length to false alarm.
 
 \begin{algorithm}[t]
 \caption{CC-Mix update (one step, model-free)}\label{alg:ccmix}

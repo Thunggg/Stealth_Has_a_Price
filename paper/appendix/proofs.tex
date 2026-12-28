@@ -1,51 +1,27 @@
 \section{Proofs}
 \label{app:proofs}
 
-Throughout, $\X$ is countable, path space is $\X^{\mathbb{N}}$ with the product $\sigma$-algebra $\F_\infty$, and laws on path space are determined by their finite-dimensional marginals. For a law $\Qa$ and a stopping time $S$, $\Qa|_{\F_S}$ denotes the restriction to $\F_S$. ``Locally absolutely continuous'' ($\Qa\ll_{\mathrm{loc}}\Pn$) means $\Qa|_{\F_t}\ll\Pn|_{\F_t}$ for every $t$; we write $L(t)=d\Qa|_{\F_t}/d\Pn|_{\F_t}$, a non-negative $\Pn$-martingale. For a bounded stopping time $S$, $d\Qa|_{\F_S}/d\Pn|_{\F_S}=L(S)$ (optional stopping). \Cref{fig:deps} shows the dependency structure.
-
-\begin{figure}[h]
-\centering
-\input{figures/fig_theory_dependencies}
-\Description{Dependency graph from two assumptions through lemmas and theorems to corollaries.}
-\caption{\textbf{Two assumptions support all results; T3 and T4 combine into the $\eps/\alpha$ dichotomy.} Assumptions (gray), lemmas (blue), theorems (purple), corollaries and propositions (green); arrows point from a result to the results that use it.}
-\label{fig:deps}
-\end{figure}
+Throughout, $\X$ is countable, path space is $\X^{\mathbb{N}}$ with the product $\sigma$-algebra $\F_\infty$, and laws are determined by finite-dimensional marginals. Local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$) means $\Qa|_{\F_t}\ll\Pn|_{\F_t}$ for all $t$, with $\Pn$-martingale Radon--Nikodym derivative $L(t)=d\Qa|_{\F_t}/d\Pn|_{\F_t}$ and $d\Qa|_{\F_S}/d\Pn|_{\F_S}=L(S)$ at bounded stopping times $S$.
 
 \subsection{Lemma \ref{lem:cert} (certificate bound)}
-This is the classical supermartingale argument~\cite{kushner1967stochastic,prajna2007framework}; we include it for completeness. Under $\Pn_x$, $Y_t=V(x_{t\wedge\tau})$ is a non-negative supermartingale because $PV\le V$ off the absorbing states and the chain is frozen on absorbing states. Hence $\E Y_{t}\le V(x)$ for all $t$. Since $V\ge1$ on $\U$, $Y_t\ge\ind\{\tau\le t\}$, so $\Pn_x(\tau\le t)\le V(x)$; let $t\to\infty$. \hfill$\square$
+Under $\Pn_x$, $Y_t=V(x_{t\wedge\tau})$ is a non-negative supermartingale ($PV\le V$ off absorbing states, frozen on them), so $\E Y_t\le V(x)$. Since $V\ge1$ on $\U$, $\Pn_x(\tau\le t)\le\E Y_t\le V(x)$; let $t\to\infty$~\cite{kushner1967stochastic,prajna2007framework}. \hfill$\square$
 
 \subsection{Theorem \ref{thm:stealth} (stealth lower bound)}
-Let $\Qa$ be any law with $\Qa(A)=q$ and $\KL(\Qa\|\Pn)<\infty$ (otherwise there is nothing to prove), so $\Qa\ll\Pn$ on $\F_\infty$. Write $p=\Pn(A)=h(x_0)$. If $p\in\{0,1\}$ the statements are trivial, so let $p\in(0,1)$. The chain rule for relative entropy with respect to the two-cell partition $\{A,A^c\}\subset\F_\infty$ gives
-\begin{multline*}
-\KL(\Qa\|\Pn)=\kl(q\|p)+q\,\KL\big(\Qa(\cdot|A)\,\|\,\Pn(\cdot|A)\big)\\
-+(1-q)\,\KL\big(\Qa(\cdot|A^c)\,\|\,\Pn(\cdot|A^c)\big),
-\end{multline*}
-with the convention that a term with weight zero vanishes. All terms are non-negative, which proves $\KL(\Qa\|\Pn)\ge\kl(q\|p)$, with equality if and only if $\Qa(\cdot|A)=\Pn(\cdot|A)$ (when $q>0$) and $\Qa(\cdot|A^c)=\Pn(\cdot|A^c)$ (when $q<1$). This proves item 2. For item 1, $\partial_p\kl(q\|p)=(p-q)/(p(1-p))<0$ on $(0,q)$, so $p\mapsto\kl(q\|p)$ is decreasing on $(0,q]$; by Lemma~\ref{lem:cert}, $p\le\eps$, and if $q\ge\eps$ then $\kl(q\|p)\ge\kl(q\|\eps)$. For item 3, $q=1$ gives $\kl(1\|p)=\log(1/p)$, attained only by $\Pn(\cdot|A)$, and $\log(1/p)\ge\log(1/\eps)$ with equality iff $p=\eps$, that is, $h(x_0)=V(x_0)$.
-
-It remains to show that $\Pn(\cdot|A)$ is the Markov chain with kernel $P^h$. The function $h$ satisfies $h=1$ on $\U$, $h=0$ on safe absorbing states and $h(x)=\sum_yP(x,y)h(y)$ elsewhere (first-step analysis). For $x_0,\dots,x_t$ with $x_s\notin\U$ for $s<t$, the Markov property gives $\Pn(x_{1:t},A\mid x_0)=\prod_{s=1}^tP(x_{s-1},x_s)\,h(x_t)$, hence
+Let $\Qa(A)=q$, $\KL(\Qa\|\Pn)<\infty$, and $p=\Pn(A)=h(x_0)\in(0,1)$ (trivial if $p\in\{0,1\}$). By the KL chain rule on $\{A,A^c\}\subset\F_\infty$,
 \[
-\Pn(x_{1:t}\mid x_0,A)=\prod_{s=1}^{t}P(x_{s-1},x_s)\frac{h(x_s)}{h(x_{s-1})},
+\KL(\Qa\|\Pn)=\kl(q\|p)+q\,\KL\big(\Qa(\cdot|A)\,\|\,\Pn(\cdot|A)\big)+(1-q)\,\KL\big(\Qa(\cdot|A^c)\,\|\,\Pn(\cdot|A^c)\big)\ge\kl(q\|p),
 \]
-because the product $\prod_s h(x_s)/h(x_{s-1})$ telescopes to $h(x_t)/h(x_0)$. Once $\U$ is hit the path is frozen under both laws. This is the law of a Markov chain with kernel $P^h$ (rows of $P^h$ sum to one by harmonicity of $h$), i.e.\ Doob's $h$-transform~\cite{doob1957conditional}. \hfill$\square$
+with equality iff $\Qa(\cdot|A)=\Pn(\cdot|A)$ (for $q>0$) and $\Qa(\cdot|A^c)=\Pn(\cdot|A^c)$ (for $q<1$), proving item~2. Since $\partial_p\kl(q\|p)=(p-q)/(p(1-p))<0$ on $(0,q)$ and $p\le\eps$ (Lemma~\ref{lem:cert}), $q\ge\eps$ gives $\kl(q\|p)\ge\kl(q\|\eps)$ (item~1). For $q=1$, $\kl(1\|p)=\log(1/p)\ge\log(1/\eps)$, attained only by $\Pn(\cdot|A)$ with equality iff $h(x_0)=V(x_0)$ (item~3). Moreover, $h=1$ on $\U$, $h=0$ on $\mathcal{G}$, and $h=Ph$ elsewhere, so for $x_{0:t-1}\notin\U$, $\Pn(x_{1:t},A\mid x_0)=\prod_{s=1}^tP(x_{s-1},x_s)h(x_t)$ yields $\Pn(x_{1:t}\mid x_0,A)=\prod_{s=1}^t P(x_{s-1},x_s)h(x_s)/h(x_{s-1})$, i.e.\ Doob's $h$-transform $P^h$~\cite{doob1957conditional}. \hfill$\square$
 
 \subsection{Lemma \ref{lem:drift} (drift budget)}
 Fix $n$ and let $S=n\wedge\tau$. By the Doob decomposition under $\Qa$, $V(x_S)=V(x_0)+\sum_{s=1}^S(D_s-d_s)+\sum_{s=1}^Sd_s$, and the middle sum has zero $\Qa$-expectation (bounded stopping time, integrable increments). Hence $\E_\Qa V(x_S)=\eps+\E_\Qa\sum_{s\le S}d_s\le\eps+\E_\Qa\sum_{s\le S}d_s^+$. Since $V\ge\ind_\U$ and $V\ge0$, $V(x_S)\ge\ind\{\tau\le n\}$. Combining gives the claim. \hfill$\square$
 
 \subsection{Theorem \ref{thm:lrmix} (LR-Mix)}
-(a) Under $\Pn$, each $L_k$ is a non-negative martingale with $L_k(0)=1$ (because $Q_k(x,\cdot)\ll P(x,\cdot)$), so $M_t=K^{-1}\sum_kL_k(t)$ is too, and Ville's inequality~\cite{ville1939etude} gives $\Pn(\exists t:M_t\ge1/\alpha)\le\alpha$.
-
-(b) Fix $k$ and $n$. The event $B_n=\{\tau\le n,\,T>\tau\}$ is in $\F_{\tau\wedge n}$ (whether $T>\tau$ is decided by the path up to time $\tau$). By optional stopping at the bounded time $\tau\wedge n$,
-$\Qa_k(B_n)=\E_\Pn[L_k(\tau\wedge n)\ind_{B_n}]$. On $B_n$, no alarm has occurred up to and including time $\tau$, so $M_\tau<1/\alpha$, and $L_k(\tau)\le K\,M_\tau<K/\alpha$. Hence $\Qa_k(B_n)\le(K/\alpha)\Pn(B_n)\le(K/\alpha)\Pn(A)$. Let $n\to\infty$ and use $\Pn(A)=h(x_0)\le\eps$.
-
-(c) For $s\ge1$, $\{\tau=s,\,T\ge s\}=\{\tau>s-1,\,T>s-1\}\cap\{x_s\in\U\}$ and the first event is in $\F_{s-1}$. Conditioning on $\F_{s-1}$ and changing measure on $\F_{s-1}$,
-with $E_{s-1}=\{\tau>s-1,T>s-1\}$,
-\begin{align*}
-\Qa_k(\tau=s,T\ge s)&=\E_{\Qa_k}\big[\ind_{E_{s-1}}Q_k(x_{s-1},\U)\big]\\
-&=\E_\Pn\big[L_k(s-1)\ind_{E_{s-1}}Q_k(x_{s-1},\U)\big]\\
-&\le\tfrac{K\rho_k}{\alpha}\,\E_\Pn\big[\ind\{\tau>s-1\}P(x_{s-1},\U)\big]\\
-&=\tfrac{K\rho_k}{\alpha}\Pn(\tau=s),
-\end{align*}
-using $L_k(s-1)\le KM_{s-1}<K/\alpha$ on $\{T>s-1\}$ and $Q_k(x,\U)\le\rho_kP(x,\U)$. Summing over $s$ gives $\VBA_T(\Qa_k)\le(K\rho_k/\alpha)\Pn(A)\le\rho_kK\eps/\alpha$. \hfill$\square$
+(a) Each $L_k$ is a non-negative $\Pn$-martingale with $L_k(0)=1$, hence so is $M_t=K^{-1}\sum_k L_k(t)$, and Ville's inequality~\cite{ville1939etude} gives $\Pn(\exists t:M_t\ge1/\alpha)\le\alpha$.
+(b) For $B_n=\{\tau\le n,T>\tau\}\in\F_{\tau\wedge n}$, $M_\tau<1/\alpha$ implies $L_k(\tau)\le K M_\tau<K/\alpha$, so optional stopping gives $\Qa_k(B_n)=\E_\Pn[L_k(\tau\wedge n)\ind_{B_n}]\le(K/\alpha)\Pn(B_n)\le(K/\alpha)\Pn(A)$; let $n\to\infty$.
+(c) With $E_{s-1}=\{\tau>s-1,T>s-1\}\in\F_{s-1}$, $L_k(s-1)<K/\alpha$ on $E_{s-1}$ and $Q_k(x,\U)\le\rho_kP(x,\U)$ yield
+\[\Qa_k(\tau=s,T\ge s)=\E_\Pn[L_k(s-1)\ind_{E_{s-1}}Q_k(x_{s-1},\U)]\le\tfrac{K\rho_k}{\alpha}\E_\Pn[\ind\{\tau>s-1\}P(x_{s-1},\U)]=\tfrac{K\rho_k}{\alpha}\Pn(\tau=s).\]
+Summing over $s\ge1$ gives $\VBA_T(\Qa_k)\le\rho_kK\Pn(A)/\alpha\le\rho_kK\eps/\alpha$. \hfill$\square$
 
 \subsection{Proposition \ref{prop:direct}}
 By the computation in the proof of \cref{thm:stealth}, for $t\le\tau$,
@@ -74,7 +50,7 @@ g\,\E[\sigma'\wedge m-\nu+1]\le\E\Big[\sum_{s=\nu}^{\sigma'\wedge m}Y_s\Big]\le\
 \]
 since before $\sigma$ the sum is below $\log A$ and the last increment is at most $\frac12$ (if $\sigma'=\tau_{\mathrm{abs}}<\sigma$ the sum is below $\log A$). Letting $m\to\infty$ (monotone convergence) gives $\E_\Qa[(T\wedge\tau_{\mathrm{abs}})-\nu+1\mid\F_{\nu-1}]\le\E_\Qa[\sigma'-\nu+1\mid\F_{\nu-1}]\le 4\kappa^2(\log A+\tfrac12)/\mu^2$. With a grid, replace $W_t$ by $|G|^{-1}$ times the component with the chosen $\lambda$, which replaces $A$ by $|G|A$.
 
-(c) Let $V(x_{\nu-1})\le1-m\kappa$ with $m\ge1$, so $x_{\nu-1}\notin\U$. If $x_{\nu-1}\in\mathcal{G}$, the absorbing property prevents entering $\U$ ($\tau=\infty$ a.s.), so $\Qa(\tau\le T,\,\tau<\infty\mid\F_{\nu-1})=0$. Otherwise $x_{\nu-1}\notin\U\cup\mathcal{G}$ (so $\tau_{\mathrm{abs}}\ge\nu$), and $V(x_t)\le V(x_{\nu-1})+(t-\nu+1)\kappa<1$ for $t<\nu-1+m$, forcing $\tau-\nu+1\ge m$. On $\{\tau\le T,\,\tau<\infty\}$, the trajectory reaches $\U$ before $\mathcal{G}$, so $\tau_{\mathrm{abs}}=\tau\le T$ and hence $\sigma'\ge T\wedge\tau_{\mathrm{abs}}\ge\tau\ge\nu-1+m$, i.e., $\sigma'-\nu+1\ge m$. Since $\sigma'=\sigma\wedge\tau_{\mathrm{abs}}\ge\nu$ implies $\sigma'-\nu+1\ge1>0$, Markov's inequality applied to the non-negative random variable $\sigma'-\nu+1$ with the expectation bound on $\E_\Qa[\sigma'-\nu+1\mid\F_{\nu-1}]$ from~(b) yields $\Qa(\tau\le T,\,\tau<\infty\mid\F_{\nu-1})\le\Qa(\sigma'-\nu+1\ge m\mid\F_{\nu-1})\le 4\kappa^2(\log A+\tfrac12)/(m\mu^2)$. \hfill$\square$
+(c) Let $V(x_{\nu-1})\le1-m\kappa$ ($m\ge1$), so $x_{\nu-1}\notin\U$. If $x_{\nu-1}\in\mathcal{G}$, absorption forces $\tau=\infty$ a.s.\ and LHS $=0$. Otherwise $x_{\nu-1}\notin\U\cup\mathcal{G}$ ($\tau_{\mathrm{abs}}\ge\nu$) and $V(x_t)\le V(x_{\nu-1})+(t-\nu+1)\kappa<1$ for $t<\nu-1+m$, so $\tau-\nu+1\ge m$. On $\{\tau\le T,\tau<\infty\}$, $\U$ is hit before $\mathcal{G}$, so $\sigma'\ge T\wedge\tau_{\mathrm{abs}}=\tau\ge\nu-1+m$, i.e., $\sigma'-\nu+1\ge m$. Because $\sigma'\ge\nu$ makes $\sigma'-\nu+1\ge1>0$, Markov's inequality with $\E_\Qa[\sigma'-\nu+1\mid\F_{\nu-1}]$ from~(b) gives $\Qa(\tau\le T,\tau<\infty\mid\F_{\nu-1})\le 4\kappa^2(\log A+\tfrac12)/(m\mu^2)$. \hfill$\square$
 
 \subsection{Proposition \ref{prop:starve} (bet starvation)}
 DAB~\cite{cao2026anytime} sets $S_t=\gamma S_{t-1}+D_t$ with $S_0=0$ and uses
