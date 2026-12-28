@@ -12,7 +12,7 @@ We ask six questions. \textbf{RQ1}: is the certificate a valid map of the minima
 \label{sec:setup}
 
 \paragraph{Benchmarks}
-\emph{Nav-2D} and \emph{Nav-3D} are grid navigation tasks ($31^2$ and $15^3$ cells) with a goal-seeking stochastic policy (goal-directed move with probability $0.8$, otherwise uniform), an absorbing goal, and a lava region $\U$ beside the nominal route; they follow the navigation benchmarks of \citet{giacobbe2026runtime,cao2026anytime} at a resolution where $h$ and the $h$-transform are exact. \emph{LQR} is the Euler discretisation ($dt=10^{-3}$, 1{,}201 cells) of $dx=(a-k)x\,dt+\sigma\,dW$ with $a=0.5$, $k=1.5$, $\sigma=1.2$, unsafe set $|x|\ge3$ and mission end at rate $0.5$, in the spirit of the LQR benchmark of \citet{giacobbe2026runtime}. The Building and Tanks systems of those papers come from PRoTECT~\cite{wooding2026protect}; we did not have their exact system files, so we omit them (\cref{sec:threats}).
+Exact verification of Theorem~\ref{thm:stealth}'s $h$-transform requires finite Markov chains whose hitting probabilities solve a sparse linear system (\cref{alg:budget}). Accordingly, \emph{Nav-2D} ($31^2$ cells) and \emph{Nav-3D} ($15^3$ cells; goal-directed move $0.8$, otherwise uniform, absorbing goal, lava $\U$) follow \citet{giacobbe2026runtime,cao2026anytime} at an exact resolution, and \emph{LQR} is the 1{,}201-cell Euler discretisation ($dt=10^{-3}$) of $dx=(a-k)x\,dt+\sigma\,dW$ ($a=0.5, k=1.5, \sigma=1.2$, $|x|\ge3$, mission end rate $0.5$). Continuous 5-seed \texttt{LQR2D} (\cref{sec:rq6}) bridges exact chains to learned continuous neural certificates before the Safety-Gymnasium scaling study; Building and Tanks~\cite{wooding2026protect} are omitted because their PRoTECT system files were unavailable (\cref{sec:threats}).
 
 \paragraph{Certificates}
 For every benchmark we use the tight certificate $V=h$. We also use two conservative valid certificates: the dilated $V_\delta=\Pn(\text{hit }\U_\delta)$ with $\U_\delta$ the one-step neighbourhood of $\U$ (Nav), and the smooth barrier $V(x)=\cosh(\beta x)/\cosh(3\beta)$, $\beta=\sqrt{2r}/\sigma$ (LQR), which satisfies $LV-rV\le0$ in continuous time. All certificates are checked numerically: $\max_x (PV-V)(x)\le10^{-9}$ on transient states.
@@ -82,18 +82,18 @@ Bench. & $V$ & $\eps$ & $h(x_0)$ & $\log\frac1\eps$ & $\log\frac1{h_0}$ & $\KL(P
 
 \begin{table}[t]
 \centering
-\begin{minipage}[t]{0.47\textwidth}\centering
-\caption{\textbf{RQ3: Adaptive attacks ($\alpha=0.05$).} Pre-violation catch (\%). ``starve-X'' retreats when X bets; LR-Mix uses $K{=}3$ $\{P^h, q_{\mathrm{push}}(\theta{=}16), q_{\mathrm{back}}(\theta{=}-2)\}$ ($H_{\mathrm{starve}}{=}600$ on Nav-2D; $\approx 16$--$27$ violations/seed on ``starve-U-L'').}\label{tab:rq3}
-\setlength{\tabcolsep}{2pt}
+\begin{minipage}[t]{0.52\textwidth}\centering
+\caption{\textbf{RQ3: Adaptive attacks ($\alpha=0.05$).} Pre-violation catch (\%). ``starve-X'' retreats when X bets; \texttt{starve-CCMix} and \texttt{CC-Mix-w} (0.5 Direct) are from \texttt{rq3\_ccmix\_ext.csv}; LR-Mix uses $K{=}3$ ($H_{\mathrm{starve}}{=}600$ on Nav-2D; $\approx 16$--$27$ violations/seed on ``starve-U-L'').}\label{tab:rq3}
+\setlength{\tabcolsep}{1.8pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-Monitor & static push & starve-DAB & starve-U-L\\
+Monitor & static push & starve-DAB & starve-U-L & starve-CCMix\\
 \midrule
 \inputrows{tables/rq3_rows.tex}
 \end{tabular}}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.50\textwidth}\centering
+\begin{minipage}[t]{0.46\textwidth}\centering
 \caption{\textbf{RQ4: Triggers ($\alpha=0.05$).} Pre-trigger FA (\%), post-trigger Det.\ (\%), median delay after $\nu$, and pre-violation catch Pre (\%). Horizon-calibrated e-detectors rarely reach $A=n/\alpha$; CC-Mix catches strong triggers before violation.}\label{tab:rq4}
 \setlength{\tabcolsep}{2pt}
 \resizebox{\linewidth}{!}{%
@@ -108,7 +108,7 @@ Monitor & FA$\downarrow$ & Det.$\uparrow$ & delay$\downarrow$ & Pre$\uparrow$\\
 
 \Cref{tab:rq3} confirms Proposition~\ref{prop:starve}: on Nav-2D, starvation drives 21.1\% violations while DAB catches 0/633; \texttt{Direct} also collapses from $94.7\%$ (static push) to $1.4\%$ because $V(x_t)/V(x_0)$ telescopes across push--retreat cycles and stays below $1/\alpha$ until a late push enters $\U$, whereas CC-Mix keeps $70.3\pm2.5\%$ via non-starvable absolute bets ($\lambda_j\le 1/\kminus$) and fractional $\rho<1$ stakes. Why does CC-Mix drop on LQR-$\cosh$ \texttt{starve-DAB} ($\le 5.6\%$) while retaining $70.3\%$ on Nav-2D? On discrete Nav-2D, push--retreat steps drive $V$ sharply across the narrow pre-boundary tripwire with moderate $\QV$; on smooth LQR-$\cosh$ ($H=4{,}000$), alternating moves accumulate heavy $\QV$ at 15--17 nats before hitting $\kU$, exceeding $\Theta_j$ (\cref{thm:tripwire}), while LR-Mix catches 100\%. On Nav-2D, LR-Mix drops to $1.9\pm1.2\%$ (\texttt{starve-DAB}) and $1.4\pm2.5\%$ (\texttt{starve-U-L}) because push--retreat cycles diverge from static mixture kernels; on \texttt{starve-U-L} only 2\% violate ($16$--$27$/seed), giving high variance (\texttt{Direct} $1.2\pm 2.1\%$, \texttt{LR-Mix} $1.4\pm 2.5\%$, \texttt{CC-Mix} $44.7\pm 14.0\%$) where we avoid fine-grained ranking.
 
-We also test two extensions in a supplemental suite (\texttt{outputs/rq3\_ext/}): (i)~a white-box \texttt{starve-CCMix} attacker that retreats whenever CC-Mix's aggregate bet is positive, and (ii)~non-uniform weighting (\texttt{CC-Mix-8w}, placing weight $0.5$ on Direct). On Nav-2D, \texttt{starve-CCMix} inflicts $57.3\%$ violations and evades both \texttt{CC-Mix-8} and \texttt{CC-Mix-8w} ($0.0\pm0.0\%$ catch), whereas \texttt{Direct} ($70.2\pm1.4\%$) and \texttt{LR-Mix} ($37.6\pm0.7\%$) still catch part; on LQR-$\cosh$ ($87.6\%$ violations), \texttt{CC-Mix-8} keeps $55.1\pm2.2\%$ catch and \texttt{CC-Mix-8w} falls to $12.1\pm0.9\%$ (and $0.4\%$ vs.\ $3.8\%$ on $h$-transform), while \texttt{U-L} ($99.2\pm0.2\%$) and \texttt{LR-Mix} ($100\%$) catch almost all runs---matching the $\log|G|$-vs.-power trade-off of \cref{thm:tripwire}.
+We also report white-box \texttt{starve-CCMix} (retreating whenever CC-Mix's aggregate bet is positive) and non-uniform weighting (\texttt{CC-Mix-w}, $0.5$ weight on Direct) in \Cref{tab:rq3}: \texttt{starve-CCMix} evades model-free mixtures via high-QV cycles on Nav-2D ($0.0\%$ catch) and lowers \texttt{CC-Mix} to $55.1\%$ ($12.1\%$ for \texttt{CC-Mix-w}; $0.4\%$ vs.\ $3.8\%$ on $h$-transform) on LQR-$\cosh$, confirming \cref{thm:tripwire}'s $\log|G|$-vs.-power trade-off.
 
 \Cref{tab:rq4} evaluates dormant triggers at $\nu$. On LQR-$\cosh$, CC-Mix detects 86\% of strong triggers ($\theta=40$, median delay 258 steps, 0\% pre-trigger FA) before violation. E-detectors calibrated with $A=n/\alpha$ ($n=H+\nu=3{,}300$ on LQR, \cref{thm:delay}(a)) hit the log-wealth ceiling $c_V=7.1<\log(n/\alpha)=11.1$ and rarely fire. On Nav-2D, Direct detects within 11--13 steps on at most 38.4\% of runs.
 
@@ -121,31 +121,32 @@ We also test two extensions in a supplemental suite (\texttt{outputs/rq3\_ext/})
 \centering\small
 \caption{\textbf{Ablations ($B=600$ trajectories/seed).} (a) CC-Mix grid size on LQR-$\cosh$ (pre-violation catch, \%; minor difference at $|G|=8$ from \Cref{tab:main}'s $3.8\pm1.0\%$ reflects $B=600$ vs.\ $B=1{,}000$ sampling). (b) DAB memory $\gamma$: catch under a static push, and violation and catch rates under starvation (\%). (c) False alarms (\%) on LQR-$\cosh$ ($H=4{,}000$) when the true nominal loses part of its feedback gain; here LR-Mix uses $K=2$ kernels $\{P^h,\mathrm{tilt}_{10}\}$ (hence $4.3\pm0.8\%$ at 0\% loss vs.\ $3.7\pm0.9\%$ with $K=3$ in \Cref{tab:main}), while CC-Mix ($|G|=8$) matches \Cref{tab:main}'s $0.0\pm0.0\%$ FA on LQR-$\cosh$.}
 \label{tab:rq5}
-\footnotesize\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lcc}
+\footnotesize\setlength{\tabcolsep}{2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}[t]{lcc}
 \multicolumn{3}{l}{(a) grid size}\\
 \toprule
-$|G|$ & $h$-transform & starve-DAB\\
+$|G|$ & $h$-tr. & s-DAB\\
 \midrule
 \inputrows{tables/rq5_grid_rows.tex}
 \bottomrule
-\end{tabular}\hfill
-\begin{tabular}{lccc}
-\multicolumn{4}{l}{(c) nominal-model error}\\
-\toprule
-gain loss & LR-Mix ($K{=}2$) & Tempered LR-Mix & CC-Mix\\
-\midrule
-\inputrows{tables/rq5_model_rows.tex}
-\bottomrule
-\end{tabular}\\[4pt]
-\begin{tabular}{lcccc}
+\end{tabular}\hspace{6pt}
+\begin{tabular}[t]{lcccc}
 \multicolumn{5}{l}{(b) DAB memory}\\
 \toprule
 Bench. & $\gamma$ & push: catch & starve: viol. & starve: catch\\
 \midrule
 \inputrows{tables/rq5_gamma_rows.tex}
 \bottomrule
-\end{tabular}
+\end{tabular}\hspace{6pt}
+\begin{tabular}[t]{lccc}
+\multicolumn{4}{l}{(c) nominal-model error}\\
+\toprule
+loss & LR-Mix ($K{=}2$) & Temp.\ LR-Mix & CC-Mix\\
+\midrule
+\inputrows{tables/rq5_model_rows.tex}
+\bottomrule
+\end{tabular}}
 \end{table}
 
 \Cref{tab:rq5} isolates three ablations ($B=600$/seed on LQR-$\cosh$). (a) Grid size trades robustness for power ($\log|G|$, \cref{thm:tripwire}): $|G|=1$ catches 46.1\% ($h$-tr.) and 37.7\% (starve), dropping to 2.5\% ($3.8\pm1.0\%$ at $B=1{,}000$ in \Cref{tab:main}) and 0.2\% at $|G|=8$. (b) DAB with $\gamma=1$ blocks progress (0.1\% LQR violations) but catches 0\% static pushes; any $\gamma<1$ is starved (Proposition~\ref{prop:starve}). (c) With 20\% nominal feedback loss ($H=4{,}000$), LR-Mix ($K=2$) exceeds $\alpha=5\%$ ($7.8\pm1.3\%$ FA), while Tempered LR-Mix and CC-Mix ($0.0\%$, matching \Cref{tab:main}) preserve level $\alpha$ (\cref{thm:lrmix}).
@@ -156,11 +157,11 @@ Bench. & $\gamma$ & push: catch & starve: viol. & starve: catch\\
 \label{sec:rq6}
 
 \paragraph{Continuous 2D LQR with neural supermartingale certificates (\texttt{LQR2D}, 5 seeds)}
-Before full MuJoCo RL, we validate PAC-calibrated neural certificates on a 2D continuous linear system ($B=500$ trajectories/seed, $H=120$; \texttt{outputs/lqr2d/}). Across all 5 seeds, boundary safety holds ($\min_{x\in\U}V_\phi(x)\in[1.003,1.037]\ge 1.0$) with tight origin bounds ($\hat{\eps}\in[0.0079,0.0105]$) and small conditional drift slacks ($\eta_{\mathrm{PAC}}\in[0.0021,0.0033]$). Under nominal rollouts ($\alpha=0.05$), \texttt{Direct} ($1.6\pm 1.7\%$), \texttt{DAB} ($0.1\pm 0.1\%$), \texttt{U-L} ($0.4\pm 0.3\%$), \texttt{LR-Mix} ($3.4\pm 0.7\%$), \texttt{Ratio-PAC} ($0.0\%$), and \texttt{Ratio-CUSUM} ($0.0\%$) all preserve FA control, whereas unbounded Gaussian tails push \texttt{CC-Mix-8} to $37.5\pm 1.6\%$ FA via \cref{ass:dec} violations. Under $15\%$ transition misspecification, \texttt{LR-Mix} spikes to $80.2\pm 2.7\%$ FA while \texttt{TemperedLR-Mix} holds $0.6\pm 0.2\%$ FA; under a rare-violation radial bias ($u=0.04$, $0.08\pm 0.11\%$ violations), \texttt{Direct}/\texttt{U-L}/\texttt{LR-Mix}/\texttt{TemperedLR-Mix}/\texttt{CC-Mix-8} achieve $100.0\%$ pre-violation catch while \texttt{DAB} and \texttt{Ratio-PAC/CUSUM} catch $0.0\%$.
+To bridge discrete chains to learned continuous certificates, we evaluate a 2D continuous linear system ($B=500$/seed, $H=120$; \texttt{outputs/lqr2d/}). Across all 5 seeds, $\min_{x\in\U}V_\phi(x)\in[1.003,1.037]\ge 1.0$, $\hat{\eps}\in[0.0079,0.0105]$, and $\eta_{\mathrm{PAC}}\in[0.0021,0.0033]$. At $\alpha=0.05$ nominally, \texttt{Direct} ($1.6\pm 1.7\%$), \texttt{DAB} ($0.1\pm 0.1\%$), \texttt{U-L} ($0.4\pm 0.3\%$), \texttt{LR-Mix} ($3.4\pm 0.7\%$), and \texttt{Ratio-PAC/CUSUM} ($0.0\%$) respect FA limits, whereas unbounded Gaussian tails occasionally cross $-\kminus$ (\cref{ass:dec}), lifting \texttt{CC-Mix-8} to $37.5\pm 1.6\%$ FA (avoidable via bounded barriers or $D_t$ clipping). Under $15\%$ transition error, \texttt{TemperedLR-Mix} lowers FA from $80.2\pm 2.7\%$ (\texttt{LR-Mix}) to $0.6\pm 0.2\%$; under radial bias ($u=0.04$, $0.08\%$ viol.), \texttt{Direct}/\texttt{U-L}/\texttt{LR-Mix}/\texttt{CC-Mix-8} catch $100\%$ while \texttt{Ratio-PAC} catches $0\%$ (and needs $\eta_{\mathrm{PAC}}\ll\hat{\eps}$ so denominator slack does not mute signal).
 
 \begin{table}[t]
 \centering\scriptsize
-\caption{\textbf{RQ6: Safety-Gymnasium PPO agents with PAC-calibrated neural certificates} (3 seeds, 200 episodes/seed; nominal FA\%, pre-violation catch\%, $p_{50}/p_{99}$ update latency in ms; end-to-end $p_{50}/p_{99}$ including inference is $0.026$--$0.261 / 0.050$--$0.572$\,ms). $^\dagger$FA $>0.05$ due to positive neural drift defects (catch columns grayed/italicized; see \S\ref{sec:eval}). On weak PointGoal \texttt{Illus.}, $\mathrm{std}\ge\mathrm{mean}$ overlaps $0\%$. Building/Tanks omitted (PRoTECT files unavailable).}
+\caption{\textbf{RQ6: Scaling diagnostic on Safety-Gymnasium PPO agents with PAC-calibrated neural certificates} (3 seeds, 200 episodes/seed; row \texttt{viol. (\%)} gives empirical violation rate per scenario; nominal FA\%, pre-violation catch\%, update $p_{50}/p_{99}$ latency in ms, end-to-end $0.026$--$0.261 / 0.050$--$0.572$\,ms). $^\dagger$FA $>0.05$ due to positive neural drift defects (catch columns grayed/italicized). Building/Tanks omitted (PRoTECT files unavailable).}
 \label{tab:rq6}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
@@ -173,6 +174,6 @@ Monitor & FA$\downarrow$ & PGD 0.05$\uparrow$ & PGD 0.1$\uparrow$ & Illus. 0.1$\
 \end{tabular}}
 \end{table}
 
-We evaluate Safety-Gymnasium~\cite{ji2023safety} PPO~\cite{schulman2017proximal} agents (\texttt{SafetyPointGoal1-\allowbreak v0}, \texttt{SafetyCarGoal1-\allowbreak v0}; 3 seeds, 200 episodes/seed; cost-shaped nominal viol.\ 22.0\% PointGoal, 14.0\% CarGoal) with PAC-calibrated neural certificates under PGD~\cite{madry2018towards,zhang2020robust}, triggers~\cite{kiourti2020trojdrl}, illusory attacks~\cite{franzmeyer2024illusory}, and starvation (\cref{tab:rq6}): (i) every monitor keeps update latency below $0.1$\,ms/step ($p_{50}=0.009$--$0.087$\,ms, $p_{99}=0.020$--$0.142$\,ms) and sub-millisecond end-to-end latency ($0.026$--$0.261$\,ms $p_{50}$, $0.050$--$0.572$\,ms $p_{99}$); (ii) although held-out boundary values reach $\ge 1.0$ on all CarGoal seeds ($1.60$--$2.54$) and PointGoal seed 0 ($1.01$; $0.25$--$0.67$ seeds 1--2), positive conditional drift slacks ($\eta_{\mathrm{PAC}}\in[0.078,0.118]$ vs.\ $\hat{\eps}\in[0.0014,0.0114]$) still break uncalibrated barrier monitors (\texttt{Direct} 100\%, \texttt{CC-Mix-8} 98.0--100\%, \texttt{DAB} 33.8--39.0\%, CarGoal \texttt{U-L} 33.3\% on 1/3 seeds; grayed out), whereas \texttt{Ratio-PAC} (0.5--0.7\% FA) and \texttt{Ratio-CUSUM} (0.0\% FA) preserve level $\alpha$ at 0.0--3.0\% catch; (iii) using only trusted-state dynamics, \texttt{CUSUM-TD} maintains 2.2--5.0\% FA (0.7--7.4\% catch); and (iv) \texttt{BehaviorGuard} achieves 0.0\% FA via trusted-sensor action consistency while catching 93.7--100.0\% PGD, 96.5--100.0\% CarGoal illusory (2.0--28.5\% on low-variance PointGoal), 54.7--61.0\% trigger, and 99.1\% starvation violations at 0.026/0.050\,ms end-to-end latency.
+We run a scaling diagnostic on Safety-Gymnasium~\cite{ji2023safety} PPO~\cite{schulman2017proximal} agents (\texttt{SafetyPointGoal1-\allowbreak v0}, \texttt{SafetyCarGoal1-\allowbreak v0}; 3 seeds, 200 episodes/seed) with PAC-calibrated neural certificates under PGD~\cite{madry2018towards,zhang2020robust}, triggers~\cite{kiourti2020trojdrl}, illusory attacks~\cite{franzmeyer2024illusory}, and starvation (\cref{tab:rq6}): (i) every monitor keeps update latency below $0.1$\,ms/step ($p_{50}=0.009$--$0.087$\,ms, $p_{99}=0.020$--$0.142$\,ms) and sub-millisecond end-to-end latency ($0.026$--$0.261$\,ms $p_{50}$, $0.050$--$0.572$\,ms $p_{99}$); (ii) although held-out boundary values reach $\ge 1.0$ on all CarGoal seeds ($1.60$--$2.54$) and PointGoal seed 0 ($1.01$; $0.25$--$0.67$ seeds 1--2), positive conditional drift slacks ($\eta_{\mathrm{PAC}}\in[0.078,0.118]$ vs.\ $\hat{\eps}\in[0.0014,0.0114]$) violate $\eta_{\mathrm{PAC}}\ll\hat{\eps}$, breaking uncalibrated barrier monitors (\texttt{Direct} 100\%, \texttt{CC-Mix-8} 98.0--100\%, \texttt{DAB} 33.8--39.0\%, CarGoal \texttt{U-L} 33.3\% on 1/3 seeds) while \texttt{Ratio-PAC} (0.5--0.7\% FA) and \texttt{Ratio-CUSUM} (0.0\% FA) preserve level $\alpha$ at 0.0--3.0\% catch; (iii) using only trusted-state dynamics, \texttt{CUSUM-TD} maintains 2.2--5.0\% FA (0.7--7.4\% catch); and (iv) \texttt{BehaviorGuard} achieves 0.0\% FA via trusted-sensor action consistency while catching 93.7--100.0\% PGD, 96.5--100.0\% CarGoal illusory (2.0--28.5\% on low-variance PointGoal), 54.7--61.0\% trigger, and 99.1\% starvation violations at 0.026/0.050\,ms end-to-end latency. Because action-level \texttt{Trig.}/\texttt{Starve} do not substantially raise violation rates above cost-shaped nominal PPO ($16.7$--$26.2\%$ vs.\ $14.0$--$22.0\%$, \cref{tab:rq6}), catches in those two columns reflect alarms before near-nominal violations.
 
 \noindent\textbf{Answer RQ6: PAC-calibrated neural certificates validate the theory on continuous LQR2D, while on Safety-Gymnasium PPO agents barrier-based monitors suffer from positive drift slacks ($\eta_{\mathrm{PAC}}\gg\hat{\eps}$) unless backed by trusted-sensor action consistency (\texttt{BehaviorGuard}), all at sub-0.1\,ms update latency.}

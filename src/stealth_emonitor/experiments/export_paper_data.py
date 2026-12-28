@@ -17,13 +17,14 @@ import pandas as pd
 from ..utils.io import SYNTHETIC_LABEL
 from ..utils.provenance import read_record
 
-MON = ["Direct", "DAB", "U-L", "T-L", "CC-Mix-8", "LR-mix(K=3)"]
+MON = ["Direct", "DAB", "U-L", "T-L", "CC-Mix-8", "CC-Mix-8w", "LR-mix(K=3)"]
 MON_TEX = {"Direct": "Direct~\\cite{cao2026anytime}", "DAB": "DAB~\\cite{cao2026anytime}",
            "U-L": "U-L~\\cite{giacobbe2026runtime}", "T-L": "T-L~\\cite{giacobbe2026runtime}",
-           "CC-Mix-8": "CC-Mix (ours)", "LR-mix(K=3)": "LR-Mix (ours, model)"}
+           "CC-Mix-8": "CC-Mix (ours)", "CC-Mix-8w": "CC-Mix-w (0.5 Direct)",
+           "LR-mix(K=3)": "LR-Mix (ours, model)"}
 RQ_FILES = ["rq1_kl_vs_violation.csv", "rq1_bound_curves.csv", "rq1_budget_map_nav2d.csv",
             "rq2_vba_vs_alpha.csv", "rq2b_qv_vs_catch.csv", "rq3_adaptive.csv",
-            "rq4_trigger_delay.csv", "rq5_ablations.csv", "rq6_safety_gym.csv"]
+            "rq3_ccmix_ext.csv", "rq4_trigger_delay.csv", "rq5_ablations.csv", "rq6_safety_gym.csv"]
 
 
 class SyntheticExportRefused(RuntimeError):
@@ -134,29 +135,50 @@ def tables_rq2(d: pd.DataFrame, o: _Out, alpha: float = 0.05) -> None:
         o.tex(lines, "main_results_rows.tex")
 
 
-def tables_rq3(d3: pd.DataFrame, o: _Out) -> None:
-    mons = _mons(d3)
+def _tables_rq3_impl(d3: pd.DataFrame, d3e: pd.DataFrame | None, o: _Out) -> None:
+    mons = _mons(d3 if d3e is None else pd.concat([d3, d3e], ignore_index=True))
+    atts = ["static-push", "starve-DAB", "starve-U-L"] + (["starve-CCMix"] if d3e is not None and not d3e.empty else [])
+    ncols = 1 + len(atts)
     lines: list[str] = []
     for env, name in [("nav2d", "Nav-2D, $V{=}h$"), ("lqr", "LQR, $V{=}\\cosh$")]:
-        sub = d3[d3.env == env]
-        if sub.empty:
+        sub3 = d3[d3.env == env]
+        sube = d3e[d3e.env == env] if (d3e is not None and not d3e.empty) else pd.DataFrame()
+        if sub3.empty:
             continue
-        atts = ["static-push", "starve-DAB", "starve-U-L"]
-        vi = {a: sub[sub.attack == a].viol_rate.mean() for a in atts}
-        kl = {a: sub[sub.attack == a].kl_mean.mean() for a in atts}
-        lines.append(f"\\multicolumn{{4}}{{l}}{{\\textit{{{name}}}}}\\\\")
+        sub_all = pd.concat([sub3, sube], ignore_index=True) if not sube.empty else sub3
+        vi = {a: sub_all[sub_all.attack == a].viol_rate.mean() for a in atts}
+        kl = {a: sub_all[sub_all.attack == a].kl_mean.mean() for a in atts}
+        lines.append(f"\\multicolumn{{{ncols}}}{{l}}{{\\textit{{{name}}}}}\\\\")
         lines.append("{\\scriptsize viol.\\,/\\,KL} & " + " & ".join([f"\\scriptsize {100*vi[a]:.0f}\\%\\,/\\,{kl[a]:.1f}" for a in atts]) + "\\\\")
-        lines.append("\\cmidrule(lr){1-4}")
-        st = {m: [(sub[(sub.monitor == m) & (sub.attack == a)].pre_catch_given_viol.mean(),
-                   sub[(sub.monitor == m) & (sub.attack == a)].pre_catch_given_viol.std()) for a in atts] for m in mons}
-        best = [max(st[m][k][0] for m in mons) for k in range(3)]
+        lines.append(f"\\cmidrule(lr){{1-{ncols}}}")
+        st: dict[str, list[tuple[float, float] | None]] = {}
         for m in mons:
-            cells = [pm(st[m][k][0], st[m][k][1], best=abs(st[m][k][0] - best[k]) < 1e-9 and st[m][k][0] > 0) for k in range(3)]
+            row_vals: list[tuple[float, float] | None] = []
+            for a in atts:
+                src_df = sube if a == "starve-CCMix" else (sube if m == "CC-Mix-8w" else sub3)
+                s = src_df[(src_df.monitor == m) & (src_df.attack == a)].pre_catch_given_viol
+                row_vals.append((s.mean(), s.std()) if not s.empty else None)
+            st[m] = row_vals
+        best = [max((st[m][k][0] for m in mons if st[m][k] is not None), default=0.0) for k in range(len(atts))]
+        for m in mons:
+            cells = [
+                pm(st[m][k][0], st[m][k][1], best=abs(st[m][k][0] - best[k]) < 1e-9 and st[m][k][0] > 0)
+                if st[m][k] is not None else "---"
+                for k in range(len(atts))
+            ]
             lines.append(f"{MON_TEX[m]} & " + " & ".join(cells) + "\\\\")
         lines.append("\\midrule")
     if lines:
         lines[-1] = "\\bottomrule"
         o.tex(lines, "rq3_rows.tex")
+
+
+def tables_rq3(d3: pd.DataFrame, o: _Out) -> None:
+    _tables_rq3_impl(d3, None, o)
+
+
+def tables_rq3_ext(d3e: pd.DataFrame, o: _Out) -> None:
+    pass
 
 
 def tables_rq4(d4: pd.DataFrame, o: _Out, nus: dict | None = None) -> None:
@@ -266,7 +288,8 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
         pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
     ).reset_index()
     lat = d6.groupby(["env", "monitor"])[["p50_latency_ms", "p99_latency_ms"]].mean().reset_index()
-    vr = d6[d6.attack == "nominal"].groupby("env")["viol_rate"].mean()
+    att_all = ["nominal"] + att_cols
+    vr_att = d6.groupby(["env", "attack"])["viol_rate"].mean()
     lines = []
     envs = [e for e in ["SafetyPointGoal1-v0", "SafetyCarGoal1-v0"] if e in set(d6.env.unique())]
     if not envs:
@@ -275,9 +298,10 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
         if ei > 0:
             lines.append("\\midrule")
         env_tex = str(env).replace("_", "\\_")
-        v_str = f" (nominal viol. {100 * vr[env]:.1f}\\%)" if env in vr else ""
-        lines.append(f"\\multicolumn{{9}}{{l}}{{\\textit{{{env_tex}}}{v_str}}}\\\\")
-        lines.append("\\midrule")
+        lines.append(f"\\multicolumn{{9}}{{l}}{{\\textit{{{env_tex}}}}}\\\\")
+        v_cells = [f"{{\\scriptsize {100 * vr_att.loc[(env, a)]:.1f}}}" if (env, a) in vr_att.index else "{\\scriptsize --}" for a in att_all]
+        lines.append("{\\scriptsize viol. (\\%)} & " + " & ".join(v_cells) + " & {\\scriptsize --}\\\\")
+        lines.append("\\cmidrule(lr){1-9}")
         sub_g = g[g.env == env]
         sub_lat = lat[lat.env == env].set_index("monitor")
         present_mons = [m for m in mon_order if m in set(sub_g.monitor.unique())]
@@ -325,8 +349,12 @@ def build_tables(src: Path, results_dest: Path, tables_dest: Path, synthetic: bo
     d1 = _read(src, "rq1_kl_vs_violation.csv")
     if d1 is not None:
         tables_rq1(d1, _read(src, "rq1_bound_curves.csv"), _read(src, "rq1_budget_map_nav2d.csv"), o)
+    d3 = _read(src, "rq3_adaptive.csv")
+    d3e = _read(src, "rq3_ccmix_ext.csv")
+    if d3 is not None and not d3.empty:
+        _tables_rq3_impl(d3, d3e, o)
     steps: list[tuple[str, Callable[[pd.DataFrame, _Out], None]]] = [
-                     ("rq2_vba_vs_alpha.csv", tables_rq2), ("rq3_adaptive.csv", tables_rq3),
+                     ("rq2_vba_vs_alpha.csv", tables_rq2),
                      ("rq4_trigger_delay.csv", lambda df, o: tables_rq4(df, o, nus)),
                      ("rq5_ablations.csv", tables_rq5),
                      ("rq2b_qv_vs_catch.csv", tables_rq2b),
