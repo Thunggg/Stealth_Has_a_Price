@@ -52,8 +52,8 @@ Bench. & $V$ & $\eps$ & $h(x_0)$ & $\log\frac1\eps$ & $\log\frac1{h_0}$ & $\KL(P
 
 \begin{figure}[t]
 \centering
-\begin{minipage}[t]{0.46\textwidth}\centering\figRQtwoA\\[-2pt]{\footnotesize (a)}\end{minipage}\hfill
-\begin{minipage}[t]{0.46\textwidth}\centering\figRQtwoB\\[-2pt]{\footnotesize (b)}\end{minipage}
+\begin{minipage}[t]{0.48\textwidth}\centering\figRQtwoA\\[2pt]{\footnotesize (a)}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering\figRQtwoB\\[2pt]{\footnotesize (b)}\end{minipage}
 \Description{Left, pre-violation catch rate versus epsilon over alpha with the impossibility bound; right, scatter of path KL versus quadratic variation coloured by detection.}
 \caption{\textbf{Pre-violation detection of the cheapest attack is governed by $\eps/\alpha$, and the cheap attacks are the high-variance ones.} (a) Pre-violation catch rate of the $h$-transform versus $\eps/\alpha$ ($\alpha\in[0.005,0.3]$, tight certificates); no monitor can enter the shaded region (\cref{thm:impossible}). (b) Fine-step LQR with the smooth certificate ($\kminus=0.061$): every violating path with $\QV_{\sigma_c}\le\Theta$ is caught by the fixed-$\lambda$ product, as Corollary~\ref{cor:tripwire} guarantees pathwise (907 of 907); cheap attacks (low KL) violate through high quadratic variation.}
 \label{fig:rq2}

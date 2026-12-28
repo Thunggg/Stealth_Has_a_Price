@@ -6,7 +6,7 @@
 \newcommand{\figRQone}{%
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=4 by 1, horizontal sep=1.1cm},
+\begin{groupplot}[group style={group size=4 by 1, horizontal sep=1.28cm},
   hsplot, width=0.27\textwidth, height=0.21\textwidth]
 % (a) nav2d
 \nextgroupplot[title={\footnotesize (a) Nav-2D}, xlabel={$\Qa(A)$}, ylabel={$\KL(\Qa\|\Pn)$ (nats)},
@@ -44,14 +44,14 @@
 % ---------------------------------------------------------------- RQ2 figures
 \newcommand{\figRQtwoA}{%
 \begin{tikzpicture}
-\begin{axis}[hsplot, xmode=log, xlabel={$\eps/\alpha$ (certificate / false-alarm budget)},
+\begin{axis}[hsplot, height=0.72\linewidth, xmode=log, xlabel={$\eps/\alpha$ (certificate / FA budget)},
   ylabel={pre-violation catch rate}, ymin=-0.02, ymax=1.05, xmin=0.015, xmax=40,
-  legend pos=north east, legend columns=1]
+  legend to name=rqtwoalegend, legend columns=2]
 \addplot[name path=bnd, hsPurple, line width=1.1pt, domain=0.015:40, samples=80] {min(1,1/x)};
-\addlegendentry{T4 bound $\min(1,\alpha/\eps)$}
+\addlegendentry{T4 $\min(1,\alpha/\eps)$}
 \path[name path=top] (axis cs:0.015,1.05) -- (axis cs:40,1.05);
 \addplot[hsPurpleF, fill opacity=0.8] fill between[of=bnd and top];
-\addlegendentry{impossible region}
+\addlegendentry{impossible}
 \addplot[hsBlue, mark=*, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_lqr-h_Direct.csv};
 \addlegendentry{Direct, LQR}
 \addplot[hsGreen, mark=square*, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav2d-h_Direct.csv};
@@ -61,17 +61,20 @@
 \addplot[hsGray, dashed, mark=o, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav2d-h_LR-mixK3.csv};
 \addlegendentry{LR-Mix, Nav-2D}
 \end{axis}
-\end{tikzpicture}}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rqtwoalegend}}
 
 \newcommand{\figRQtwoB}{%
 \begin{tikzpicture}
-\begin{axis}[hsplot, xmode=log, ymode=log, xlabel={$\QV_{\sigma_c}$ (quadratic variation at the tripwire level)},
-  ylabel={path KL (nats)}, xmin=0.004, xmax=1.2, ymin=0.3, ymax=60, legend style={at={(0.98,0.03)}, anchor=south east}, legend columns=1]
+\begin{axis}[hsplot, height=0.72\linewidth, xmode=log, ymode=log, xlabel={$\QV_{\sigma_c}$ (quadratic variation at tripwire)},
+  ylabel={path KL (nats)}, xmin=0.004, xmax=1.2, ymin=0.3, ymax=60,
+  legend to name=rqtwoblegend, legend columns=2]
 \addplot[hsGreen, only marks, mark=o, mark size=1.0pt, opacity=0.55] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_caught.csv};
 \addlegendentry{caught before $\tau$}
 \addplot[hsRed, only marks, mark=x, mark size=1.4pt, opacity=0.7] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_missed.csv};
-\addlegendentry{violation not pre-empted}
+\addlegendentry{not pre-empted}
 \addplot[hsPurple, line width=1.1pt, dashdotted] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_theta.csv};
-\addlegendentry{$\Theta$ (Corollary~\ref{cor:tripwire})}
+\addlegendentry{$\Theta$ (Cor.~\ref{cor:tripwire})}
 \end{axis}
-\end{tikzpicture}}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rqtwoblegend}}
