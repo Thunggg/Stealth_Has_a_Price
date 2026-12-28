@@ -62,7 +62,7 @@ If $V=h$, then $d\Ph_{x_0}/d\Pn_{x_0}|_{\F_t}=h(x_{t\wedge\tau})/h(x_0)$, which 
 \begin{assumption}[Decrease bound]\label{ass:dec}
 $D_t\ge-\kminus$ almost surely under every law considered, for a known $\kminus>0$.
 \end{assumption}
-\noindent \Cref{ass:dec} is the loss bound of \citet{giacobbe2026runtime}; it holds for bounded state change per step and a Lipschitz $V$, and a violation of it is itself flagged by CC-Mix (\cref{alg:ccmix}, line 2).
+\noindent \Cref{ass:dec} is the loss bound of \citet{giacobbe2026runtime}; it holds for bounded state change per step and a Lipschitz $V$, and a violation of it is itself flagged by CC-Mix (\cref{alg:ccmix}, line 2). Accordingly, let $\mathcal{H}_0(V,\kminus):=\{\mathrm{R}\in\Hnull:D_t\ge-\kminus\text{ for all }t\text{ ($\mathrm{R}$-a.s.)}\}$.
 
 \begin{theorem}[Pathwise tripwire, T3]\label{thm:tripwire}
 Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, on every path ($\Qa$-a.s.) and under every law $\Qa$:
@@ -72,7 +72,7 @@ Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, on every path ($\Q
 \begin{multline*}
 \log M^{\mathrm{CC}}_t\ge\max\Big\{\max_j\big[\lambda_j(V_t-V_0)-\lambda_j^2\QV_t\big],\\ \max_{\rho\in R}\rho\log\tfrac{V_t}{V_0}\Big\}-\log|G|,
 \end{multline*}
-and CC-Mix has level $\alpha$ against $\Hnull$.
+and CC-Mix has level $\alpha$ against $\mathcal{H}_0(V,\kminus)$ (i.e., all laws in $\Hnull$ satisfying \cref{ass:dec}).
 \end{theorem}
 \begin{proof}[Proof sketch]
 (a) uses $\log(1+u)\ge u-u^2$ for $u\ge-\frac12$ and telescoping $\sum_sD_s=V_t-V_0$. (b) uses concavity, $\log(1+\rho r)\ge\rho\log(1+r)$ for $r\ge-1$, and $1+D_s/V(x_{s-1})=V(x_s)/V(x_{s-1})$. (c) bounds a mean by its largest term divided by $|G|$. Validity: each factor has conditional mean at most one under $\Hnull$ because $\lambda_s\ge0$ is predictable.
@@ -107,11 +107,11 @@ Let the certificate be tight. (i) If $\alpha<\eps$, every level-$\alpha$ monitor
 \subsection{Triggers and bet starvation}
 
 \begin{theorem}[Detection delay after a trigger, T5]\label{thm:delay}
-Let $\mathcal{G}\subset\X\setminus\U$ denote the safe absorbing states and $\tau_{\mathrm{abs}}:=\inf\{t:x_t\in\U\cup\mathcal{G}\}\le\tau$. Suppose $V(x_{t\wedge\tau})$ is a supermartingale before an unknown time $\nu$, and that for $t\ge\nu$ on the non-absorbing set $\{x_{t-1}\notin\U\cup\mathcal{G}\}$ we have $\E_\Qa[D_t\mid\F_{t-1}]\ge\mu>0$ and $|D_t|\le\kappa$, with $\mu\le\kappa$. Let the SR e-detector use $\lambda=\mu/(2\kappa^2)$ and alarm when $R_t\ge A$.
+Let $\mathcal{G}\subset\X\setminus\U$ denote the safe absorbing states and $\tau_{\mathrm{abs}}:=\inf\{t:x_t\in\U\cup\mathcal{G}\}\le\tau$. Suppose $V(x_{t\wedge\tau})$ is a supermartingale before an unknown time $\nu$ with $D_t\ge -2\kappa^2/\mu$ (e.g., $|D_t|\le\kappa$) for all $t\ge 1$, and that for $t\ge\nu$ on the non-absorbing set $\{x_{t-1}\notin\U\cup\mathcal{G}\}$ we have $\E_\Qa[D_t\mid\F_{t-1}]\ge\mu>0$ and $|D_t|\le\kappa$, with $\mu\le\kappa$. Let the SR e-detector use $\lambda=\mu/(2\kappa^2)$ and alarm when $R_t\ge A$.
 (a) Before the change, $\E[T]\ge A$ and $\Pn(T\le n)\le n/A$ for every $n$; the CUSUM e-detector alarms no earlier than SR.
 (b) On $\{x_{\nu-1}\notin\U\cup\mathcal{G}\}$ (equivalently $\{\tau_{\mathrm{abs}}\ge\nu\}$), $\E_\Qa\big[(T\wedge\tau_{\mathrm{abs}})-\nu+1\mid\F_{\nu-1}\big]\le 4\kappa^2(\log A+\tfrac12)/\mu^2$.
 (c) If $V(x_{\nu-1})\le 1-m\kappa$ (with $m\ge 1$), then $\Qa(\tau\le T,\,\tau<\infty\mid\F_{\nu-1})\le 4\kappa^2(\log A+\frac12)/(m\mu^2)$.
-With a grid $G$ that contains $\lambda$, (a) is unchanged and $A$ is replaced by $|G|A$ in (b) and (c).
+With a grid $G$ that contains $\lambda$ and satisfies $1+gD_t\ge 0$ for all $g\in G$ and $t\ge 1$ (e.g., $G\subset(0,1/\kminus]$ under \cref{ass:dec}), (a) is unchanged and $A$ is replaced by $|G|A$ in (b) and (c).
 \end{theorem}
 \begin{proof}[Proof sketch]
 (a) Before the change, $R_t-t$ is a supermartingale~\cite{shin2024edetectors}, so optional stopping gives $\E[T]\ge A$; on $t\le n$, the process $R_t+(n-t)$ is a non-negative supermartingale, so Ville's inequality gives $\Pn(\max_{t\le n}R_t\ge A)\le n/A$; and $C_t\le R_t$ by induction. (b) $R_t$ dominates the single product started at $\nu$, whose log has conditional drift at least $g=\lambda\mu-\lambda^2\kappa^2=\mu^2/(4\kappa^2)$ by $\log(1+u)\ge u-u^2$ on $\{x_{s-1}\notin\U\cup\mathcal{G}\}$; optional stopping at $\sigma\wedge\tau_{\mathrm{abs}}$ with overshoot at most $\frac12$ gives the bound. (c) If $x_{\nu-1}\in\mathcal{G}$, absorption prevents entering $\U$; otherwise a violation before alarm needs $\sigma\wedge\tau_{\mathrm{abs}}\ge\tau=\tau_{\mathrm{abs}}\ge\nu-1+m$, so Markov's inequality on $\sigma\wedge\tau_{\mathrm{abs}}-\nu+1\ge 1$ completes (c).

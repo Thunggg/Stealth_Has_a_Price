@@ -61,7 +61,7 @@ Bench. & $V$ & $\eps$ & $h(x_0)$ & $\log\frac1\eps$ & $\log\frac1{h_0}$ & $\KL(P
 
 \begin{table*}[t]
 \centering\small
-\caption{\textbf{No model-free monitor wins everywhere; which one catches violations is predicted by $\eps/\alpha$ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow$) at $\alpha=0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow$) under $\Pn$; mean\,$\pm$\,std over 3 seeds; best per column in bold. The second header row gives each attack's KL cost and violation probability. Here LR-Mix uses $K=3$ transition kernels $\{P^h, \mathrm{tilt}_4, \mathrm{tilt}_{16}\}$ ($H=400$ on Nav-2D).}
+\caption{\textbf{No model-free monitor wins everywhere; which one catches violations is predicted by $\eps/\alpha$ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow$) at $\alpha=0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow$) under $\Pn$; mean\,$\pm$\,std over 3 seeds; best per column in bold. The second header row gives each attack's empirical finite-horizon KL cost (truncated at $H$ steps, hence at most \Cref{tab:rq1}'s infinite-horizon exact KL) and violation probability. Here LR-Mix uses $K=3$ transition kernels $\{P^h, \mathrm{tilt}_4, \mathrm{tilt}_{16}\}$ ($H=400$ on Nav-2D).}
 \label{tab:main}
 \setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{lcccccccc}
