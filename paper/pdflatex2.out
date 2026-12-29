@@ -434,288 +434,31 @@ s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 mt-tlf.fd)
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msa.cfg)
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msb.cfg)
-(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/inconsolata\t1zi4.fd)
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/libertine\ts1linuxlibert
-inet-tlf.fd) (sections/introduction.tex
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 1 undefined on i
-nput line 4.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 1 undefined on input 
-line 4.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 1 undefined on input 
-line 4.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 1 undefined on input 
-line 4.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 1 undefined on i
-nput line 6.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 1 undefined on input 
-line 6.
-
-
-Package natbib Warning: Citation `bai2017data' on page 1 undefined on input lin
-e 6.
-
-
-Package natbib Warning: Citation `russo2021balancing' on page 1 undefined on in
-put line 6.
-
-
-Package natbib Warning: Citation `franzmeyer2024illusory' on page 1 undefined o
-n input line 6.
-
-
-Package natbib Warning: Citation `patil2025path' on page 1 undefined on input l
-ine 6.
-
-[1.1{C:/Users/ASUS/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/A
-SUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn_76gpa5.enc}{C:
-/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn_25tcsq
-.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbt
-n_oexx6f.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/incon
-solata/i4-t1-4.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips
-/libertine/lbtn_naooyc.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/e
-nc/dvips/libertine/lbtn_nh77jq.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX
-/fonts/enc/dvips/libertine/lbtn_7grukw.enc}] (figures/fig_overview.tex
+inet-tlf.fd) (sections/introduction.tex [1.1{C:/Users/ASUS/AppData/Local/MiKTeX
+/fonts/map/pdftex/pdftex.map}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts
+/enc/dvips/libertine/lbtn_76gpa5.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKT
+eX/fonts/enc/dvips/libertine/lbtn_25tcsq.enc}{C:/Users/ASUS/AppData/Local/Progr
+ams/MiKTeX/fonts/enc/dvips/libertine/lbtn_oexx6f.enc}{C:/Users/ASUS/AppData/Loc
+al/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn_naooyc.enc}{C:/Users/ASUS/App
+Data/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn_nh77jq.enc}{C:/Users/
+ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn_7grukw.enc}]
+(figures/fig_overview.tex
 (C:\Program Files\MiKTeX\tex/latex/fontawesome5\ufontawesomefree3.fd)
 (C:\Program Files\MiKTeX\tex/latex/fontawesome5\ufontawesomefree0.fd)))
 (sections/background.tex [2.2{C:/Program Files/MiKTeX/fonts/enc/dvips/fontaweso
 me5/fa5free3.enc}{C:/Program Files/MiKTeX/fonts/enc/dvips/fontawesome5/fa5free0
-.enc}]
-
-Package natbib Warning: Citation `kushner1967stochastic' on page 3 undefined on
- input line 5.
-
-
-Package natbib Warning: Citation `prajna2007framework' on page 3 undefined on i
-nput line 5.
-
-
-Package natbib Warning: Citation `chakarov2013probabilistic' on page 3 undefine
-d on input line 5.
-
-
-Package natbib Warning: Citation `lechner2022stability' on page 3 undefined on 
-input line 5.
-
-
-Package natbib Warning: Citation `zikelic2023learning' on page 3 undefined on i
-nput line 5.
-
-
-Package natbib Warning: Citation `badings2025policy' on page 3 undefined on inp
-ut line 5.
-
-
-Package natbib Warning: Citation `neustroev2025neural' on page 3 undefined on i
-nput line 5.
-
-
-Package natbib Warning: Citation `kong2026training' on page 3 undefined on inpu
-t line 5.
-
-
-Package natbib Warning: Citation `ville1939etude' on page 3 undefined on input 
-line 8.
-
-
-Package natbib Warning: Citation `shafer2011test' on page 3 undefined on input 
-line 8.
-
-
-Package natbib Warning: Citation `vovk2021evalues' on page 3 undefined on input
- line 8.
-
-
-Package natbib Warning: Citation `shafer2021testing' on page 3 undefined on inp
-ut line 8.
-
-
-Package natbib Warning: Citation `ramdas2023game' on page 3 undefined on input 
-line 8.
-
-
-Package natbib Warning: Citation `waudby2024estimating' on page 3 undefined on 
-input line 8.
-
-
-Package natbib Warning: Citation `cover1991universal' on page 3 undefined on in
-put line 8.
-
-
-Package natbib Warning: Citation `page1954continuous' on page 3 undefined on in
-put line 8.
-
-
-Package natbib Warning: Citation `roberts1966comparison' on page 3 undefined on
- input line 8.
-
-
-Package natbib Warning: Citation `lorden1971procedures' on page 3 undefined on 
-input line 8.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 3 undefined on in
-put line 8.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 3 undefined on i
-nput line 8.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 3 undefined on input 
-line 8.
-
-
-Package natbib Warning: Citation `doob1957conditional' on page 3 undefined on i
-nput line 11.
-
-
-Package natbib Warning: Citation `du2024doob' on page 3 undefined on input line
- 11.
-
-
-Package natbib Warning: Citation `kneissl2026anchor' on page 3 undefined on inp
-ut line 11.
-
-
-Package natbib Warning: Citation `patil2025path' on page 3 undefined on input l
-ine 11.
-
-) (sections/threat_model.tex
-
-Package natbib Warning: Citation `cao2026anytime' on page 3 undefined on input 
-line 8.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 3 undefined on i
-nput line 8.
-
-
-Package natbib Warning: Citation `bai2017data' on page 3 undefined on input lin
-e 11.
-
-
-Package natbib Warning: Citation `russo2021balancing' on page 3 undefined on in
-put line 11.
-
-
-Package natbib Warning: Citation `patil2025path' on page 3 undefined on input l
-ine 11.
-
-
-Package natbib Warning: Citation `zhang2020robust' on page 3 undefined on input
- line 11.
-
-
-Package natbib Warning: Citation `franzmeyer2024illusory' on page 3 undefined o
-n input line 11.
-
-
-Package natbib Warning: Citation `kiourti2020trojdrl' on page 3 undefined on in
-put line 11.
-
-
-Package natbib Warning: Citation `wang2021backdoorl' on page 3 undefined on inp
-ut line 11.
-
-
-Package natbib Warning: Citation `franzmeyer2024illusory' on page 3 undefined o
-n input line 14.
-
-
-Package natbib Warning: Citation `bai2017data' on page 3 undefined on input lin
-e 14.
-
-
-Package natbib Warning: Citation `russo2021balancing' on page 3 undefined on in
-put line 14.
-
-
-Package natbib Warning: Citation `patil2025path' on page 3 undefined on input l
-ine 14.
-
-(figures/fig_threat_model.tex) (figures/fig_pipeline.tex)
-Underfull \vbox (badness 2189) has occurred while \output is active [3.3]
-
-Package natbib Warning: Citation `prajna2007framework' on page 4 undefined on i
-nput line 35.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 4 undefined on input 
-line 35.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 4 undefined on i
-nput line 35.
-
-
+.enc}]) (sections/threat_model.tex (figures/fig_threat_model.tex)
+(figures/fig_pipeline.tex) [3.3]
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/libertine\ot1linuxbiolin
-umt-tlf.fd)
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 4 undefined on i
-nput line 45.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 4 undefined on input 
-line 45.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 4 undefined on input 
-line 45.
-
-) (sections/method.tex
-
-Package natbib Warning: Citation `doob1957conditional' on page 4 undefined on i
-nput line 7.
-
-
-Package natbib Warning: Citation `du2024doob' on page 4 undefined on input line
- 11.
-
+umt-tlf.fd)) (sections/method.tex
 
 Class acmart Warning: A possible image without description on input line 44.
 
 [4.4{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn
 _edcawa.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libert
 ine/lbtn_fygcup.enc}]
-
-Package natbib Warning: Citation `ville1939etude' on page 5 undefined on input 
-line 47.
-
-
-Package natbib Warning: Citation `ramdas2023game' on page 5 undefined on input 
-line 47.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 5 undefined on input 
-line 50.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 5 undefined on i
-nput line 50.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 5 undefined on input 
-line 55.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 5 undefined on in
-put line 58.
-
-
-Package natbib Warning: Citation `yu2026behaviorguard' on page 5 undefined on i
-nput line 61.
-
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/inconsolata\t1zi4.fd)
 [5.5
 pdfTeX warning (ext4): destination with the same identifier (name{figure.captio
 n.13}) has been already used, duplicate ignored
@@ -771,72 +514,9 @@ has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.62 
-     ]
-
-Package natbib Warning: Citation `patil2025path' on page 6 undefined on input l
-ine 66.
-
-) (sections/theory.tex
-
-Package natbib Warning: Citation `kushner1967stochastic' on page 6 undefined on
- input line 10.
-
-
-Package natbib Warning: Citation `prajna2007framework' on page 6 undefined on i
-nput line 10.
-
-[6.6]
-
-Package natbib Warning: Citation `cao2026anytime' on page 7 undefined on input 
-line 49.
-
-
-Overfull \hbox (5.91246pt too wide) in paragraph at lines 49--50
-[][]\T1/LinuxLibertineT-TLF/m/sc/10 (-20) Proposition 6.5 (Di-rect mon-i-tor-in
-g as a like-li-hood-ra-tio test). []\T1/LinuxLibertineT-TLF/m/it/10 (-20) If $\
-OML/nxlmi/m/it/10 V \U/ntxmia/m/it/10 = \OML/nxlmi/m/it/10 h$\T1/LinuxLibertine
-T-TLF/m/it/10 (-20) , then $\OML/nxlmi/m/it/10 d\U/ntxsym/m/n/10 P[]\LMS/ntxsy/
-m/n/10 ù\OML/nxlmi/m/it/10 d\U/ntxsym/m/n/10 P[]\LMS/ntxsy/m/n/10 j[] \U/ntxmia
-/m/it/10 =
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 7 undefined on i
-nput line 58.
-
-[7.7]
-
-Package natbib Warning: Citation `cao2026anytime' on page 8 undefined on input 
-line 112.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 8 undefined on i
-nput line 117.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 8 undefined on input 
-line 117.
-
-[8.8]) (sections/experiments.tex
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 9 undefined on i
-nput line 13.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 9 undefined on input 
-line 13.
-
-
-Package natbib Warning: Citation `wooding2026protect' on page 9 undefined on in
-put line 13.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 9 undefined on input 
-line 19.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 9 undefined on i
-nput line 19.
-
-(tables/rq1_rows.tex)
+     {C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/inconsolata/i
+4-t1-4.enc}]) (sections/theory.tex [6.6] [7.7] [8.8]) (sections/experiments.tex
+(tables/rq1_rows.tex) [9.9]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 49.
@@ -853,357 +533,22 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 49.
 
-[9.9] (tables/main_results_rows.tex
-
-Package natbib Warning: Citation `cao2026anytime' on page 10 undefined on input
- line 6.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 10 undefined on input
- line 7.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 10 undefined on 
-input line 8.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 10 undefined on 
-input line 9.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 10 undefined on input
- line 19.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 10 undefined on input
- line 20.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 10 undefined on 
-input line 21.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 10 undefined on 
-input line 22.
-
-) [10.10] (tables/rq3_rows.tex
-
-Package natbib Warning: Citation `cao2026anytime' on page 11 undefined on input
- line 4.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 11 undefined on input
- line 5.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 11 undefined on 
-input line 6.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 11 undefined on 
-input line 7.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 11 undefined on input
- line 15.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 11 undefined on input
- line 16.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 11 undefined on 
-input line 17.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 11 undefined on 
-input line 18.
-
-) (tables/rq4_rows.tex
-
-Package natbib Warning: Citation `shin2024edetectors' on page 11 undefined on i
-nput line 4.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 11 undefined on i
-nput line 5.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 11 undefined on i
-nput line 11.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 11 undefined on i
-nput line 12.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 11 undefined on i
-nput line 18.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 11 undefined on i
-nput line 19.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 11 undefined on i
-nput line 25.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 11 undefined on i
-nput line 26.
-
-) [11.11]
-Underfull \vbox (badness 3039) has occurred while \output is active [12.12]
-(tables/rq5_grid_rows.tex) (tables/rq5_gamma_rows.tex)
+(tables/main_results_rows.tex) (tables/rq3_rows.tex) (tables/rq4_rows.tex)
+[10.10] [11.11] [12.12] (tables/rq5_grid_rows.tex) (tables/rq5_gamma_rows.tex)
 (tables/rq5_model_rows.tex)
 
 LaTeX Font Warning: Font shape `T1/zi4/m/it' undefined
 (Font)              using `T1/zi4/m/n' instead on input line 158.
 
-(tables/rq6_rows.tex) [13.13]
-
-Package natbib Warning: Citation `ji2023safety' on page 14 undefined on input l
-ine 175.
-
-
-Package natbib Warning: Citation `schulman2017proximal' on page 14 undefined on
- input line 175.
-
-
-Package natbib Warning: Citation `madry2018towards' on page 14 undefined on inp
-ut line 175.
-
-
-Package natbib Warning: Citation `zhang2020robust' on page 14 undefined on inpu
-t line 175.
-
-
-Package natbib Warning: Citation `kiourti2020trojdrl' on page 14 undefined on i
-nput line 175.
-
-
-Package natbib Warning: Citation `franzmeyer2024illusory' on page 14 undefined 
-on input line 175.
-
-) (sections/related_work.tex
-Underfull \vbox (badness 1721) has occurred while \output is active [14.14]
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 15 undefined on 
-input line 5.
-
-
-Package natbib Warning: Citation `cao2026anytime' on page 15 undefined on input
- line 5.
-
-
-Package natbib Warning: Citation `yu2025neural' on page 15 undefined on input l
-ine 5.
-
-
-Package natbib Warning: Citation `henzinger2025formal' on page 15 undefined on 
-input line 5.
-
-
-Package natbib Warning: Citation `hindy2024diagnostic' on page 15 undefined on 
-input line 5.
-
-
-Package natbib Warning: Citation `timans2025continuous' on page 15 undefined on
- input line 5.
-
-
-Package natbib Warning: Citation `trakas2026anytime' on page 15 undefined on in
-put line 5.
-
-
-Package natbib Warning: Citation `bartocci2018specification' on page 15 undefin
-ed on input line 5.
-
-
-Package natbib Warning: Citation `lindemann2023conformal' on page 15 undefined 
-on input line 5.
-
-
-Package natbib Warning: Citation `alshiekh2018safe' on page 15 undefined on inp
-ut line 5.
-
-
-Package natbib Warning: Citation `ames2019control' on page 15 undefined on inpu
-t line 5.
-
-
-Package natbib Warning: Citation `rao2026geometry' on page 15 undefined on inpu
-t line 5.
-
-
-Package natbib Warning: Citation `prajna2007framework' on page 15 undefined on 
-input line 5.
-
-
-Package natbib Warning: Citation `lechner2022stability' on page 15 undefined on
- input line 5.
-
-
-Package natbib Warning: Citation `zikelic2023learning' on page 15 undefined on 
-input line 5.
-
-
-Package natbib Warning: Citation `badings2025policy' on page 15 undefined on in
-put line 5.
-
-
-Package natbib Warning: Citation `neustroev2025neural' on page 15 undefined on 
-input line 5.
-
-
-Package natbib Warning: Citation `kong2026training' on page 15 undefined on inp
-ut line 5.
-
-
-Package natbib Warning: Citation `bai2017data' on page 15 undefined on input li
-ne 8.
-
-
-Package natbib Warning: Citation `russo2021balancing' on page 15 undefined on i
-nput line 8.
-
-
-Package natbib Warning: Citation `franzmeyer2024illusory' on page 15 undefined 
-on input line 8.
-
-
-Package natbib Warning: Citation `patil2025path' on page 15 undefined on input 
-line 8.
-
-
-Package natbib Warning: Citation `teixeira2015secure' on page 15 undefined on i
-nput line 8.
-
-
-Package natbib Warning: Citation `zhou2026optimal' on page 15 undefined on inpu
-t line 8.
-
-
-Package natbib Warning: Citation `singh2026limits' on page 15 undefined on inpu
-t line 8.
-
-
-Package natbib Warning: Citation `uesato2018rigorous' on page 15 undefined on i
-nput line 8.
-
-
-Package natbib Warning: Citation `zhang2020robust' on page 15 undefined on inpu
-t line 8.
-
-
-Package natbib Warning: Citation `kiourti2020trojdrl' on page 15 undefined on i
-nput line 8.
-
-
-Package natbib Warning: Citation `wang2021backdoorl' on page 15 undefined on in
-put line 8.
-
-
-Package natbib Warning: Citation `yu2026behaviorguard' on page 15 undefined on 
-input line 8.
-
-
-Package natbib Warning: Citation `ville1939etude' on page 15 undefined on input
- line 8.
-
-
-Package natbib Warning: Citation `shafer2021testing' on page 15 undefined on in
-put line 8.
-
-
-Package natbib Warning: Citation `ramdas2023game' on page 15 undefined on input
- line 8.
-
-
-Package natbib Warning: Citation `waudby2024estimating' on page 15 undefined on
- input line 8.
-
-
-Package natbib Warning: Citation `cover1991universal' on page 15 undefined on i
-nput line 8.
-
-
-Package natbib Warning: Citation `shin2024edetectors' on page 15 undefined on i
-nput line 8.
-
-
-Package natbib Warning: Citation `lorden1971procedures' on page 15 undefined on
- input line 8.
-
-
-Package natbib Warning: Citation `doob1957conditional' on page 15 undefined on 
-input line 8.
-
-
-Package natbib Warning: Citation `du2024doob' on page 15 undefined on input lin
-e 8.
-
-
-Package natbib Warning: Citation `kneissl2026anchor' on page 15 undefined on in
-put line 8.
-
-) (sections/discussion.tex
-
-Package natbib Warning: Citation `du2024doob' on page 15 undefined on input lin
-e 15.
-
-) (sections/conclusion.tex [15.15{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/f
-onts/enc/dvips/libertine/lbtn_ki75ao.enc}]) (sections/ethics.tex)
+(tables/rq6_rows.tex) [13.13]) (sections/related_work.tex [14.14])
+(sections/discussion.tex) (sections/conclusion.tex) (sections/ethics.tex
+Underfull \vbox (badness 1270) has occurred while \output is active [15.15])
 (appendix/proofs.tex
-
-Package natbib Warning: Citation `kushner1967stochastic' on page 16 undefined o
-n input line 7.
-
-
-Package natbib Warning: Citation `prajna2007framework' on page 16 undefined on 
-input line 7.
-
-
-Package natbib Warning: Citation `doob1957conditional' on page 16 undefined on 
-input line 10.
-
-
-Package natbib Warning: Citation `ville1939etude' on page 16 undefined on input
- line 16.
-
-[16.16]
-
-Package natbib Warning: Citation `cao2026anytime' on page 17 undefined on input
- line 21.
-
-[17.17]
-
-Package natbib Warning: Citation `cao2026anytime' on page 18 undefined on input
- line 44.
-
-) (appendix/additional_experiments.tex) (appendix/implementation_details.tex
-
-Package natbib Warning: Citation `cao2026anytime' on page 18 undefined on input
- line 5.
-
-
-Package natbib Warning: Citation `giacobbe2026runtime' on page 18 undefined on 
-input line 5.
-
-
-Underfull \hbox (badness 1990) in paragraph at lines 5--6
-\T1/LinuxLibertineT-TLF/m/n/10 (+20) Package \T1/zi4/m/it/10 stealth_emonitor \
-T1/LinuxLibertineT-TLF/m/n/10 (+20) pro-vides chains, cer-tifi-cates, at-tacks,
- mon-i-tors (\T1/zi4/m/it/10 CC-Mix-clip\T1/LinuxLibertineT-TLF/m/n/10 (+20) ,
-) [18.18] (sections/data_availability.tex) (main.bbl
-(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\se-utf8.def)
-
-(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\se-pdfdoc.de
-f) [19.19]
+Underfull \vbox (badness 6493) has occurred while \output is active [16.16]
+[17.17]) (appendix/additional_experiments.tex)
+(appendix/implementation_details.tex) (sections/data_availability.tex) [18.18]
+(main.bbl [19.19]
 Underfull \vbox (badness 6396) has occurred while \output is active [20.20])
-
-Package natbib Warning: There were undefined citations.
-
 
 Class acmart Warning: Some images may lack descriptions.
 (acmart)              ACM is committed to complying with the upcoming US ADA ht
@@ -1219,27 +564,12 @@ portant to optimize color contrast for the visually impaired. Taking these impo
 rtant steps when creating your papers will ensure that the widest possible audi
 ence can ingest your work..
 
-[21.21]
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\se-utf8.def)
 
-LaTeX Warning: Hook 'shipout/lastpage' executed on wrong page (19 not 21).
-               Rerun to correct this.
-
-(main.aux
-
-Package natbib Warning: Citation(s) may have changed.
-(natbib)                Rerun to get citations correct.
-
-)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\se-pdfdoc.de
+f) [21.21] (main.aux)
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
-
-
-LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
-
-
-Package rerunfilecheck Warning: File `main.out' has changed.
-(rerunfilecheck)                Rerun to get outlines right
-(rerunfilecheck)                or use package `bookmark'.
 
  )
 (see the transcript file for additional information)<C:/Program Files/MiKTeX/fo
@@ -1254,17 +584,17 @@ rograms/MiKTeX/fonts/type1/public/newtx/LibertineMathRM.pfb><C:/Users/ASUS/AppD
 ata/Local/Programs/MiKTeX/fonts/type1/public/libertine/LinBiolinumT.pfb><C:/Use
 rs/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/libertine/LinBiolinumT
 B.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/libertine
-/LinLibertineT.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/pub
-lic/libertine/LinLibertineTB.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/f
-onts/type1/public/libertine/LinLibertineTBI.pfb><C:/Users/ASUS/AppData/Local/Pr
-ograms/MiKTeX/fonts/type1/public/libertine/LinLibertineTI.pfb><C:/Users/ASUS/Ap
-pData/Local/Programs/MiKTeX/fonts/type1/public/libertine/LinLibertineTZ.pfb><C:
-/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/NewTXMI.pfb>
-<C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/NewTXMI7.
-pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txexs
-.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txmi
-aX.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/tx
-sym.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/t
-xsys.pfb>
-Output written on main.pdf (21 pages, 1015053 bytes).
+/LinBiolinumTI.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/pub
+lic/libertine/LinLibertineT.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fo
+nts/type1/public/libertine/LinLibertineTB.pfb><C:/Users/ASUS/AppData/Local/Prog
+rams/MiKTeX/fonts/type1/public/libertine/LinLibertineTI.pfb><C:/Users/ASUS/AppD
+ata/Local/Programs/MiKTeX/fonts/type1/public/libertine/LinLibertineTZ.pfb><C:/U
+sers/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/NewTXMI.pfb><C
+:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/NewTXMI7.pf
+b><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txexs.p
+fb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txmiaX
+.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txsy
+m.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txs
+ys.pfb>
+Output written on main.pdf (21 pages, 1043240 bytes).
 Transcript written on main.log.

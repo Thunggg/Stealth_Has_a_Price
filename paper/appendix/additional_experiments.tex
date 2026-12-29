@@ -3,22 +3,22 @@
 
 \begin{table}[H]
 \centering\scriptsize
-\caption{\textbf{Exact benchmark and attack parameters (RQ1--RQ6 and LQR2D).} Under $P^h$, mission end has probability $0$, so LQR runs reaching horizon $H$ without hitting $\U$ (37\%) count as non-violating.}
+\caption{\textbf{Benchmark manifest and evaluation parameters (RQ1--RQ6, LQR2D).} Under $P^h$, LQR timeouts without hitting $\U$ (37\%) are non-violating; CPU total $\approx 18$\,min, GPU $\approx 1.5$\,h eval ($6$--$8$\,h end-to-end).}
 \label{tab:params}
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.2pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lllll}
+\begin{tabular}{llllrrll}
 \toprule
-Suite & Geometry / Dynamics & Certificate Params & Horizon $H$ & Attack Params\\
+Suite & Dim / Dynamics & Certificate Params & Horizon $H$ & Seeds$\times B$ & Nom.\ Viol. & Attack Params & Hardware / Time\\
 \midrule
-Nav-2D & $31\times 31$, goal prob.\ $0.8$, lava $[20,29]\times[2,9]$ & $h(x_0){=}0.0457$, $\kminus{=}0.465$ & $400$ ($420$ trig., $600$ starve) & tilts $\{4,16\}$; starve $(16,2)$; $\nu{=}20$\\
-Nav-3D & $15^3$, start $(0)^3$, lava $[9,13]\times[1,4]\times[0,14]$ & $h(x_0){=}0.162$, $\kminus{=}0.475$ & $400$ & tilts $\{4,16\}$\\
-LQR & $1{,}201$ cells on $[-4,4]$, $4\sigma\sqrt{dt}$ trunc. & $h(x_0){=}0.00558$, $\kminus{=}0.387$ ($0.118$ $\cosh$) & $3{,}000$ ($3{,}300$ trig., $4{,}000$ nom.) & tilts $\{10,40\}$; starve $(40,0.5)$; $\nu{=}300$\\
-Fine LQR & $dt{=}2.5{\cdot}10^{-4}$, $2{,}401$ cells & $\kminus{=}0.061$, $\kU{=}0.939$, $\Theta{=}0.050$ ($0.019$ $|G|{=}8$) & $12{,}000$ & $\lambda=1/(2\kminus)$, $\alpha=0.05$\\
-LQR2D & $\mathbb{R}^2$, $\sigma{=}0.07$, $\|x\|_2{\ge}1.60$ & 5 seeds $\times$ 500; $\hat{\eps}{\in}[0.008,0.011]$, $\eta_{\mathrm{PAC}}{\in}[0.002,0.003]$ & $120$ & radial $u{=}0.08$, $\mathrm{err}{=}0.15$\\
-Safety-Gym & $\mathbb{R}^{60}/\mathbb{R}^{72}$ (Point/CarGoal1 PPO) & 3 seeds $\times$ 200; $\hat{\eps}{\in}[0.0007,0.0072]$, $\eta_{\mathrm{PAC}}{\in}[0.118,0.217]$ & $500$ & PGD $\{0.05,0.1\}$; Illus.\ $\{0.1,0.3\}$; $\nu{=}50$, bias $0.9$\\
+Nav-2D & $31^2$, goal $0.8$, lava $[20,29]\times[2,9]$ & $h_0{=}0.0457$, $\kminus{=}0.465$ & $400$ ($420/600$) & $3{\times}1{,}000$ & $4.1\%$ & tilts $\{4,16\}$; starve $(16,2)$; $\nu{=}20$ & CPU / 1--4\,min\\
+Nav-3D & $15^3$, $(0)^3$, lava $[9,13]\times[1,4]\times[0,14]$ & $h_0{=}0.162$, $\kminus{=}0.475$ & $400$ & $3{\times}1{,}000$ & $15.1\%$ & tilts $\{4,16\}$ & CPU / 1--4\,min\\
+LQR & 1D $1{,}201$ cells, $4\sigma\sqrt{dt}$ trunc. & $h_0{=}0.00558$, $\kminus{=}0.387$ ($0.118$) & $3{,}000$ ($3.3\text{k}/4\text{k}$) & $3{\times}1{,}000$ & $0.5\%$ & tilts $\{10,40\}$; starve $(40,0.5)$; $\nu{=}300$ & CPU / 1--6\,min\\
+Fine LQR & 1D $dt{=}2.5{\cdot}10^{-4}$, $2{,}401$ cells & $\kminus{=}0.061$, $\kU{=}0.939$, $\Theta{=}0.050$ & $12{,}000$ & $1{,}701$ viol. & $0.6\%$ & $\lambda=1/(2\kminus)$, $\alpha=0.05$, $|G|\in\{1,8\}$ & CPU / 27\,s\\
+LQR2D & $\mathbb{R}^2$, $\sigma{=}0.07$, $\|x\|_2{\ge}1.60$ & $\hat{\eps}{\in}[0.008,0.011]$, $\eta_{\mathrm{cal}}{\in}[0.002,0.003]$ & $120$ & $5{\times}500$ & $0.0\%$ & radial $u{=}0.08$, $\mathrm{err}{=}0.15$ & CPU / 18\,s\\
+Safety-Gym & $\mathbb{R}^{60}/\mathbb{R}^{72}$ (Point/CarGoal1) & $\hat{\eps}{\in}[0.0007,0.0072]$, $\eta_{\mathrm{cal}}{\in}[0.118,0.217]$ & $500$ & $3{\times}200$ & $22\%/14\%$ & PGD $\{0.05,0.1\}$; Illus.\ $\{0.1,0.3\}$; $\nu{=}50$ & GPU / 1.5--8\,h\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\noindent\textbf{Held-out PAC diagnostics.} \texttt{cp\_ucb} ($0.135$--$0.423$ in \texttt{rq6\_safety\_gym.csv}) gives the one-sided $99\%$ Clopper--Pearson UCB on unsafe nominal episodes ($n{=}400$, $\beta{=}0.01$).
+\noindent\textbf{Held-out diagnostics.} \texttt{cp\_ucb} ($0.135$--$0.423$ in \texttt{rq6\_safety\_gym.csv}) gives the $99\%$ Clopper--Pearson UCB on unsafe nominal episodes ($n{=}400$, $\beta{=}0.01$).
