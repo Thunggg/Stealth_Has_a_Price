@@ -454,12 +454,29 @@ me5/fa5free3.enc}{C:/Program Files/MiKTeX/fonts/enc/dvips/fontawesome5/fa5free0
 (figures/fig_pipeline.tex) [3.3]
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/libertine\ot1linuxbiolin
 umt-tlf.fd)) (sections/method.tex
+Underfull \hbox (badness 10000) in paragraph at lines 33--34
+[]$\OML/nxlmi/m/it/10 V\LMS/ntxsy/m/n/10 π\OML/nxlmi/m/it/10 x[]\LMS/ntxsy/m/n/
+10 ∫\OML/nxlmi/m/it/10 ; V\LMS/ntxsy/m/n/10 π\OML/nxlmi/m/it/10 x[]\LMS/ntxsy/m
+/n/10 ∫$\T1/LinuxLibertineT-TLF/m/n/10 (+20) ; grids $\LMS/ntxsy/m/n/10 f\OML/n
+xlmi/m/it/10 ^^U[]\LMS/ntxsy/m/n/10 g\OML/nxlmi/m/it/10 ; R$\T1/LinuxLibertineT
+-TLF/m/n/10 (+20) ; log-
 
 Class acmart Warning: A possible image without description on input line 47.
 
 [4.4{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn
 _edcawa.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libert
-ine/lbtn_fygcup.enc}] [5.5
+ine/lbtn_fygcup.enc}]
+Overfull \hbox (35.83488pt too wide) in paragraph at lines 61--62
+[] []\OML/nxlmi/m/it/10 Q[]\LMS/ntxsy/m/n/10 π\OML/nxlmi/m/it/10 x[]; x[]\LMS/n
+txsy/m/n/10 ∫ù[]π\OML/nxlmi/m/it/10 x[]; x[]\LMS/ntxsy/m/n/10 ∫[] ^^@ \OML/nxlm
+i/m/it/10 ^^T[]\LMS/ntxsy/m/n/10 π\OML/nxlmi/m/it/10 x[]\LMS/ntxsy/m/n/10 ∫$ \T
+1/LinuxLibertineT-TLF/m/n/10 (-20) (for con-tin-u-ous Gauss-ian \T1/zi4/m/n/10 
+LQR2D\T1/LinuxLibertineT-TLF/m/n/10 (-20) , $\OML/nxlmi/m/it/10 ^^T[]\LMS/ntxsy
+/m/n/10 π\OML/nxlmi/m/it/10 x[]\LMS/ntxsy/m/n/10 ∫ \U/ntxmia/m/it/10 = \OML/nxl
+mi/m/it/10 "[]\LMS/ntxsy/m/n/10 k\OML/nxlmi/m/it/10 A[]x[]\LMS/ntxsy/m/n/10 k[]
+k\OML/nxlmi/m/it/10 b[]\LMS/ntxsy/m/n/10 k[]ù\OML/nxlmi/m/it/10 ^^[[]$\T1/Linux
+LibertineT-TLF/m/n/10 (-20) ),
+[5.5
 pdfTeX warning (ext4): destination with the same identifier (name{figure.captio
 n.13}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
@@ -534,22 +551,21 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 
 (tables/main_results_rows.tex) [10.10] [11.11] (tables/rq3_rows.tex)
 (tables/rq4_rows.tex) [12.12] (tables/rq5_grid_rows.tex)
-(tables/rq5_gamma_rows.tex) (tables/rq5_model_rows.tex)
+(tables/rq5_gamma_rows.tex) (tables/rq5_model_rows.tex) [13.13]
 
 LaTeX Font Warning: Font shape `T1/zi4/m/it' undefined
-(Font)              using `T1/zi4/m/n' instead on input line 158.
+(Font)              using `T1/zi4/m/n' instead on input line 156.
 
-[13.13] (tables/rq6_rows.tex) [14.14]) (sections/related_work.tex)
-(sections/discussion.tex [15.15]) (sections/conclusion.tex)
-(sections/ethics.tex) (appendix/proofs.tex [16.16] [17.17])
-(appendix/additional_experiments.tex) (appendix/implementation_details.tex
-Underfull \hbox (badness 7667) in paragraph at lines 5--6
-\T1/LinuxLibertineT-TLF/m/n/10 (+20) Tem-peredL-R-Mix (\T1/zi4/m/n/10 true_prob
-=None\T1/LinuxLibertineT-TLF/m/n/10 (+20) ). Out-puts: \T1/zi4/m/n/10 outputs/{
-rq1..rq6,rq2b,rq3_ext,lqr2d}/
-) (sections/data_availability.tex) [18.18] (main.bbl
-Underfull \vbox (badness 4927) has occurred while \output is active [19.19]
-Underfull \vbox (badness 10000) has occurred while \output is active [20.20])
+(tables/rq6_rows.tex) [14.14]) (sections/related_work.tex
+Underfull \vbox (badness 6094) has occurred while \output is active [15.15])
+(sections/discussion.tex) (sections/conclusion.tex
+Underfull \vbox (badness 1270) has occurred while \output is active [16.16])
+(sections/ethics.tex) (appendix/additional_experiments.tex
+Overfull \hbox (17.26169pt too wide) in paragraph at lines 28--40
+ [][] 
+) (appendix/implementation_details.tex [17.17]) (sections/data_availability.tex
+) (main.bbl [18.18]
+Underfull \vbox (badness 10000) has occurred while \output is active [19.19])
 
 Class acmart Warning: Some images may lack descriptions.
 (acmart)              ACM is committed to complying with the upcoming US ADA ht
@@ -568,7 +584,7 @@ ence can ingest your work..
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\se-utf8.def)
 
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\se-pdfdoc.de
-f) [21.21] (main.aux)
+f) [20.20] (main.aux)
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
@@ -597,5 +613,5 @@ fb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txmiaX
 .pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txsy
 m.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txs
 ys.pfb>
-Output written on main.pdf (21 pages, 1045354 bytes).
+Output written on main.pdf (20 pages, 1014715 bytes).
 Transcript written on main.log.

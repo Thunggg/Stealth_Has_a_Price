@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Run RQ1-RQ5 on an EC2 CPU instance (see docs/ec2_experiment_guide.md).
+# Run exact Markov-chain & LQR2D CPU stages (RQ1-RQ5).
 # Resumable: a stage whose outputs/<stage>/run_record.json lists it as
-# completed is skipped. Stages run in parallel (one process each), logs go to
-# outputs/logs/<stage>.log. RQ6 is not included (manual provisioning needed).
-# Usage: bash scripts/run_all_ec2.sh [N_PARALLEL] [STAGES...]
+# completed is skipped. Logs go to outputs/logs/<stage>.log.
+# Usage: bash scripts/run_all_markov.sh [N_PARALLEL] [STAGES...]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NPAR="${1:-3}"; shift || true

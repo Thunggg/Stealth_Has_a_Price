@@ -454,12 +454,29 @@ me5/fa5free3.enc}{C:/Program Files/MiKTeX/fonts/enc/dvips/fontawesome5/fa5free0
 (figures/fig_pipeline.tex) [3.3]
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/libertine\ot1linuxbiolin
 umt-tlf.fd)) (sections/method.tex
+Underfull \hbox (badness 10000) in paragraph at lines 33--34
+[]$\OML/nxlmi/m/it/10 V\LMS/ntxsy/m/n/10 π\OML/nxlmi/m/it/10 x[]\LMS/ntxsy/m/n/
+10 ∫\OML/nxlmi/m/it/10 ; V\LMS/ntxsy/m/n/10 π\OML/nxlmi/m/it/10 x[]\LMS/ntxsy/m
+/n/10 ∫$\T1/LinuxLibertineT-TLF/m/n/10 (+20) ; grids $\LMS/ntxsy/m/n/10 f\OML/n
+xlmi/m/it/10 ^^U[]\LMS/ntxsy/m/n/10 g\OML/nxlmi/m/it/10 ; R$\T1/LinuxLibertineT
+-TLF/m/n/10 (+20) ; log-
 
-Class acmart Warning: A possible image without description on input line 44.
+Class acmart Warning: A possible image without description on input line 47.
 
 [4.4{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn
 _edcawa.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libert
-ine/lbtn_fygcup.enc}] [5.5
+ine/lbtn_fygcup.enc}]
+Overfull \hbox (35.83488pt too wide) in paragraph at lines 61--62
+[] []\OML/nxlmi/m/it/10 Q[]\LMS/ntxsy/m/n/10 π\OML/nxlmi/m/it/10 x[]; x[]\LMS/n
+txsy/m/n/10 ∫ù[]π\OML/nxlmi/m/it/10 x[]; x[]\LMS/ntxsy/m/n/10 ∫[] ^^@ \OML/nxlm
+i/m/it/10 ^^T[]\LMS/ntxsy/m/n/10 π\OML/nxlmi/m/it/10 x[]\LMS/ntxsy/m/n/10 ∫$ \T
+1/LinuxLibertineT-TLF/m/n/10 (-20) (for con-tin-u-ous Gauss-ian \T1/zi4/m/n/10 
+LQR2D\T1/LinuxLibertineT-TLF/m/n/10 (-20) , $\OML/nxlmi/m/it/10 ^^T[]\LMS/ntxsy
+/m/n/10 π\OML/nxlmi/m/it/10 x[]\LMS/ntxsy/m/n/10 ∫ \U/ntxmia/m/it/10 = \OML/nxl
+mi/m/it/10 "[]\LMS/ntxsy/m/n/10 k\OML/nxlmi/m/it/10 A[]x[]\LMS/ntxsy/m/n/10 k[]
+k\OML/nxlmi/m/it/10 b[]\LMS/ntxsy/m/n/10 k[]ù\OML/nxlmi/m/it/10 ^^[[]$\T1/Linux
+LibertineT-TLF/m/n/10 (-20) ),
+[5.5
 pdfTeX warning (ext4): destination with the same identifier (name{figure.captio
 n.13}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
@@ -514,15 +531,8 @@ has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.62 
-     ]) (sections/theory.tex [6.6]
-Overfull \hbox (5.91246pt too wide) in paragraph at lines 49--50
-[][]\T1/LinuxLibertineT-TLF/m/sc/10 (-20) Proposition 6.5 (Di-rect mon-i-tor-in
-g as a like-li-hood-ra-tio test). []\T1/LinuxLibertineT-TLF/m/it/10 (-20) If $\
-OML/nxlmi/m/it/10 V \U/ntxmia/m/it/10 = \OML/nxlmi/m/it/10 h$\T1/LinuxLibertine
-T-TLF/m/it/10 (-20) , then $\OML/nxlmi/m/it/10 d\U/ntxsym/m/n/10 P[]\LMS/ntxsy/
-m/n/10 ù\OML/nxlmi/m/it/10 d\U/ntxsym/m/n/10 P[]\LMS/ntxsy/m/n/10 j[] \U/ntxmia
-/m/it/10 =
-[7.7] [8.8]) (sections/experiments.tex (tables/rq1_rows.tex)
+     ]) (sections/theory.tex [6.6] [7.7] [8.8]) (sections/experiments.tex
+[9.9] (tables/rq1_rows.tex)
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 49.
@@ -539,26 +549,23 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 49.
 
-[9.9] (tables/main_results_rows.tex) [10.10] (tables/rq3_rows.tex)
-(tables/rq4_rows.tex) [11.11]
-Underfull \vbox (badness 3407) has occurred while \output is active [12.12]
-(tables/rq5_grid_rows.tex) (tables/rq5_gamma_rows.tex)
-(tables/rq5_model_rows.tex)
+(tables/main_results_rows.tex) [10.10] [11.11] (tables/rq3_rows.tex)
+(tables/rq4_rows.tex) [12.12] (tables/rq5_grid_rows.tex)
+(tables/rq5_gamma_rows.tex) (tables/rq5_model_rows.tex) [13.13]
 
 LaTeX Font Warning: Font shape `T1/zi4/m/it' undefined
-(Font)              using `T1/zi4/m/n' instead on input line 158.
+(Font)              using `T1/zi4/m/n' instead on input line 156.
 
-(tables/rq6_rows.tex) [13.13]) (sections/related_work.tex
-Underfull \vbox (badness 1721) has occurred while \output is active [14.14])
-(sections/discussion.tex) (sections/conclusion.tex [15.15])
-(sections/ethics.tex) (appendix/proofs.tex [16.16] [17.17])
-(appendix/additional_experiments.tex) (appendix/implementation_details.tex
-Underfull \hbox (badness 1990) in paragraph at lines 5--6
-\T1/LinuxLibertineT-TLF/m/n/10 (+20) Package \T1/zi4/m/it/10 stealth_emonitor \
-T1/LinuxLibertineT-TLF/m/n/10 (+20) pro-vides chains, cer-tifi-cates, at-tacks,
- mon-i-tors (\T1/zi4/m/it/10 CC-Mix-clip\T1/LinuxLibertineT-TLF/m/n/10 (+20) ,
-) [18.18] (sections/data_availability.tex) (main.bbl [19.19]
-Underfull \vbox (badness 10000) has occurred while \output is active [20.20])
+(tables/rq6_rows.tex) [14.14]) (sections/related_work.tex
+Underfull \vbox (badness 6094) has occurred while \output is active [15.15])
+(sections/discussion.tex) (sections/conclusion.tex
+Underfull \vbox (badness 1270) has occurred while \output is active [16.16])
+(sections/ethics.tex) (appendix/additional_experiments.tex
+Overfull \hbox (17.26169pt too wide) in paragraph at lines 28--40
+ [][] 
+) (appendix/implementation_details.tex [17.17]) (sections/data_availability.tex
+) (main.bbl [18.18]
+Underfull \vbox (badness 10000) has occurred while \output is active [19.19])
 
 Class acmart Warning: Some images may lack descriptions.
 (acmart)              ACM is committed to complying with the upcoming US ADA ht
@@ -577,7 +584,7 @@ ence can ingest your work..
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\se-utf8.def)
 
 (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\se-pdfdoc.de
-f) [21.21] (main.aux)
+f) [20.20] (main.aux)
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
@@ -594,15 +601,17 @@ rograms/MiKTeX/fonts/type1/public/newtx/LibertineMathRM.pfb><C:/Users/ASUS/AppD
 ata/Local/Programs/MiKTeX/fonts/type1/public/libertine/LinBiolinumT.pfb><C:/Use
 rs/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/libertine/LinBiolinumT
 B.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/libertine
-/LinLibertineT.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/pub
-lic/libertine/LinLibertineTB.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/f
-onts/type1/public/libertine/LinLibertineTI.pfb><C:/Users/ASUS/AppData/Local/Pro
-grams/MiKTeX/fonts/type1/public/libertine/LinLibertineTZ.pfb><C:/Users/ASUS/App
-Data/Local/Programs/MiKTeX/fonts/type1/public/newtx/NewTXMI.pfb><C:/Users/ASUS/
-AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/NewTXMI7.pfb><C:/Users/A
-SUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txexs.pfb><C:/Users/
-ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txmiaX.pfb><C:/User
-s/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txsym.pfb><C:/Use
-rs/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txsys.pfb>
-Output written on main.pdf (21 pages, 1010077 bytes).
+/LinBiolinumTI.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/pub
+lic/libertine/LinLibertineT.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fo
+nts/type1/public/libertine/LinLibertineTB.pfb><C:/Users/ASUS/AppData/Local/Prog
+rams/MiKTeX/fonts/type1/public/libertine/LinLibertineTI.pfb><C:/Users/ASUS/AppD
+ata/Local/Programs/MiKTeX/fonts/type1/public/libertine/LinLibertineTZ.pfb><C:/U
+sers/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/NewTXMI.pfb><C
+:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/NewTXMI7.pf
+b><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txexs.p
+fb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txmiaX
+.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txsy
+m.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/newtx/txs
+ys.pfb>
+Output written on main.pdf (20 pages, 1014715 bytes).
 Transcript written on main.log.

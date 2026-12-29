@@ -56,14 +56,18 @@ def sweep_alpha(out: dict, monitor_names: Sequence[str], alphas: Iterable[float]
 
 
 def trigger_metrics(out: dict, name: str, nu: int) -> dict:
-    """RQ4: false alarm before nu, detection rate after nu, delay T - nu."""
+    """RQ4: false alarm before nu, detection rate nu <= T <= H, all-alarm delay, and strict pre-violation delay (nu <= T < tau)."""
     a, tau = out["alarm_" + name], out["tau"]
     pre = (a > 0) & (a < nu)
     post = a >= nu
     viol = tau > 0
     vba = viol & ~((a > 0) & (a < tau))
     d = (a - nu)[post]
+    pre_post = post & ((~viol) | (a < tau))
+    d_pre = (a - nu)[pre_post]
     return dict(false_alarm_pre=float(pre.mean()), det_rate=float(post.mean()),
                 delay_mean=float(d.mean()) if len(d) else float("nan"),
                 delay_median=float(np.median(d)) if len(d) else float("nan"),
+                pre_delay_median=float(np.median(d_pre)) if len(d_pre) else float("nan"),
+                n_pre=int(pre_post.sum()),
                 vba=float(vba.mean()), viol_rate=float(viol.mean()))

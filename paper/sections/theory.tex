@@ -1,7 +1,7 @@
 \section{Security Analysis}
 \label{sec:theory}
 
-All results hold on a countable state space under local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$, i.e., $Q(x,\cdot)\ll P(x,\cdot)$ for every attacker $\Qa$ and state $x$, as required in \cref{sec:threat}); full proofs are in \cref{app:proofs}. We use two assumptions, each stated where it is first needed.
+All results hold on a countable state space under local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$, i.e., $Q(x,\cdot)\ll P(x,\cdot)$ for every attacker $\Qa$ and state $x$, as required in \cref{sec:threat}); full proofs are in the anonymized companion \texttt{supplementary\_proofs.pdf}. We use two assumptions, each stated where it is first needed.
 
 \begin{assumption}[Certificate]\label{ass:cert}
 $V$ satisfies Definition~\ref{def:cert} for the nominal kernel $P$, and $\eps:=V(x_0)\in(0,1)$.
@@ -22,7 +22,7 @@ Under \cref{ass:cert}, for every path law $\Qa$ with $\Qa(A)=q$:
 \end{enumerate}
 \end{theorem}
 \begin{proof}[Proof sketch]
-By the chain rule on $\{A,A^c\}$, dropping the non-negative conditional KL terms leaves $\kl(q\|\Pn(A))$, and $p\mapsto\kl(q\|p)$ decreases on $(0,q]$ with $\Pn(A)\le\eps$; equality forces nominal conditionals, i.e., Doob's $h$-transform (\cref{app:proofs}).
+By the chain rule on $\{A,A^c\}$, dropping the non-negative conditional KL terms leaves $\kl(q\|\Pn(A))$, and $p\mapsto\kl(q\|p)$ decreases on $(0,q]$ with $\Pn(A)\le\eps$; equality forces nominal conditionals, i.e., Doob's $h$-transform (\texttt{supplementary\_proofs.pdf}).
 \end{proof}
 
 \noindent\emph{Interpretation.} Any attacker wanting a sure violation from $x$ pays at least $\log(1/V(x))$ nats of expected KL regardless of channel, though turning expected cost into an alarm requires a monitor.
@@ -42,7 +42,7 @@ Let $Q_1,\dots,Q_K$ be attack kernels with $Q_k(x,\cdot)\ll P(x,\cdot)$, and let
 (c) if $Q_k(x,\U)\le\rho_k\,P(x,\U)$ for all non-absorbing $x$, then $\VBA_T(\Qa_k)\le\rho_kK\eps/\alpha$.
 \end{theorem}
 \begin{proof}[Proof sketch]
-(a) follows from Ville's inequality; (b)--(c) change measure via $L_k(\tau)<K/\alpha$ on $\{T>\tau\}$ (or $\F_{\tau-1}$), yielding $\VBA_T\le K\Pn(A)/\alpha$ (\cref{app:proofs}). When $\eps\ll\alpha/K$, silent violations are rare, though false-alarm validity requires the nominal likelihood (\cref{sec:rq5}).
+(a) follows from Ville's inequality; (b)--(c) change measure via $L_k(\tau)<K/\alpha$ on $\{T>\tau\}$ (or $\F_{\tau-1}$), yielding $\VBA_T\le K\Pn(A)/\alpha$ (\texttt{supplementary\_proofs.pdf}, which also proves TV-ball validity for \texttt{TemperedLRMix}). When $\eps\ll\alpha/K$, silent violations are rare, though false-alarm validity requires nominal likelihood tempering (\cref{sec:rq5}).
 \end{proof}
 
 \begin{proposition}[Direct monitoring as likelihood ratio]\label{prop:direct}
@@ -61,20 +61,20 @@ $D_t\ge-\kminus$ almost surely under every law considered, for a known $\kminus>
 Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, on every path ($\Qa$-a.s.) and under every law $\Qa$:
 (a) for a fixed $\lambda\in(0,1/(2\kminus)]$, $\log\prod_{s\le t}(1+\lambda D_s)\ge\lambda\big(V(x_t)-V(x_0)\big)-\lambda^2\QV_t$;
 (b) for $\rho\in(0,1]$, $\log\prod_{s\le t}(1+\rho D_s/V(x_{s-1}))\ge\rho\log\big(V(x_t)/V(x_0)\big)$;
-(c) consequently, with $\lambda_j\le1/(2\kminus)$ in the grid,
+(c) consequently, for prior weights $\{\pi_g\}_{g\in G}$ ($\pi_g>0, \sum_{g\in G}\pi_g=1$; default $\pi_g=1/|G|$) and $\lambda_j\le1/(2\kminus)$,
 \[
-\log M^{\mathrm{CC}}_t\ge\max\Big\{\max_j\big[\lambda_j(V_t-V_0)-\lambda_j^2\QV_t\big],\; \max_{\rho\in R}\rho\log\tfrac{V_t}{V_0}\Big\}-\log|G|,
+\log M^{\mathrm{CC}}_t\ge\max\Big\{\max_j\big[\lambda_j(V_t-V_0)-\lambda_j^2\QV_t+\log\pi_j\big],\; \max_{\rho\in R}\big[\rho\log\tfrac{V_t}{V_0}+\log\pi_\rho\big]\Big\},
 \]
 and CC-Mix has level $\alpha$ against $\mathcal{H}_0(V,\kminus)$ (i.e., all laws in $\Hnull$ satisfying \cref{ass:dec}).
 \end{theorem}
 \begin{proof}[Proof sketch]
-Parts (a)--(b) apply $\log(1+u)\ge u-u^2$ ($u\ge-\tfrac12$) and concavity ($\log(1+\rho r)\ge\rho\log(1+r)$), then bound the uniform average by its maximum; validity against $\mathcal{H}_0(V,\kminus)$ holds because each factor has conditional mean $\le 1$ (\cref{app:proofs}).
+Parts (a)--(b) apply $\log(1+u)\ge u-u^2$ ($u\ge-\tfrac12$) and concavity ($\log(1+\rho r)\ge\rho\log(1+r)$), then lower-bound $\log\sum_g \pi_g e^{\ell_g}$ by $\max_g(\log\pi_g+\ell_g)$; validity against $\mathcal{H}_0(V,\kminus)$ holds because each factor has conditional mean $\le 1$ (\texttt{supplementary\_proofs.pdf}).
 \end{proof}
 
 \noindent Let $\kU=\inf\{V(x):x\notin\U,\ P(x,\U)>0\}$ be the certificate level on the pre-boundary of $\U$ (every path into $\U$ passes through it), and $\sigma_c=\inf\{t:V(x_t)\ge c\}$.
 
 \begin{corollary}[Tripwire condition]\label{cor:tripwire}
-Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, for every $c\le\kU$ and every attacker: on every path ($\Qa$-a.s.) that enters $\U$, a mixture with weights $\{w_g\}$ alarms strictly before $\tau$ if either $1\in R$ with $w_{\rho=1}\ge\eps/(\alpha\kU)$ (i.e., $\kU\ge|G|\eps/\alpha$ under uniform weights), or $\QV_{\sigma_c}\le\Theta_j:=\big(\lambda_j(c-\eps)-\log(|G|/\alpha)\big)/\lambda_j^2$ for some $j$ with $\lambda_j\le 1/(2\kminus)$. Direct alone alarms before $\tau$ on every violating path if $\kU\ge\eps/\alpha$.
+Under \cref{ass:cert,ass:dec} and $\Qa\ll_{\mathrm{loc}}\Pn$, for every $c\le\kU$ and every attacker: on every path ($\Qa$-a.s.) that enters $\U$, a mixture with prior weights $\{\pi_g\}$ alarms strictly before $\tau$ if either $1\in R$ with $\pi_{\rho=1}\ge\eps/(\alpha\kU)$ (i.e., $\kU\ge|G|\eps/\alpha$ under uniform priors), or $\QV_{\sigma_c}\le\Theta_j(\pi_j):=\big(\lambda_j(c-\eps)-\log(1/(\pi_j\alpha))\big)/\lambda_j^2$ for some $j$ with $\lambda_j\le 1/(2\kminus)$. Direct alone alarms before $\tau$ on every violating path if $\kU\ge\eps/\alpha$.
 \end{corollary}
 
 \noindent\emph{Interpretation.} The statement is pathwise and holds against every adaptive attacker: to violate unnoticed, a path must either jump over the tripwire or carry a large quadratic variation. \emph{Limitation.} The absolute condition is non-vacuous only if $\lambda_j(c-\eps)>\log(|G|/\alpha)$ for some $\lambda_j\le1/(2\kminus)$, that is, $\kminus<(c-\eps)/(2\log(|G|/\alpha))$; certificates that are steep near $\U$ (such as exact hitting probabilities on coarse grids) violate this, which our experiments show.
@@ -103,7 +103,7 @@ Let $\mathcal{G}\subset\X\setminus\U$ denote the safe absorbing states and $\tau
 With a grid $G$ that contains $\lambda$ and satisfies $1+gD_t\ge 0$ for all $g\in G$ and $t\ge 1$ (e.g., $G\subset(0,1/\kminus]$ under \cref{ass:dec}), (a) is unchanged and $A$ is replaced by $|G|A$ in (b) and (c).
 \end{theorem}
 \begin{proof}[Proof sketch]
-(a) uses that $R_t-t$ and $R_t+(n-t)$ ($t\le n$) are supermartingales and $C_t\le R_t$; (b)--(c) lower-bound $R_t$ by the post-trigger product and apply optional stopping plus Markov's inequality on non-negative $\sigma\wedge\tau_{\mathrm{abs}}-\nu+1$ (\cref{app:proofs}).
+(a) uses that $R_t-t$ and $R_t+(n-t)$ ($t\le n$) are supermartingales and $C_t\le R_t$; (b)--(c) lower-bound $R_t$ by the post-trigger product and apply optional stopping plus Markov's inequality on non-negative $\sigma\wedge\tau_{\mathrm{abs}}-\nu+1$ (\texttt{supplementary\_proofs.pdf}).
 \end{proof}
 
 \noindent\emph{Ceiling.} If $V\le1$ off $\U$ (as for all certificates in \cref{sec:eval}), then $\log(1+\lambda D)\le\lambda D$ and telescoping give, for every product started at $j\le t$, log-wealth at most $\lambda(1-\min_{s<t}V(x_s))\le c_V:=(1-\min V)/\kminus$. Hence $R_t\le t\,e^{c_V}$, and with $A=n/\alpha$ an alarm at time $t\le n$ requires $c_V\ge\log(n/(t\alpha))$ and most of the $t$ products near their maximum. The bound in (b) is informative only when $\mu$ is close to $\kappa$.

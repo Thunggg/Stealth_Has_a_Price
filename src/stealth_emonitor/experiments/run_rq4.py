@@ -41,5 +41,5 @@ def run(cfg: dict, w: Writer) -> None:
                     rows.append(r)
                 LOG.info("rq4 %s theta=%g seed=%d", env_key, th, seed)
     cols = ["env", "cert", "theta", "seed", "monitor", "false_alarm_pre", "det_rate", "delay_mean",
-            "delay_median", "vba", "viol_rate", "kappa_minus", "drift_median"]
+            "delay_median", "pre_delay_median", "n_pre", "vba", "viol_rate", "kappa_minus", "drift_median"]
     w.csv(pd.DataFrame(rows)[cols], "rq4_trigger_delay.csv")

@@ -51,7 +51,7 @@ The demo runs all RQ1-RQ5 drivers on small chains (Nav 11x11, Nav 7^3, LQR with 
 
 ## Real runs (EC2)
 ```
-bash scripts/run_all_ec2.sh 6                 # RQ1-RQ5, resumable, logs in outputs/logs/
+bash scripts/run_all_markov.sh 6                 # RQ1-RQ5, resumable, logs in outputs/logs/
 python scripts/export_for_paper.py --input outputs/rq1 outputs/rq2 outputs/rq2b outputs/rq3 outputs/rq4 outputs/rq5 --paper-dir <copy of the paper folder>
 ```
 Or one RQ at a time: `make reproduce-rq3`. Staged form: `python scripts/run_experiment.py --config configs/rq1.yaml --stage prepare|run|evaluate`. Instance suggestions and estimated times: `docs/ec2_experiment_guide.md`. RQ1--RQ5, RQ2b, LQR2D, and RQ3-Ext finish in under 10 minutes on CPU. RQ6 runs Safety-Gymnasium PPO training, neural certificate calibration (`_ElementwiseBarrier` + `estimate_conditional_drifts`), and adversarial evaluation via `bash scripts/run_rq6_ec2.sh` (`ulimit -n 65536` required on Linux/MuJoCo EGL hosts; ~1.5 hours in parallel across 6 workers reusing PPO checkpoints on a 16-core/NVIDIA A10G host, or ~6--8 hours sequentially including PPO training).
@@ -80,7 +80,7 @@ src/stealth_emonitor/
   theory/      closed forms of Sec. 6 and numerical checks
   experiments/ run_rq1..rq6, ablation, sensitivity, aggregate, export, previews
   utils/       seeding, provenance (run records), io, logging, validation
-scripts/      run_synthetic_demo.py run_experiment.py export_for_paper.py make_plots.py run_all_ec2.sh
+scripts/      run_synthetic_demo.py run_experiment.py export_for_paper.py make_plots.py run_all_markov.sh
 tests/        pytest suite (no network, no GPU)
 docs/ audits/ outputs/
 ```

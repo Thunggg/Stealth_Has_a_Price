@@ -34,9 +34,11 @@
 % (d) budget map
 \nextgroupplot[title={\footnotesize (d) $\log\frac{1}{h(x)}$ on Nav-2D}, xlabel={cell $x_2$}, ylabel={cell $x_1$},
   view={0}{90}, colormap={hs}{color=(hsRed) color=(hsOrange!60) color=(hsBlueF) color=(hsBlue)},
-  colorbar, colorbar style={width=2.5mm, ticklabel style={font=\scriptsize}},
+  colorbar, colorbar style={width=2.5mm, ticklabel style={font=\scriptsize}, title={\scriptsize nats}},
   xmin=-0.5, xmax=30.5, ymin=-0.5, ymax=30.5, grid=none, enlargelimits=false, point meta min=0, point meta max=8]
 \addplot[matrix plot*, mesh/cols=31, point meta=explicit] table[x=y, y=x, meta=budget, col sep=comma] {\resdir/rq1_map_h.csv};
+\addplot[only marks, mark=diamond*, mark size=2.4pt, black] coordinates {(0,0)};
+\node[black, font=\scriptsize, anchor=south west] at (axis cs:0.4,0.4) {$x_0$};
 \end{groupplot}
 \end{tikzpicture}}\\[-1pt]
 \pgfplotslegendfromname{rqonelegend}}
@@ -53,6 +55,8 @@
 \addplot[hsPurpleF, fill opacity=0.8] fill between[of=bnd and top];
 \addlegendentry{impossible}
 \addplot[hsGray, dashed, line width=0.8pt, forget plot] coordinates {(1,-0.02) (1,1.05)};
+\addplot[hsGreen, dotted, line width=0.9pt, forget plot] coordinates {(0.0477,-0.02) (0.0477,1.05)};
+\addplot[hsBlue, dotted, line width=0.9pt, forget plot] coordinates {(0.5146,-0.02) (0.5146,1.05)};
 \addplot[hsBlue, mark=*, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_lqr-h_Direct.csv};
 \addlegendentry{Direct, LQR}
 \addplot[hsGreen, mark=square*, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav2d-h_Direct.csv};
@@ -75,7 +79,9 @@
 \addplot[hsRed, only marks, mark=x, mark size=1.4pt, opacity=0.7] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_missed.csv};
 \addlegendentry{not pre-empted}
 \addplot[hsPurple, line width=1.1pt, dashdotted] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_theta.csv};
-\addlegendentry{$\Theta$ (Cor.~\ref{cor:tripwire})}
+\addlegendentry{$\Theta_1\,({=}0.050, |G|{=}1)$}
+\addplot[hsOrange, line width=0.9pt, dashed] coordinates {(0.0192, 0.3) (0.0192, 60)};
+\addlegendentry{$\Theta_8\,({=}0.019, |G|{=}8)$}
 \end{axis}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rqtwoblegend}}

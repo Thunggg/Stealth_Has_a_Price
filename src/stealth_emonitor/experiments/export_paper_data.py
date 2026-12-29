@@ -245,22 +245,34 @@ def tables_rq4(d4: pd.DataFrame, o: _Out, nus: dict | None = None) -> None:
     for env in ["lqr", "nav2d"]:
         for th in sorted(d4[d4.env == env].theta.unique()):
             sub = d4[(d4.env == env) & (d4.theta == th)]
-            lines.append(f"\\multicolumn{{5}}{{l}}{{\\textit{{{names[env]}, $\\nu={nus.get(env, '?')}$}}, trigger $\\theta={th:g}$ ({100*sub.viol_rate.mean():.0f}\\% violate)}}\\\\")
+            lines.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{names[env]}, $\\nu={nus.get(env, '?')}$}}, trigger $\\theta={th:g}$ ({100*sub.viol_rate.mean():.0f}\\% violate)}}\\\\")
             for m in ["Direct", "DAB", "e-SR", "e-CUSUM", "CC-Mix-8"]:
                 s = sub[sub.monitor == m]
                 fa_str = pm(s.false_alarm_pre.mean(), s.false_alarm_pre.std())
                 det_str = pm(s.det_rate.mean(), s.det_rate.std())
                 pre_str = pm(s.pre_v.mean(), s.pre_v.std())
-                dm = s.delay_median.mean()
+                dm = s.delay_median.dropna().mean()
                 n_det = int(round(s.det_rate.sum() * 1000))
                 if np.isnan(dm) or n_det == 0:
                     del_str = "--"
                 else:
-                    q25 = float(s.delay_median.quantile(0.25))
-                    q75 = float(s.delay_median.quantile(0.75))
+                    q25 = float(s.delay_median.dropna().quantile(0.25))
+                    q75 = float(s.delay_median.dropna().quantile(0.75))
                     star = "$^\\ast$" if n_det < 20 else ""
                     del_str = f"{dm:.0f}{star}\\,[{q25:.0f},{q75:.0f}]"
-                lines.append(f"{ren.get(m, m)} & {fa_str} & {det_str} & {del_str} & {pre_str}\\\\")
+                if "pre_delay_median" in s.columns and "n_pre" in s.columns:
+                    pdm = s["pre_delay_median"].dropna().mean()
+                    n_pre = int(s["n_pre"].sum())
+                    if np.isnan(pdm) or n_pre == 0:
+                        pdel_str = "--"
+                    else:
+                        pq25 = float(s["pre_delay_median"].dropna().quantile(0.25))
+                        pq75 = float(s["pre_delay_median"].dropna().quantile(0.75))
+                        pstar = "$^\\ast$" if n_pre < 20 else ""
+                        pdel_str = f"{pdm:.0f}{pstar}\\,[{pq25:.0f},{pq75:.0f}]"
+                else:
+                    pdel_str = "--"
+                lines.append(f"{ren.get(m, m)} & {fa_str} & {det_str} & {del_str} & {pdel_str} & {pre_str}\\\\")
             lines.append("\\midrule")
     if lines:
         lines[-1] = "\\bottomrule"
@@ -379,7 +391,8 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
             fa_m=("false_alarm", "mean"), fa_s=("false_alarm", "std"),
             pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
         ).reset_index()
-        lat = valid_sub.groupby("monitor")[["p50_latency_ms", "p99_latency_ms"]].mean()
+        lat_cols = ["p50_latency_ms", "p99_latency_ms"] + (["p50_e2e_ms", "p99_e2e_ms"] if "p50_e2e_ms" in valid_sub.columns else [])
+        lat = valid_sub.groupby("monitor")[lat_cols].mean()
         vr_att = valid_sub.groupby("attack")["viol_rate"].mean()
         env_tex = str(env).replace("_", "\\_")
         if bad_seeds:
@@ -389,20 +402,24 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
             env_hdr = f"{env_tex} (valid seeds \\{{{gs}\\}}; seed {bs}$^\\ddagger$ below)"
         else:
             env_hdr = env_tex
-        lines.append(f"\\multicolumn{{9}}{{l}}{{\\textit{{{env_hdr}}}}}\\\\")
+        lines.append(f"\\multicolumn{{10}}{{l}}{{\\textit{{{env_hdr}}}}}\\\\")
         v_cells = [f"{{\\scriptsize {100 * vr_att.loc[a]:.1f}}}" if a in vr_att.index else "{\\scriptsize --}" for a in att_all]
-        lines.append("{\\scriptsize viol. (\\%)} & " + " & ".join(v_cells) + " & {\\scriptsize --}\\\\")
+        lines.append("{\\scriptsize viol. (\\%)} & " + " & ".join(v_cells) + " & {\\scriptsize --} & {\\scriptsize --}\\\\")
         nom_vr = float(vr_att.loc["nominal"]) if "nominal" in vr_att.index else np.nan
-        dv_cells = ["{\\scriptsize --}"] + [
-            f"{{\\scriptsize {100 * (float(vr_att.loc[a]) - nom_vr):+.1f}}}"
-            if (not np.isnan(nom_vr) and a in vr_att.index) else "{\\scriptsize --}"
-            for a in att_cols
-        ]
-        lines.append("{\\scriptsize $\\Delta$viol. (pp)} & " + " & ".join(dv_cells) + " & {\\scriptsize --}\\\\")
-        lines.append("\\cmidrule(lr){1-9}")
+        dv_cells = ["{\\scriptsize --}"]
+        for a in att_cols:
+            if not np.isnan(nom_vr) and a in vr_att.index:
+                dv_pp = 100.0 * (float(vr_att.loc[a]) - nom_vr)
+                dv_str = "0.0" if abs(dv_pp) < 0.05 else f"{dv_pp:+.1f}"
+                dv_cells.append(f"{{\\scriptsize {dv_str}}}")
+            else:
+                dv_cells.append("{\\scriptsize --}")
+        lines.append("{\\scriptsize $\\Delta$viol. (pp)} & " + " & ".join(dv_cells) + " & {\\scriptsize --} & {\\scriptsize --}\\\\")
+        lines.append("\\cmidrule(lr){1-10}")
         present_mons = [m for m in mon_order if m in set(g.monitor.unique())]
         for m in sorted(set(g.monitor.unique()) - set(present_mons)):
             present_mons.append(m)
+        nom_l2 = sub_env[(sub_env.attack == "nominal") & (sub_env.monitor == "CC-Mix-8")]["ccmix_line2_frac"].max() if "ccmix_line2_frac" in sub_env.columns else np.nan
         for mon in present_mons:
             mon_g = g[g.monitor == mon].set_index("attack")
             if "nominal" in mon_g.index and not np.isnan(mon_g.loc["nominal", "fa_m"]):
@@ -416,9 +433,10 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
                 else:
                     cells.append("---")
             if mon in lat.index:
-                lat_str = f"{lat.loc[mon, 'p50_latency_ms']:.3f}/{lat.loc[mon, 'p99_latency_ms']:.3f}"
+                upd_str = f"{lat.loc[mon, 'p50_latency_ms']:.3f}/{lat.loc[mon, 'p99_latency_ms']:.3f}"
+                e2e_str = f"{lat.loc[mon, 'p50_e2e_ms']:.3f}/{lat.loc[mon, 'p99_e2e_ms']:.3f}" if "p50_e2e_ms" in lat.columns else "---"
             else:
-                lat_str = "---"
+                upd_str, e2e_str = "---", "---"
             mon_tex = str(mon_disp.get(mon, mon)).replace("_", "\\_")
             fa_val = mon_g.loc["nominal", "fa_m"] if "nominal" in mon_g.index else np.nan
             vacuous_fa = not np.isnan(fa_val) and fa_val >= 1.0 - 1e-6
@@ -429,28 +447,28 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
             elif high_fa:
                 mon_tex = f"{mon_tex}$^\\dagger$"
                 cells = [f"\\textcolor{{black!60}}{{\\textit{{{c}}}}}" if c != "---" else c for c in cells]
-            lines.append(f"{mon_tex} & {fa_str} & {' & '.join(cells)} & {lat_str}\\\\")
+            lines.append(f"{mon_tex} & {fa_str} & {' & '.join(cells)} & {upd_str} & {e2e_str}\\\\")
+            if mon == "CC-Mix-8" and not np.isnan(nom_l2) and nom_l2 == 0.0 and vacuous_fa:
+                lines.append(f"CC-Mix-clip$^\\dagger$ & {fa_str} & {' & '.join(cells)} & {upd_str} & {e2e_str}\\\\")
         if bad_seeds:
             inv_sub = sub_env[sub_env["seed"].isin(bad_seeds)]
             min_vu_bad = float(inv_sub["min_v_unsafe"].min())
             nom_bad = float(inv_sub[inv_sub.attack == "nominal"]["viol_rate"].mean())
             def _bad_val(mon: str, att: str, col: str) -> str:
                 r = inv_sub[(inv_sub.monitor == mon) & (inv_sub.attack == att)][col]
-                return f"{100 * float(r.mean()):.1f}" if not r.empty and not np.isnan(r.mean()) else "--"
+                return f"{100 * float(r.mean()):.1f}\\%" if not r.empty and not np.isnan(r.mean()) else "--"
             bs_lbl = ",".join(str(int(s)) for s in bad_seeds)
-            diag_cells = [
-                f"{_bad_val('Ratio-PAC', 'nominal', 'false_alarm')}/{_bad_val('BehaviorGuard', 'nominal', 'false_alarm')}",
-                "--",
-                f"{_bad_val('Ratio-PAC', 'pgd_eps0.1', 'pre_catch_given_viol')}/{_bad_val('BehaviorGuard', 'pgd_eps0.1', 'pre_catch_given_viol')}",
-                "--", "--",
-                f"{_bad_val('Ratio-PAC', 'trigger', 'pre_catch_given_viol')}/{_bad_val('BehaviorGuard', 'trigger', 'pre_catch_given_viol')}",
-                f"{_bad_val('Ratio-PAC', 'starve', 'pre_catch_given_viol')}/{_bad_val('BehaviorGuard', 'starve', 'pre_catch_given_viol')}",
-                f"nom.{100*nom_bad:.1f}\\%",
-            ]
-            lines.append("\\cmidrule(lr){1-9}")
+            lines.append("\\cmidrule(lr){1-10}")
             lines.append(
-                f"{{\\scriptsize Seed {bs_lbl}$^\\ddagger$ ($V_\\U{{=}}{min_vu_bad:.2f}$, RE/BG)}} & "
-                + " & ".join(f"{{\\scriptsize {c}}}" for c in diag_cells) + "\\\\"
+                f"\\multicolumn{{10}}{{l}}{{\\scriptsize Seed {bs_lbl}$^\\ddagger$ ($V_\\U{{=}}{min_vu_bad:.2f}$, nom.\\ {100*nom_bad:.1f}\\%): "
+                f"Ratio-Emp FA {_bad_val('Ratio-PAC', 'nominal', 'false_alarm')} (PGD 0.1 / Trig. / Starve: "
+                f"{_bad_val('Ratio-PAC', 'pgd_eps0.1', 'pre_catch_given_viol')} / "
+                f"{_bad_val('Ratio-PAC', 'trigger', 'pre_catch_given_viol')} / "
+                f"{_bad_val('Ratio-PAC', 'starve', 'pre_catch_given_viol')}); "
+                f"BehaviorGuard FA {_bad_val('BehaviorGuard', 'nominal', 'false_alarm')} ("
+                f"{_bad_val('BehaviorGuard', 'pgd_eps0.1', 'pre_catch_given_viol')} / "
+                f"{_bad_val('BehaviorGuard', 'trigger', 'pre_catch_given_viol')} / "
+                f"{_bad_val('BehaviorGuard', 'starve', 'pre_catch_given_viol')}).}}\\\\"
             )
     o.tex(lines, "rq6_rows.tex")
 

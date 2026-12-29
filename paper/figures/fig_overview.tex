@@ -39,7 +39,7 @@
   \ovskeleton{b}
   \node[hs/defense, minimum width=21mm, text width=21mm, font=\small] (mon b) at (4.95,0) {CC-Mix: fixed\\bets $\lambda_j$, $\rho/V$\\(from $V$ only)};
   \draw[hs/flow] (sens b.east) -- node[hs/lab, above, font=\small] {$D_t$} (mon b.west);
-  \node[hs/theory, minimum width=21mm, font=\small] (price b) at (4.95,1.45) {price: $\KL\ge\log\frac1\eps$,\\$\QV\ge\Theta$};
+  \node[hs/theory, minimum width=22mm, font=\small, align=center] (price b) at (4.95,1.45) {price: $\KL\ge\log\frac1\eps$,\\$\QV\ge\Theta(\pi_j)$, $\log\frac{1}{\pi_g}$};
   \draw[hs/verify] (cert b.east) -- (price b.west);
   \draw[hs/verify] (price b.south) -- (mon b.north);
   \begin{scope}[shift={(0.0,-2.45)}]
