@@ -20,14 +20,7 @@ RESULT_TYPES = ("synthetic_smoke_test", "real_experiment")
 
 
 def _code_hash(root: Path) -> str:
-    """git commit if available, otherwise a content hash of the package source."""
-    try:
-        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
-                             text=True, timeout=5)
-        if out.returncode == 0 and out.stdout.strip():
-            return "git:" + out.stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        pass
+    """Deterministic source content hash (omits git commit SHAs for double-blind anonymity)."""
     h = hashlib.sha256()
     for p in sorted(Path(__file__).resolve().parents[1].rglob("*.py")):
         h.update(p.read_bytes())
@@ -71,8 +64,8 @@ class RunRecord:
             "config": self.config,
             "seeds": self.seeds,
             "package_versions": _versions(),
-            "hardware": {"machine": platform.machine(), "processor": platform.processor(),
-                         "system": platform.system()},
+            "hardware": {"machine": "anonymized", "processor": "anonymized",
+                         "system": "anonymized"},
             "start_time": self.start_time,
             "end_time": self.end_time,
             "solver_settings": self.solver,

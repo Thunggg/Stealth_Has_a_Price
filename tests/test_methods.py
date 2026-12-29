@@ -85,3 +85,31 @@ def test_edetector_sr_recursion():
     assert e.stat[0] == pytest.approx(math.log(3.75))
     with pytest.raises(ValueError):
         EDetector(1.0, kind="bogus")
+
+
+def test_ccmix_zero_prev_guard():
+    m = CCMix(0.5, n_abs=1, rel_grid=(1.0,))
+    m.reset(2, np.array([0.0, 0.0]))
+    m.update(np.array([0.0, 0.0]), np.array([0.1, 0.0]), np.array([True, True]))
+    # Alg. 2 line 6: V(x_{t-1}) == 0 & D > 0 alarms immediately; V == 0 & D == 0 sets r = 0
+    assert np.isinf(m.stat[0]) and m.flagged[0]
+    assert np.isfinite(m.stat[1]) and m.stat[1] == pytest.approx(0.0) and not m.flagged[1]
+
+
+def test_ccmix_boundary_decrease_no_nan():
+    km = 0.5
+    m = CCMix(km)
+    m.reset(1, np.array([0.8]))
+    # D = -km exactly is legal under Assumption 2; j=0 hits 1 + (1/km)*(-km) == 0 -> clamped cleanly
+    m.update(np.array([0.8]), np.array([0.8 - km]), np.array([True]))
+    assert np.isfinite(m.stat[0])
+    assert not m.flagged[0]
+
+
+def test_ccmix_nonuniform_weights():
+    km = 0.5
+    w = [0.5 / 7.0] * 5 + [0.5] + [0.5 / 7.0] * 2
+    m = CCMix(km, weights=w)
+    m.reset(1, np.array([0.2]))
+    m.update(np.array([0.2]), np.array([0.4]), np.array([True]))
+    assert np.isfinite(m.stat[0]) and m.stat[0] > 0.0

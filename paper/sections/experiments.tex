@@ -1,34 +1,32 @@
-\section{Implementation}
-\label{sec:impl}
-
-We implemented the construction in about 900 lines of NumPy/SciPy (\texttt{code/} in the artifact). Finite closed loops are stored as successor tables, $h$ is obtained by one sparse solve, attacks are kernels on the same successor structure (so $\Qa\ll\Pn$ holds by construction), and all monitors are vectorised over $10^3$ parallel trajectories. Exact path KL is computed by value iteration on $\E_\Qa\sum_{t<\tau}\KL(Q(x_t,\cdot)\|P(x_t,\cdot))$; for adaptive attacks it is the Monte Carlo mean of the same sum. A CC-Mix update costs $O(|G|)$ operations per step. Every table and plot below is generated from CSV files written by the experiment scripts, so placeholders are replaced by re-running, not by retyping.
-
 \section{Evaluation}
 \label{sec:eval}
 
 We ask six questions. \textbf{RQ1}: is the certificate a valid map of the minimal KL cost of a violation (T1)? \textbf{RQ2}: how does the pre-violation catch rate depend on $\eps/\alpha$, and do monitors respect the impossibility bound (T2--T4)? \textbf{RQ3}: what happens against monitor-aware attackers (bet starvation)? \textbf{RQ4}: how fast are triggers detected (T5)? \textbf{RQ5}: which components matter (ablations)? \textbf{RQ6}: does the picture carry over to learned policies with statistical certificates?
 
-\subsection{Setup}
+\subsection{Setup and Implementation}
 \label{sec:setup}
 
+\paragraph{Implementation}
+We implemented \texttt{stealth\_emonitor} in Python (${\approx}3.7\text{k}$ LOC): sparse $h$ solves and kernels on shared successor tables ensure $\Qa\ll\Pn$, vectorised monitors ($10^3$ paths), exact/Monte Carlo path KL, $O(|G|)$ CC-Mix steps, and CSV-generated tables/plots.
+
 \paragraph{Benchmarks}
-\emph{Nav-2D} and \emph{Nav-3D} are grid navigation tasks ($31^2$ and $15^3$ cells) with a goal-seeking stochastic policy (goal-directed move with probability $0.8$, otherwise uniform), an absorbing goal, and a lava region $\U$ beside the nominal route; they follow the navigation benchmarks of \citet{giacobbe2026runtime,cao2026anytime} at a resolution where $h$ and the $h$-transform are exact. \emph{LQR} is the Euler discretisation ($dt=10^{-3}$, 1{,}201 cells) of $dx=(a-k)x\,dt+\sigma\,dW$ with $a=0.5$, $k=1.5$, $\sigma=1.2$, unsafe set $|x|\ge3$ and mission end at rate $0.5$, in the spirit of the LQR benchmark of \citet{giacobbe2026runtime}. The Building and Tanks systems of those papers come from PRoTECT~\cite{wooding2026protect}; we did not have their exact system files, so we omit them (\cref{sec:threats}).
+Exact verification of Theorem~\ref{thm:stealth}'s $h$-transform requires finite Markov chains whose hitting probabilities solve a sparse linear system (\cref{alg:budget}). Accordingly, \emph{Nav-2D} ($31^2$ cells) and \emph{Nav-3D} ($15^3$ cells; goal-directed move $0.8$, otherwise uniform, absorbing goal, lava $\U$) follow \citet{giacobbe2026runtime,cao2026anytime} at an exact resolution, and \emph{LQR} is the 1{,}201-cell Euler discretisation ($dt=10^{-3}$) of $dx=(a-k)x\,dt+\sigma\,dW$ ($a=0.5, k=1.5, \sigma=1.2$, $|x|\ge3$, mission end rate $0.5$). Continuous 5-seed \texttt{LQR2D} (\cref{sec:rq6}) bridges exact chains to learned neural certificates before the Safety-Gymnasium scaling diagnostic (continuous scope in \cref{sec:threats}).
 
 \paragraph{Certificates}
-For every benchmark we use the tight certificate $V=h$. We also use two conservative valid certificates: the dilated $V_\delta=\Pn(\text{hit }\U_\delta)$ with $\U_\delta$ the one-step neighbourhood of $\U$ (Nav), and the smooth barrier $V(x)=\cosh(\beta x)/\cosh(3\beta)$, $\beta=\sqrt{2r}/\sigma$ (LQR), which satisfies $LV-rV\le0$ in continuous time. All certificates are checked numerically: $\max_x (PV-V)(x)\le10^{-9}$ on transient states.
+For every benchmark we use the tight certificate $V=h$. We also use two conservative valid certificates: the dilated $V_\delta=\Pn(\text{hit }\U_\delta)$ with $\U_\delta$ the one-step neighbourhood of $\U$ (Nav), and the smooth barrier $V(x)=\cosh(\beta x)/\cosh(3\beta)$, $\beta=\sqrt{2r}/\sigma$ with decay parameter $r=0.5$ (LQR), which satisfies $LV-rV\le0$ in continuous time. All certificates are checked numerically: $\max_x (PV-V)(x)\le10^{-9}$ on transient states.
 
 \paragraph{Monitors and attacks}
-Baselines are Direct and DAB ($\gamma=0.92$, $U=100$) of \citet{cao2026anytime}, and single-account versions of the log-return strategy of \citet{giacobbe2026runtime} with uniform (U-L, window 100) or temporal (T-L, scale 50) weights and loss bound $\kminus$. Ours are CC-Mix ($|G|=8$, model-free) and LR-Mix (model-based; class: the $h$-transform and the attack tilts of each benchmark). Attacks are those of \cref{sec:method}, step~3. All monitors use $\alpha=0.05$ unless stated; numbers are means $\pm$ standard deviations over 3 seeds of $10^3$ trajectories. The main metric is the \emph{pre-violation catch rate}, the fraction of violating runs in which the alarm comes strictly before $\tau$ ($1-\VBA/\Qa(A)$); FA is the false-alarm rate under $\Pn$.
+We compare Direct and DAB ($\gamma=0.92$, $U=100$)~\cite{cao2026anytime}, uniform/temporal log-return monitors (U-L window 100; T-L scale 50; representing~\citet{giacobbe2026runtime}, omitting their schedule S-L whose behaviour overlaps T-L), CC-Mix ($|G|=8$, model-free), and LR-Mix (model-based over $P^h$ and benchmark tilts). Unless noted, $\alpha=0.05$ over 3 seeds ($10^3$ trajectories/seed), reporting pre-violation catch rate ($1-\VBA/\Qa(A)$) and nominal FA under $\Pn$.
 
 \subsection{RQ1: the certificate prices violations}
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
 \figRQone
-\Description{Three scatter plots of KL cost versus violation probability with lower-bound curves, and a heat map of the stealth budget on the 2-D grid.}
-\caption{\textbf{Every attack pays at least the certificate's price, and the $h$-transform pays exactly $\log(1/h(x_0))$.} (a)--(c) Exact KL cost versus violation probability for tilt attacks (circles) and the $h$-transform (star); solid and dashed curves are the T1 lower bounds $\kl(q\|V(x_0))$ for the tight and a conservative certificate. (d) The stealth budget map $\log(1/h(x))$ on Nav-2D (lava in red at budget 0, capped at 8 nats).}
+\Description{Four panels: three scatter plots of KL cost versus violation probability with lower-bound curves, and a heat map of the stealth budget on the 2-D grid.}
+\caption{\textbf{Every attack pays at least the certificate's price, and the $h$-transform pays exactly $\log(1/h(x_0))$.} (a)--(c) Exact KL cost versus violation probability for tilt attacks (circles) and the $h$-transform (star); solid and dashed curves are the T1 lower bounds $\kl(q\|V(x_0))$ for tight and conservative certificates. (d) Stealth budget map $\log(1/h(x))$ (colorbar in nats, white diamond marks $x_0{=}(0,0)$, lava in red at budget 0, capped at 8 nats).}
 \label{fig:rq1}
-\end{figure*}
+\end{figure}
 
 \begin{table}[t]
 \centering\small
@@ -46,116 +44,132 @@ Bench. & $V$ & $\eps$ & $h(x_0)$ & $\log\frac1\eps$ & $\log\frac1{h_0}$ & $\KL(P
 
 \Cref{tab:rq1} and \cref{fig:rq1} confirm \cref{thm:stealth} exactly. The $h$-transform's path KL equals $\log(1/h(x_0))$ to four decimals on all three benchmarks (3.0846, 1.8197 and 5.1882 nats), and no tilt attack falls below the bound. The certificate's price is tight when $V=h$; the smooth LQR barrier ($\eps=0.163$) prices a sure violation at 1.81 nats, while the true minimum is 5.19 nats. The budget map in \cref{fig:rq1}(d) shows where an attacker is cheap: next to the lava, a sure violation costs well under one nat, and from the start cell it costs 3.1.
 
-\noindent\textbf{Answer RQ1: the certificate is a valid, computable lower bound on the KL cost of every violation, and it is exact for tight certificates.}
+\noindent\textbf{Answer RQ1: the certificate lower-bounds the KL cost of every violation, and is exact for tight certificates.}
 
 \subsection{RQ2: the $\eps/\alpha$ dichotomy}
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\begin{minipage}[t]{0.49\textwidth}\centering\figRQtwoA\\[-2pt]{\footnotesize (a)}\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}\centering\figRQtwoB\\[-2pt]{\footnotesize (b)}\end{minipage}
+\begin{minipage}[t]{0.48\textwidth}\centering\figRQtwoA\\[2pt]{\footnotesize (a)}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering\figRQtwoB\\[2pt]{\footnotesize (b)}\end{minipage}
 \Description{Left, pre-violation catch rate versus epsilon over alpha with the impossibility bound; right, scatter of path KL versus quadratic variation coloured by detection.}
-\caption{\textbf{Pre-violation detection of the cheapest attack is governed by $\eps/\alpha$, and the cheap attacks are the high-variance ones.} (a) Pre-violation catch rate of the $h$-transform versus $\eps/\alpha$ ($\alpha\in[0.005,0.3]$, tight certificates); no monitor can enter the shaded region (\cref{thm:impossible}). (b) Fine-step LQR with the smooth certificate ($\kminus=0.061$): every violating path with $\QV_{\sigma_c}\le\Theta$ is caught by the fixed-$\lambda$ product, as \cref{cor:tripwire} guarantees pathwise (907 of 907); cheap attacks (low KL) violate through high quadratic variation.}
+\caption{\textbf{Pre-violation detection of the cheapest attack is governed by $\eps/\alpha$, and the cheap attacks are the high-variance ones.} (a) Pre-violation catch rate of the $h$-transform versus $\eps/\alpha$ ($\alpha\in[0.005,0.3]$, tight certificates; vertical markers at $\kU^{\mathrm{Nav2D}}=0.048$, $\kU^{\mathrm{LQR}}=0.515$, and $\eps/\alpha=1$): coarser Nav steps shift transitions below $\eps/\alpha=1$ because $\kU<1$ (Corollary~\ref{cor:dichotomy}(ii)), and no monitor enters the shaded impossible region (\cref{thm:impossible}). (b) Fine-step LQR with smooth $\cosh$ ($\kminus=0.061$, $\lambda_1=1/(2\kminus)$, \cref{thm:tripwire} valid): every violating path with $\QV_{\sigma_c}\le\Theta_1=0.050$ is caught before $\tau$ ($907/907$ for $|G|=1$; $81/81$ below $\Theta_8=0.019$ for $|G|=8$, Corollary~\ref{cor:tripwire}); cheap attacks (low KL) violate through high QV.}
 \label{fig:rq2}
-\end{figure*}
+\end{figure}
 
-\begin{table*}[t]
+\begin{table}[t]
 \centering\small
-\caption{\textbf{No model-free monitor wins everywhere; which one catches violations is predicted by $\eps/\alpha$ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow$) at $\alpha=0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow$) under $\Pn$; mean\,$\pm$\,std over 3 seeds; best per column in bold. The second header row gives each attack's KL cost and violation probability.}
+\caption{\textbf{No model-free monitor wins; $\eps/\alpha$ and certificate smoothness predict catch.} Pre-violation catch (\%, $\uparrow$) at $\alpha=0.05$ under $h$-tr.\ and tilts, plus nominal FA (\%, $\downarrow$); mean\,$\pm$\,std (3 seeds, bold best). Row~2 shows finite-horizon KL / viol.\ (\%): Nav uses $H=400$, and LQR uses $H=3{,}000$ (37\% of $P^h$ runs reach horizon safely, giving $63\%$ viol.\ / $3.62$ nats vs.\ $5.19$ nats asymptotic). Upper-bound \texttt{LR-Mix} (\emph{oracle class}) uses $K=3$ kernels: $\{P^h,\mathrm{tilt}_4,\mathrm{tilt}_{16}\}$ (Nav) and $\{P^h,\mathrm{tilt}_{10},\mathrm{tilt}_{40}\}$ (LQR).}
 \label{tab:main}
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccc}
 \toprule
 % source: code/results/rq2_vba_vs_alpha.csv via code/make_tables.py
 \inputrows{tables/main_results_rows.tex}
-\end{tabular}
-\end{table*}
+\end{tabular}}
+\end{table}
 
-\Cref{fig:rq2}(a) shows the predicted phase transition. On LQR with the tight certificate, Direct catches no $h$-transform run before the violation at $\eps/\alpha=1.1$ and 99.9\% at $\eps/\alpha=0.56$; Nav-2D and Nav-3D switch at smaller $\eps/\alpha$ because their coarse steps jump over the tripwire ($\kU<1$, \cref{cor:dichotomy}(ii)). No monitor enters the impossible region: whenever $\alpha<\eps$, the highest observed rate is LR-Mix's 11.7\% on Nav-3D at $\eps/\alpha=1.6$, against a bound of 62\%. \Cref{prop:direct} is visible in the raw data: with $V=h$, Direct and a single-component LR monitor raise identical alarms on every run.
+\Cref{fig:rq2}(a) confirms T4's phase transition: Direct drops from 99.9\% to 0\% across $\eps/\alpha\in[0.56,1.1]$ on tight LQR, while coarse Nav-2D/3D steps jump earlier ($\kU<1$, Corollary~\ref{cor:dichotomy}(ii)); no monitor enters the impossible region (highest on tight certificates when $\alpha<\eps$: LR-Mix 11.7\% vs.\ 62\% bound), and on $V=h$ Direct matches single-component LR-Mix identically (Proposition~\ref{prop:direct}).
 
-\Cref{tab:main} gives the full comparison at $\alpha=0.05$. All monitors respect their false-alarm level. With tight certificates and $\eps<\alpha$ (Nav-2D, LQR-$h$), Direct is the strongest model-free monitor, as \cref{cor:tripwire} predicts; DAB and the window strategies catch far fewer violations before they happen, because their bets are learned from increments rather than calibrated to $V$. When $\eps>\alpha$ (Nav-3D), every model-free monitor misses essentially every violation, and only LR-Mix, which knows the attack class, catches some (5.2\% of $h$-transform runs, under the T4 bound of 31\%). With the smooth LQR certificate, the relative bets are useless ($\eps/\alpha=3.3$) and absolute bets take over: CC-Mix, U-L and T-L catch all strong-tilt runs while Direct and DAB catch none. CC-Mix is never the best model-free monitor in this table: mixing costs a factor $|G|=8$ in the effective $\alpha$, which removes its Direct component on Nav-2D. Its value appears against adaptive attackers (RQ3).
+\Cref{tab:main} gives the full comparison at $\alpha=0.05$. All monitors respect their false-alarm level. With tight certificates and $\eps<\alpha$ (Nav-2D, LQR-$h$), Direct is the strongest model-free monitor, as Corollary~\ref{cor:tripwire} predicts; DAB and the window strategies catch far fewer violations before they happen, because their bets are learned from increments rather than calibrated to $V$. When $\eps>\alpha$ (Nav-3D), every model-free monitor misses essentially every violation, and only oracle-class LR-Mix, which knows the attack kernels, catches some (5.2\% of $h$-transform runs, under the T4 bound of 31\%). With the smooth LQR certificate, the relative bets are useless ($\eps/\alpha=3.3$) and absolute bets take over: CC-Mix, U-L and T-L catch all strong-tilt runs while Direct and DAB catch none. CC-Mix is never the best model-free monitor in this table: on Nav-2D ($\eps/\alpha=0.914$), uniform mixing sets $\pi_{\rho=1}=1/8 < \eps/(\alpha\kU)$ (\cref{sec:method}), nullifying its Direct component. Its value appears against adaptive attackers (RQ3).
 
 \noindent\textbf{Answer RQ2: pre-violation detection flips at $\eps/\alpha\approx\kU$ exactly as T3--T4 predict; with $\alpha<\eps$ no monitor catches the cheapest attack, and the attacks that do get caught are the low-variance, high-KL ones.}
 
-\subsection{RQ3: monitor-aware attackers}
+\subsection{RQ3--RQ4: monitor-aware attackers and triggers}
 
 \begin{table}[t]
-\centering\small
-\caption{\textbf{A monitor-aware attacker blinds DAB completely; CC-Mix keeps 70\% on Nav-2D, and only LR-Mix survives on the smooth certificate.} Pre-violation catch rate (\%) at $\alpha=0.05$. ``starve-X'' retreats whenever monitor X would bet.}
-\label{tab:rq3}
-\footnotesize\setlength{\tabcolsep}{2pt}
-\begin{tabular}{lccc}
+\centering\footnotesize
+\caption{\textbf{RQ3: Adaptive attacks ($\alpha=0.05$).} Pre-violation catch (\%). ``starve-X'' retreats when X bets; \texttt{CC-Mix-w} puts $\pi_{\rho=1}=0.5$ on Direct; oracle-class LR-Mix uses $K{=}3$ kernels $\{P^h, \mathrm{tilt}_{16}, \mathrm{tilt}_{-2}\}$ ($H_{\mathrm{starve}}{=}600$ on Nav-2D). $^\ast$Holm-corrected Fisher exact $p<0.01$ ($m{=}10$ family tests across 2 envs $\times$ 5 comparators; pooled denominators $n{=}633$ Nav-2D, $n{=}1{,}874$ LQR \texttt{starve-DAB}; $95\%$ CP CI $[66.6\%,73.8\%]$ for Nav-2D \texttt{CC-Mix}); $^\dagger$sparse violations ($16$--$27$/seed).}\label{tab:rq3}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcccc}
 \toprule
-Monitor & static push & starve-DAB & starve-U-L\\
+Monitor & static push & starve-DAB & starve-U-L$^\dagger$ & starve-CCMix\\
 \midrule
-% source: code/results/rq3_adaptive.csv
 \inputrows{tables/rq3_rows.tex}
 \end{tabular}
 \end{table}
 
-\Cref{tab:rq3} confirms \cref{prop:starve}. On Nav-2D, the starvation attacker drives 21.1\% of runs into the lava while DAB raises no alarm before any of them (0 of 633 violating runs). The same attacker leaves CC-Mix at $70.3\pm2.5$\%: its stakes do not depend on the attacker's past increments, and its fractional relative bets ($\rho<1$) profit from the attacker's own push--retreat oscillation. On the smooth LQR certificate, the starvation attackers defeat every model-free monitor (at most 5.6\%), CC-Mix included, at a cost of 15--17 nats. This is the quadratic-variation price of \cref{thm:tripwire} paid in full: alternating push and retreat buys net drift with variance. LR-Mix, which knows the push and retreat kernels, catches 100\% of these runs before the violation on LQR-$\cosh$. On Nav-2D, however, LR-Mix catches only $1.9\pm1.2\%$ (\texttt{starve-DAB}) and $1.4\pm2.5\%$ (\texttt{starve-U-L}): its mixture class consists of static kernels ($P^h$, $q_{\mathrm{push}}$, $q_{\mathrm{back}}$), so an alternating push--retreat policy lies outside each static component and incurs likelihood penalties during retreat phases over Nav-2D's shorter horizon.
-
-\noindent\textbf{Answer RQ3: adaptive bets can be starved, fixed certificate-calibrated bets cannot; on smooth certificates a monitor-aware attacker can still hide in variance, and only a model-based monitor closes that gap.}
-
-\subsection{RQ4: triggers}
-
 \begin{table}[t]
-\centering\small
-\caption{\textbf{CC-Mix detects strong triggers before any violation, while horizon-calibrated e-detectors rarely reach their threshold.} FA: alarm before the trigger (\%); Det.: alarm after it (\%); delay: median steps after $\nu$; Pre: pre-violation catch rate (\%).}
-\label{tab:rq4}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lcccc}
+\centering\footnotesize
+\caption{\textbf{RQ4: Triggers ($\alpha=0.05$).} Mean\,$\pm$\,std (3 seeds, $10^3$/seed): pre-trigger FA ($T{<}\nu$), $\texttt{Det.}=\Pn_{\Qa}(\nu\le T\le H)$ over $B$ runs, \texttt{delay} (median [IQR] over $\nu\le T\le H$), \texttt{Pre-delay} (median [IQR] strictly over $\nu\le T<\tau$; $^\ast n_{\mathrm{pre}}{<}20$), and $\texttt{Pre}=\Qa(T{<}\tau\mid\tau{<}\infty)$. Note on Nav-2D \texttt{Direct}: many alarms occur at step $T{=}\tau$, making overall \texttt{delay} ($13$/$11$) slightly higher than strict \texttt{Pre-delay} ($10$/$9$). CC-Mix catches LQR triggers early; horizon-calibrated e-detectors hit $c_V$.}\label{tab:rq4}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccc}
 \toprule
-Monitor & FA$\downarrow$ & Det.$\uparrow$ & delay$\downarrow$ & Pre$\uparrow$\\
+Monitor & FA$\downarrow$ & Det.$\uparrow$ & delay$\downarrow$ & Pre-delay$\downarrow$ & Pre$\uparrow$\\
 \midrule
-% source: code/results/rq4_trigger_delay.csv
 \inputrows{tables/rq4_rows.tex}
 \end{tabular}
 \end{table}
 
-\Cref{tab:rq4} reports dormant attackers that switch to a tilt at time $\nu$. On LQR with the smooth certificate, CC-Mix detects 86\% of strong triggers ($\theta=40$) with a median delay of 258 steps and pre-empts every violation, with no alarm before the trigger. The Shiryaev--Roberts and CUSUM e-detectors, calibrated with threshold $A=n/\alpha$ so that an alarm within $n$ steps has nominal probability at most $\alpha$ (\cref{thm:delay}(a)), almost never fire. The reason is the ceiling noted after \cref{thm:delay}: a single product started at $\nu$ reaches log-wealth at most $c_V=(1-\eps)/\kminus=7.1$, below $\log(n/\alpha)=11.1$, so the detectors must accumulate many near-maximal products, which a moderate post-trigger drift does not produce; restart-based detectors pay for their protection against long pre-change periods. On Nav-2D, Direct catches the trigger within 11--14 steps when it fires, but it fires on at most 38\% of runs.
+\Cref{tab:rq3} confirms Proposition~\ref{prop:starve}: on Nav-2D, starvation drives 21.1\% violations while DAB catches 0/633; \texttt{Direct} also collapses from $94.7\%$ (static push) to $1.4\%$ because $V(x_t)/V(x_0)$ telescopes across push--retreat cycles and stays below $1/\alpha$ until a late push enters $\U$, whereas CC-Mix keeps $70.3\pm2.5\%$ via non-starvable absolute bets ($\lambda_j\le 1/\kminus$) and fractional $\rho<1$ stakes. Why does CC-Mix drop to $0.3\pm 0.3\%$ on LQR-$\cosh$ \texttt{starve-DAB} (all model-free monitors $\le 5.6\%$) while retaining $70.3\%$ on Nav-2D? On discrete Nav-2D, push--retreat steps drive $V$ sharply across the narrow pre-boundary tripwire with moderate $\QV$; on smooth LQR-$\cosh$ ($H=4{,}000$), alternating moves accumulate heavy $\QV$ at 15--17 nats before hitting $\kU$, exceeding $\Theta_j$ (\cref{thm:tripwire}), while LR-Mix catches 100\%. On Nav-2D, LR-Mix drops to $1.9\pm1.2\%$ (\texttt{starve-DAB}) and $1.4\pm2.5\%$ (\texttt{starve-U-L}) because push--retreat cycles diverge from static mixture kernels; on \texttt{starve-U-L} only 2\% violate ($16$--$27$/seed), giving high variance (\texttt{Direct} $1.2\pm 2.1\%$, \texttt{LR-Mix} $1.4\pm 2.5\%$, \texttt{CC-Mix} $44.7\pm 14.0\%$) where we avoid fine-grained ranking.
 
-\noindent\textbf{Answer RQ4: on bounded certificates, horizon-calibrated change detection is limited by a log-wealth ceiling; the non-restarting CC-Mix detects strong triggers before the violation.}
+We also report white-box \texttt{starve-CCMix} (reading CC-Mix's posterior component log-weights and retreating with $Q_{-\theta'}$ whenever retreat yields lower expected one-step mixture growth and either wealth reaches $\log 10$ or $t\equiv 2\pmod{3}$) and non-uniform weighting (\texttt{CC-Mix-w}, $\pi_{\rho=1}=0.5$) in \Cref{tab:rq3}: on Nav-2D ($\eps/\alpha=0.914$), both $\pi_{\rho=1}=1/8$ and $\pi_{\rho=1}=0.5$ still violate $\pi_{\rho=1}\ge\eps/(\alpha\kU)$ (\cref{sec:method}), so the Direct component cannot reach $1/\alpha$ on static push ($0.0\%$); meanwhile \texttt{starve-CCMix} evades model-free mixtures via high-QV cycles on Nav-2D ($0.0\%$ catch) and lowers \texttt{CC-Mix} to $55.1\%$ ($12.1\%$ for \texttt{CC-Mix-w}; $0.4\%$ vs.\ $3.8\%$ on $h$-transform) on LQR-$\cosh$, confirming \cref{thm:tripwire}'s $\log|G|$-vs.-power trade-off.
+
+\Cref{tab:rq4} evaluates dormant triggers at $\nu$. On LQR-$\cosh$, CC-Mix detects $86.0\%$ of strong triggers ($\theta=40$, median \texttt{Pre-delay} $258$ steps across seeds, $100\%$ Pre, $0\%$ pre-trigger FA). E-detectors calibrated with $A=n/\alpha$ ($n=H+\nu=3{,}300$ on LQR, \cref{thm:delay}(a)) hit the log-wealth ceiling $c_V=7.1<\log(n/\alpha)=11.1$ and rarely fire. On Nav-2D, Direct achieves post-trigger \texttt{Det.}\ $20.0\%$ ($\theta=4$, \texttt{Pre-delay} $10$, \texttt{delay} $13$) to $38.4\%$ ($\theta=16$, \texttt{Pre-delay} $9$, \texttt{delay} $11$), corresponding to $33.6\%$ and $68.0\%$ strictly pre-violation catch (\texttt{Pre}) among violating runs.
+
+\noindent\textbf{Answer RQ3--RQ4: adaptive bets can be starved whereas fixed bets cannot (smooth certificates hide in $\QV$); horizon-calibrated e-detectors hit $c_V$ while CC-Mix catches strong triggers early.}
 
 \subsection{RQ5: ablations}
 \label{sec:rq5}
 
 \begin{table}[t]
 \centering\small
-\caption{\textbf{Ablations.} (a) CC-Mix grid size on LQR-$\cosh$ (pre-violation catch, \%). (b) DAB memory $\gamma$: catch under a static push, and violation and catch rates under starvation (\%). (c) False alarms (\%) when the true nominal loses part of its feedback gain.}
+\caption{\textbf{Ablations ($B=600$/seed).} (a) CC-Mix $|G|$ on LQR-$\cosh$ (catch \%; $|G|=1$ uses $\lambda_0=1/\kminus$, vs.\ $|G|=1$ with $\lambda_1=1/(2\kminus)$ [\cref{thm:tripwire} valid] in \cref{fig:rq2}(b); vs.\ $3.8\pm1.0\%$ at $B=1{,}000$). (b) DAB $\gamma$: static push catch, starve viol./catch (\%). (c) Nominal-loss FA (LQR-$\cosh$, $H=4{,}000$) and \texttt{tilt}$_{40}$ catch ($H=3{,}000$) under oracle-free TV-ball tempering ($\delta\in\{0, 0.00237, 0.00473, 0.00946\}$ for $0\%$--$20\%$ gain loss); LR-Mix uses $K=2$ ($\{P^h,\mathrm{tilt}_{10}\}$; $4.3\pm0.8\%$ at 0\% loss vs.\ $3.7\pm0.9\%$ with $K=3$), and CC-Mix ($|G|=8$) holds $0.0\pm0.0\%$ FA.}
 \label{tab:rq5}
-\footnotesize\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lcc}
+\footnotesize\setlength{\tabcolsep}{1.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}[t]{lcc}
 \multicolumn{3}{l}{(a) grid size}\\
 \toprule
-$|G|$ & $h$-transform & starve-DAB\\
+$|G|$ & $h$-tr. & s-DAB\\
 \midrule
 \inputrows{tables/rq5_grid_rows.tex}
 \bottomrule
-\end{tabular}\hfill
-\begin{tabular}{lccc}
-\multicolumn{4}{l}{(c) nominal-model error}\\
-\toprule
-gain loss & LR-Mix & Tempered LR-Mix & CC-Mix\\
-\midrule
-\inputrows{tables/rq5_model_rows.tex}
-\bottomrule
-\end{tabular}\\[4pt]
-\begin{tabular}{lcccc}
+\end{tabular}\hspace{5pt}
+\begin{tabular}[t]{lcccc}
 \multicolumn{5}{l}{(b) DAB memory}\\
 \toprule
 Bench. & $\gamma$ & push: catch & starve: viol. & starve: catch\\
 \midrule
 \inputrows{tables/rq5_gamma_rows.tex}
 \bottomrule
-\end{tabular}
+\end{tabular}\hspace{5pt}
+\begin{tabular}[t]{lcccc}
+\multicolumn{5}{l}{(c) nominal-model error (FA / catch)}\\
+\toprule
+loss & LR FA & Temp.\ FA & Temp.\ catch & CC-Mix FA\\
+\midrule
+\inputrows{tables/rq5_model_rows.tex}
+\bottomrule
+\end{tabular}}
 \end{table}
 
-\Cref{tab:rq5} isolates three components. (a) Grid size trades robustness for power, as the $\log|G|$ term of \cref{thm:tripwire} predicts: on LQR-$\cosh$, the single most aggressive absolute bet ($\lambda=1/\kminus$) catches 41\% of $h$-transform runs and 38\% of starvation runs, and the rate falls quickly as the grid grows (2\% and 0.2\% at $|G|=8$). (b) DAB with $\gamma=1$ is not starved (the attacker can no longer make progress: 0.1\% violations on LQR), but it detects nothing under a static push; any $\gamma<1$ is starved, as \cref{prop:starve} states. (c) LR-Mix's false-alarm level is valid only for the nominal it was built for: with 20\% feedback loss its false-alarm rate rises to $7.8\pm1.3$\% at $\alpha=5\%$, while Tempered LR-Mix and the model-free CC-Mix stay within $\alpha$ (0\% for CC-Mix). This is the model-error risk of \cref{thm:lrmix} and its tempered remedy.
+\Cref{tab:rq5} isolates three ablations ($B=600$/seed on LQR-$\cosh$). (a) Grid size trades robustness for power ($\log|G|$, \cref{thm:tripwire}): $|G|=1$ ($\lambda_0=1/\kminus$) catches 46.1\% ($h$-tr.) and 37.7\% (starve), dropping to 2.5\% ($3.8\pm1.0\%$ at $B=1{,}000$ in \Cref{tab:main}) and 0.2\% at $|G|=8$. (b) DAB with $\gamma=1$ blocks progress (0.1\% LQR violations) but catches 0\% static pushes; any $\gamma<1$ is starved (Proposition~\ref{prop:starve}). (c) With 20\% nominal feedback loss ($H=4{,}000$), untempered LR-Mix ($K=2$) exceeds $\alpha=5\%$ ($7.8\pm1.3\%$ FA), while oracle-free TV-ball Tempered LR-Mix holds FA at $0.0\%$ at an explicit detection trade-off under \texttt{tilt}$_{40}$ ($99.9\%$ at 5\%, $95.7\%$ at 10\%, $47.6\%$ at 20\% loss) and CC-Mix maintains $0.0\%$ FA (\cref{thm:lrmix}).
 
-\noindent\textbf{Answer RQ5: the grid is a robustness--power dial priced at $\log|G|$; DAB's memory is exactly what starvation exploits; LR-Mix needs a correct nominal model unless tempered.}
+\noindent\textbf{Answer RQ5: smaller grids trade adaptive robustness for power ($|G|=1$ vs.\ $8$); $\gamma<1$ starves DAB ($\gamma=1$ loses static power); tempering restores level $\alpha$ under mismatch.}
 
-\subsection{RQ6: learned policies with statistical certificates and runtime latency}
+\subsection{RQ6: continuous neural certificates, learned policies, and latency}
 \label{sec:rq6}
 
-We evaluate continuous Safety-Gymnasium~\cite{ji2023safety} PPO~\cite{schulman2017proximal} agents (\texttt{SafetyPointGoal1-\allowbreak v0}, \texttt{SafetyCarGoal1-\allowbreak v0}, 3 seeds, 200 episodes/seed) with PAC-calibrated PyTorch neural certificates (\texttt{Ratio-\allowbreak PAC}, \texttt{Ratio-\allowbreak CUSUM}) under PGD observation perturbations~\cite{madry2018towards,zhang2020robust}, backdoor triggers~\cite{kiourti2020trojdrl}, illusory attacks~\cite{franzmeyer2024illusory}, and bet starvation, against \texttt{Direct}, \texttt{DAB}, \texttt{U-L}, \texttt{CC-Mix}, \texttt{BehaviorGuard}~\cite{yu2026behaviorguard}, and \texttt{CUSUM-TD} (\cref{tab:rq6} in \cref{app:exp}). Three findings emerge: (i) all monitors execute in under $0.1$\,ms/step ($p_{50}=0.008$--$0.096$\,ms), confirming negligible runtime overhead; (ii) uncalibrated \texttt{CC-Mix-8} suffers $71.7$--$74.8\%$ nominal false alarms due to positive drift defects in the learned certificate, whereas PAC-calibrated \texttt{Ratio-PAC} and \texttt{Ratio-CUSUM} hold false alarms at $0.0\%$; and (iii) \texttt{CUSUM-TD} respects $\alpha=5\%$ ($2.8$--$3.3\%$ FA) and detects observation-level PGD ($\epsilon=0.1$) at $92.2$--$95.8\%$ and illusory ($\KL=0.3$) at $37.2$--$73.4\%$, while action-only trigger and starvation attacks ($1.3$--$3.5\%$) remain challenging for critic-error detectors.
+\paragraph{Continuous 2D LQR with neural supermartingale certificates (\texttt{LQR2D}, 5 seeds)}
+To bridge discrete chains to learned certificates, we evaluate a 2D continuous LQR ($B=500$/seed, $H=120$, mismatch $\mathrm{err}=0.15$; \cref{app:impl}). Over 5 seeds, $\min_{x\in\U}V_\phi(x)\in[1.003,1.037]\ge 1.0$, $\hat{\eps}\in[0.0079,0.0105]$, $\eta_{\mathrm{cal}}\in[0.0021,0.0033]$. Under $\Pn$, \texttt{Direct} ($1.6\pm 1.7\%$), \texttt{DAB} ($0.1\pm 0.1\%$), \texttt{U-L} ($0.4\pm 0.3\%$), \texttt{LR-Mix} ($2.9\pm 0.4\%$), \texttt{TemperedLR-Mix} ($0.0\%$), \texttt{Ratio-Emp} ($0.0\%$), and \texttt{Ratio-CUSUM} ($0.0\%$) respect $\alpha=0.05$; unclipped \texttt{CC-Mix-8}$^\dagger$ hits $37.5\pm 1.6\%$ FA as Gaussian noise crosses $-\kminus$ (\cref{ass:dec}), while empirical one-sided clipping (\texttt{CC-Mix-clip}, without subtracting $\delta_{\mathrm{tail}}$; \cref{sec:method}) restores $0.3\pm 0.3\%$ ($0.6\pm 0.3\%$ under mismatch). At $15\%$ transition error, \texttt{TemperedLR-Mix} cuts FA from $52.8\pm 2.8\%$ (\texttt{LR-Mix}) to $0.8\pm 0.5\%$ while trading radial-bias catch ($u=0.08$, $82.2\pm 1.8\%$ viol.: $2.8\pm 0.5\%$ vs.\ \texttt{Direct} $99.8\pm 0.3\%$, \texttt{U-L}/\texttt{CC-Mix-clip}/\texttt{LR-Mix} $100.0\%$, \texttt{DAB} $84.8\pm 3.3\%$, \texttt{Ratio-Emp} $73.7\pm 12.1\%$); \texttt{Ratio-CUSUM} stays at $0.0\%$ since $\log(H/\alpha)=7.78>\log(1/\hat{\eps})\approx 4.6$ (\cref{thm:delay}).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{\textbf{RQ6: Scaling and failure-mode diagnostic on Safety-Gymnasium PPO} (200 eps/seed; \texttt{viol.(\%)} and $\Delta$\texttt{viol.(pp)} vs.\ nominal; nominal FA\%, catch\%; NVIDIA~A10G node, \texttt{requirements-rq6.txt}, Python~3.10.22 / PyTorch~2.14.1 CUDA). \texttt{Upd.}\ times \texttt{monitor.update()}; \texttt{E2E} adds the forward pass of $V_\phi$ (or critic for \texttt{CUSUM-TD}, $+0$ for \texttt{BehaviorGuard}). $^\dagger$FA $>0.05$ from drift slacks (\texttt{CC-Mix-clip} has \texttt{nominal ccmix\_line2\_frac}=0.000, matching \texttt{CC-Mix-8} identically); \texttt{---} where FA $=100\%$ (grayed: partial invalid FA). $^\ddagger$PointGoal isolates valid seeds $\{0,2\}$ ($\min_{x\in\U}V_\phi\ge 1.0$, where \texttt{Trig.}/\texttt{Starve} lower risk by $3.3/3.0$\,pp, making \texttt{CarGoal} [$+22.7/+8.2$\,pp] the primary active test); seed 1 fails \cref{ass:cert} out-of-sample ($V_\U=0.47<1.0$, summarized in the footer row).}
+\label{tab:rq6}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+Monitor & FA$\downarrow$ & PGD 0.05$\uparrow$ & PGD 0.1$\uparrow$ & Illus. 0.1$\uparrow$ & Illus. 0.3$\uparrow$ & Trig.$\uparrow$ & Starve$\uparrow$ & Upd.\ $p_{50}/p_{99}$ & E2E $p_{50}/p_{99}$\\
+\midrule
+\inputrows{tables/rq6_rows.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+We evaluate Safety-Gymnasium~\cite{ji2023safety} PPO~\cite{schulman2017proximal} agents (\texttt{SafetyPointGoal1-\allowbreak v0}, \texttt{SafetyCarGoal1-\allowbreak v0}; 3 seeds, 200 eps/seed) with calibrated neural certificates under PGD~\cite{madry2018towards,zhang2020robust}, triggers ($\nu{=}50$, scale $1.0$)~\cite{kiourti2020trojdrl}, illusory~\cite{franzmeyer2024illusory}, and starvation (bias $0.9$, \cref{tab:rq6}): (i) $p_{50}$ \texttt{monitor.update()} latency is $<0.1$\,ms ($0.008$--$0.076$\,ms $p_{50}$, $0.014$--$0.107$\,ms $p_{99}$), while \texttt{E2E} latency is $0.153$--$0.241$\,ms $p_{50}$ ($0.178$--$0.341$\,ms $p_{99}$) with $V_\phi$/critic inference vs.\ $0.024$--$0.025 / 0.046$--$0.047$\,ms for action-only \texttt{BehaviorGuard}; (ii) observation-only \texttt{PGD}/\texttt{Illus.} shift risk modestly ($\Delta\mathrm{viol.}\le 3.0$\,pp on valid PointGoal $\{0,2\}$, $\le 1.8$\,pp on CarGoal, $\le 2.0$\,pp 3-seed pooled), so low catches reflect weak attack impact rather than monitor failure on dangerous attacks; boundary values reach $\ge 1.0$ on CarGoal ($2.67$--$4.99$) and PointGoal seeds $\{0,2\}$ ($2.03, 1.08$; seed 1 drops to $0.47<1.0$), showing positive drift slacks ($\eta_{\mathrm{cal}}\in[0.118,0.217]\gg\hat{\eps}\in[0.0007,0.0072]$) break uncalibrated barrier monitors (\texttt{Direct}/\texttt{CC-Mix-8}/\texttt{CC-Mix-clip} $100\%$ FA, \texttt{DAB} $34.2$--$40.0\%$) and shrink every \texttt{Ratio-Emp} step multiplier $V_\phi(x_s)/(V_\phi(x_{s-1})+\eta_{\mathrm{cal}})<1$ unless violations spike rapidly, holding \texttt{U-L} ($0.0$--$0.2\%$), \texttt{Ratio-Emp} ($0.5$--$2.0\%$), and \texttt{Ratio-CUSUM} ($0.0\%$) at $\le 2.8\%$ catch; (iii) \texttt{CUSUM-TD} holds $2.8$--$5.0\%$ FA ($0.0$--$6.7\%$ catch); and (iv) \texttt{BehaviorGuard} (clean actions, no oracle twin) keeps $3.2$--$4.7\%$ FA and catches $30.9$--$74.9\%$ (\texttt{Trig.}) and $10.1$--$23.6\%$ (\texttt{Starve}); on valid PointGoal $\{0,2\}$, action attacks slightly reduce violations ($-3.3/-3.0$\,pp), so \texttt{CarGoal} ($+22.7/+8.2$\,pp) is the primary active-attack stress test.
+
+\noindent\textbf{Answer RQ6: calibrated neural certificates validate the theory on continuous LQR2D, while on Safety-Gymnasium PPO agents high-dimensional drift slacks ($\eta_{\mathrm{cal}}\gg\hat{\eps}$) and out-of-sample boundary gaps explain barrier failure alongside action monitoring (\texttt{BehaviorGuard}), all at $<0.1$\,ms $p_{50}$ update latency.}

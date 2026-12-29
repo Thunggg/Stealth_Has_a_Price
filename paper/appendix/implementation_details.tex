@@ -1,11 +1,6 @@
 \section{Implementation Details and Reproducibility}
 \label{app:impl}
 
-\paragraph{Code layout}
-\texttt{stealth\_monitors/envs.py} (closed-loop chains), \texttt{certificates.py} ($h$, $V_\delta$, $\cosh$ barrier, $\kminus$, supermartingale check), \texttt{attacks.py} ($h$-transform, tilts, exact path KL), \texttt{monitors.py} (Direct, DAB, U-L/T-L, fixed-$\lambda$, CC-Mix, LR-Mix, e-SR/CUSUM), \texttt{sim.py} (vectorised simulation, adaptive attackers, re-thresholding at several $\alpha$ from one run), \texttt{run\_experiments.py --rq rq1\dots rq5, rq2b}, \texttt{make\_tables.py} (CSV to \LaTeX{} tables and PGFPlots data), and \texttt{safety\_gym/} (RQ6 scaffolding: PPO training, statistical certificate fitting, PGD/trigger/illusory/starvation attacks, the monitors above, BehaviorGuard and TD-error CUSUM baselines). All exact experiments finish in under ten minutes on two CPU cores; RQ6 is budgeted at about 40 GPU hours on one 32\,GB GPU.
-
-\paragraph{Monitor hyperparameters}
-DAB: $\gamma=0.92$, $U=100$, $\epsilon=10^{-12}$, cap $1/V(x_t)$, as in \citet{cao2026anytime}. U-L/T-L: scores $D/\kminus$, stake grid of 31 values in $[0,0.75]$, window 100 (U-L) or exponential temporal weights with scale 50 (T-L); these are single-account simplifications of the expert mixtures of \citet{giacobbe2026runtime}, without their spatial kernels. CC-Mix: $\lambda_j=\kminus^{-1}2^{-j}$, $j=0..4$, $\rho\in\{1,\frac12,\frac14\}$. e-detectors: same absolute grid, threshold $n/\alpha$ with $n$ the horizon.
-
-\paragraph{Reproducibility checklist}
-Seeds 0, 1, 2; $10^3$ trajectories per seed (600 in RQ5, 500 in RQ2b); certificates verified to $10^{-9}$; every table and figure is generated from \texttt{code/results/*.csv}; software: Python 3, NumPy 2.5, SciPy 1.18, pandas 3.0. No pretrained models or external datasets are used in the exact experiments.
+\begin{sloppypar}
+Package \texttt{stealth\_emonitor} provides Markov chains, certificates, attacks, monitors (\texttt{CC-Mix-clip}, \texttt{BehaviorGuard}, \texttt{CUSUM-TD}, \texttt{Ratio-Emp}/\texttt{RatioPAC}), calibration (\texttt{eta\_pac} for $\eta_{\mathrm{cal}}$), and table export. Defaults match \Cref{tab:params}: DAB ($\gamma{=}0.92, U{=}100$)~\cite{cao2026anytime}; U-L/T-L ($D/\kminus$, 31-grid $[0,0.75]$, $W{=}100/50$)~\cite{giacobbe2026runtime}; CC-Mix ($\lambda_j{=}\kminus^{-1}2^{-j}, \rho{\in}\{1,\tfrac12,\tfrac14\}$); e-detectors ($n_{\mathrm{cal}}/\alpha$ with $n_{\mathrm{cal}}:=H+\nu$); Ratio-CUSUM ($n_{\mathrm{cal}}:=H$); TemperedLRMix (\texttt{true\_prob=None}). Outputs reside under \texttt{outputs/} (\texttt{rq1}--\texttt{rq6}, \texttt{rq2b}, \texttt{rq3\_ext}, \texttt{lqr2d}; e.g., \texttt{rq3\_ccmix\_ext.csv}, \texttt{lqr2d\_results.csv}, \texttt{rq6\_safety\_gym.csv}). Full step-by-step proofs for \Cref{sec:theory} appear in the anonymized companion \texttt{supplementary\_proofs.pdf}.
+\end{sloppypar}

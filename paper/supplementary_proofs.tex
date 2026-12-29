@@ -1,0 +1,91 @@
+\documentclass[acmsmall,screen,review,anonymous]{acmart}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\AtBeginDocument{%
+  \hypersetup{pdfauthor={},pdftitle={Supplementary Technical Appendix: Stealth Has a Price},pdfcreator={},pdfproducer={}}}
+
+\setcopyright{none}
+\settopmatter{printfolios=true}
+\acmYear{2027}
+\acmConference[ISSTA '27]{the ACM SIGSOFT International Symposium on Software Testing and Analysis}{September 7--10, 2027}{Singapore}
+\acmDOI{}
+\acmISBN{}
+
+\usepackage{mathtools}
+\usepackage{bm}
+
+\newcommand{\X}{\mathcal{X}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Pn}{\mathbb{P}}
+\newcommand{\Qa}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\kl}{\mathrm{kl}}
+\newcommand{\QV}{\mathrm{QV}}
+\newcommand{\VBA}{\mathrm{VBA}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\kminus}{\kappa_{-}}
+\newcommand{\kU}{\kappa_{\U}}
+\newcommand{\Ph}{\Pn^{h}}
+\newcommand{\Hnull}{\mathcal{H}_0(V)}
+
+\title[Supplementary Proofs]{Supplementary Proofs: Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers}
+\author{Anonymous Author(s)}
+\affiliation{\institution{Submission under review}\country{}}
+
+\begin{document}
+\maketitle
+
+\appendix
+\section{Detailed Mathematical Proofs}
+\label{app:proofs}
+
+Throughout, $\X$ is countable, path space is $\X^{\mathbb{N}}$ with the product $\sigma$-algebra $\F_\infty$, and laws are determined by finite-dimensional marginals. Local absolute continuity ($\Qa\ll_{\mathrm{loc}}\Pn$) means $\Qa|_{\F_t}\ll\Pn|_{\F_t}$ for all $t$, with $\Pn$-martingale Radon--Nikodym derivative $L(t)=d\Qa|_{\F_t}/d\Pn|_{\F_t}$ and $d\Qa|_{\F_S}/d\Pn|_{\F_S}=L(S)$ at bounded stopping times $S$. Section, equation, and theorem numbers match the main submission.
+
+\subsection{Lemma 6.1 (certificate bound)}
+Under $\Pn_x$, $Y_t=V(x_{t\wedge\tau})$ is a non-negative supermartingale ($PV\le V$ off absorbing states, frozen on them), so $\E Y_t\le V(x)$. Since $V\ge1$ on $\U$, $\Pn_x(\tau\le t)\le\E Y_t\le V(x)$; let $t\to\infty$ (Kushner 1967; Prajna et al.\ 2007). \hfill$\square$
+
+\subsection{Theorem 6.2 (stealth lower bound, T1)}
+Let $\Qa(A)=q$, $\KL(\Qa\|\Pn)<\infty$, and $p=\Pn(A)=h(x_0)\in(0,1)$ (trivial if $p\in\{0,1\}$). By the KL chain rule on $\{A,A^c\}\subset\F_\infty$, $\KL(\Qa\|\Pn)=\kl(q\|p)+q\,\KL(\Qa(\cdot|A)\,\|\,\Pn(\cdot|A))+(1-q)\,\KL(\Qa(\cdot|A^c)\,\|\,\Pn(\cdot|A^c))\ge\kl(q\|p)$, with equality iff $\Qa(\cdot|A)=\Pn(\cdot|A)$ (for $q>0$) and $\Qa(\cdot|A^c)=\Pn(\cdot|A^c)$ (for $q<1$), proving item~2. Since $\partial_p\kl(q\|p)=(p-q)/(p(1-p))<0$ on $(0,q)$ and $p\le\eps$ (Lemma~6.1), $q\ge\eps$ gives $\kl(q\|p)\ge\kl(q\|\eps)$ (item~1). For $q=1$, $\kl(1\|p)=\log(1/p)\ge\log(1/\eps)$, attained only by $\Pn(\cdot|A)$ with equality iff $h(x_0)=V(x_0)$ (item~3). Moreover, $h=1$ on $\U$, $h=0$ on $\mathcal{G}$, and $h=Ph$ elsewhere, so for $x_{0:t-1}\notin\U$, $\Pn(x_{1:t},A\mid x_0)=\prod_{s=1}^tP(x_{s-1},x_s)h(x_t)$ yields $\Pn(x_{1:t}\mid x_0,A)=\prod_{s=1}^t P(x_{s-1},x_s)h(x_s)/h(x_{s-1})$, i.e.\ Doob's $h$-transform $P^h$. \hfill$\square$
+
+\subsection{Lemma 6.3 (drift budget)}
+Fix $n$ and let $S=n\wedge\tau$. By the Doob decomposition under $\Qa$, $V(x_S)=V(x_0)+\sum_{s=1}^S(D_s-d_s)+\sum_{s=1}^Sd_s$, and the middle sum has zero $\Qa$-expectation (bounded stopping time, integrable increments). Hence $\E_\Qa V(x_S)=\eps+\E_\Qa\sum_{s\le S}d_s\le\eps+\E_\Qa\sum_{s\le S}d_s^+$. Since $V\ge\ind_\U$ and $V\ge0$, $V(x_S)\ge\ind\{\tau\le n\}$. Combining gives the claim. \hfill$\square$
+
+\subsection{Theorem 6.4 (LR-Mix) and TemperedLRMix}
+\emph{LR-Mix:} (a) Each $L_k$ is a non-negative $\Pn$-martingale with $L_k(0)=1$, hence so is $M_t=K^{-1}\sum_k L_k(t)$, and Ville's inequality gives $\Pn(\exists t:M_t\ge1/\alpha)\le\alpha$.
+(b) For $B_n=\{\tau\le n,T>\tau\}\in\F_{\tau\wedge n}$, $M_\tau<1/\alpha$ implies $L_k(\tau)\le K M_\tau<K/\alpha$, so optional stopping gives $\Qa_k(B_n)=\E_\Pn[L_k(\tau\wedge n)\ind_{B_n}]\le(K/\alpha)\Pn(B_n)\le(K/\alpha)\Pn(A)$; let $n\to\infty$.
+(c) With $E_{s-1}=\{\tau>s-1,T>s-1\}\in\F_{s-1}$, $L_k(s-1)<K/\alpha$ on $E_{s-1}$ and $Q_k(x,\U)\le\rho_kP(x,\U)$ yield $\Qa_k(\tau=s,T\ge s)=\E_\Pn[L_k(s-1)\ind_{E_{s-1}}Q_k(x_{s-1},\U)]\le\tfrac{K\rho_k}{\alpha}\E_\Pn[\ind\{\tau>s-1\}P(x_{s-1},\U)]=\tfrac{K\rho_k}{\alpha}\Pn(\tau=s)$. Summing over $s\ge1$ gives $\VBA_T(\Qa_k)\le\rho_kK\Pn(A)/\alpha\le\rho_kK\eps/\alpha$.
+
+\emph{TemperedLRMix validity under TV-ball misspecification:} Let $\hat{P}$ denote the nominal kernel and suppose the true step transition $P'$ satisfies $\|P'(\cdot\mid x)-\hat{P}(\cdot\mid x)\|_{\mathrm{TV}}\le\delta$ for every $x$. On support $\{y:\hat{P}(x,y)>0\}$, set $r_k(x,y):=Q_k(x,y)/\hat{P}(x,y)$ and $r_k(x,y):=1$ elsewhere (or require $\mathrm{supp}(P')\subseteq\mathrm{supp}(\hat{P})$). Using Kantorovich--Rubinstein duality for total variation on bounded functions, we have
+$\E_{P'(\cdot\mid x)}[r_k(x,Y)] - \E_{\hat{P}(\cdot\mid x)}[r_k(x,Y)] \le \delta\big(\max_y r_k(x,y) - \min_y r_k(x,y)\big)$. Since $\E_{\hat{P}(\cdot\mid x)}[r_k(x,Y)] = \sum_{y:\hat{P}(x,y)>0} Q_k(x,y) \le 1$, we obtain $\E_{P'(\cdot\mid x)}[r_k(x,Y)] \le 1 + \delta(\max_y r_k(x,y) - \min_y r_k(x,y)) = \exp(\kappa^{(k)}_{\mathrm{TV}}(x))$. Defining $r^{(k)}_s = \log(Q_k(x_{s-1},x_s)/\hat{P}(x_{s-1},x_s)) - \kappa^{(k)}_{\mathrm{TV}}(x_{s-1})$, it follows immediately that $\E_{P'}[e^{r^{(k)}_s}\mid\F_{s-1}] = e^{-\kappa^{(k)}_{\mathrm{TV}}(x_{s-1})}\E_{P'(\cdot\mid x_{s-1})}[r_k(x_{s-1},x_s)] \le 1$. Thus each component $e^{\ell^{(k)}_t}$ and the uniform mixture $M_t=K^{-1}\sum_k e^{\ell^{(k)}_t}$ remain non-negative $P'$-supermartingales with $M_0=1$, so Ville's inequality gives $P'(T<\infty)\le\alpha$. For the continuous Gaussian shift model (\texttt{LQR2D}) with bias $b_k$ and mean discrepancy $\|A_{\mathrm{cl}}x_t - \hat{A}x_t\|_2 \le \eps_{\mathrm{err}}\|A_{\mathrm{cl}}x_t\|_2$, completing the square yields $\E_{P'}[Q_k/P_{\hat{A}} \mid x_t] = \exp\!\big(b_k^\top(A_{\mathrm{cl}}-\hat{A})x_t/\sigma^2\big) \le \exp\!\big(\eps_{\mathrm{err}}\|A_{\mathrm{cl}}x_t\|_2\|b_k\|_2/\sigma^2\big) = e^{\kappa^{(k)}_t(x_t)}$, preserving the same conditional supermartingale property $\E_{P'}[e^{r^{(k)}_s}\mid\F_{s-1}]\le 1$. \hfill$\square$
+
+\subsection{Proposition 6.5 (Direct monitoring)}
+By Theorem~6.2, when $t\le\tau$ we obtain $d\Ph|_{\F_t}/d\Pn|_{\F_t}=\prod_{s\le t} h(x_s)/h(x_{s-1})=h(x_t)/h(x_0)$, and both laws freeze after $\tau$. With $V=h$ this is the Direct statistic $V(x_{t\wedge\tau})/V(x_0)$, matching the product e-process with stakes $\lambda_s=1/V(x_{s-1})$. \hfill$\square$
+
+\subsection{Theorem 6.6 (pathwise tripwire, T3)}
+(a) For $u\ge-\frac12$, $\log(1+u)\ge u-u^2$: $\phi(u)=\log(1+u)-u+u^2$ has $\phi(0)=0$ and $\phi'(u)=u(1+2u)/(1+u)$, which is $\le0$ on $[-\frac12,0]$ and $\ge0$ on $[0,\infty)$. Under Assumption~2 and $\lambda\le1/(2\kminus)$, $u_s=\lambda D_s\ge-\frac12$, so $\sum_s\log(1+\lambda D_s)\ge\lambda(V(x_t)-V(x_0))-\lambda^2\QV_t$.
+
+(b) Let $r_s=D_s/V(x_{s-1})\ge-1$ (since $V\ge0$; if $V(x_{s-1})=0$ then $PV\le V$ and $\Qa\ll_{\mathrm{loc}}\Pn$ force $V(x_s)=0$ $\Qa$-a.s., so $D_s=0$ and Algorithm~2 sets $r_s=0$, whereas off-null $D_s>0$ alarms immediately). Concavity of $u\mapsto\log(1+u)$ on $[-1,\infty)$ gives $\log(1+\rho r)=\log((1-\rho)\cdot1+\rho(1+r))\ge\rho\log(1+r)$ for $\rho\in[0,1]$ ($\log0=-\infty$). Summing telescopes to $\rho\log(V(x_t)/V(x_0))$.
+
+(c) For non-negative weights $\pi_g\ge 0$ ($\sum_{g\in G}\pi_g=1$; uniform $\pi_g=1/|G|$) and log-wealth $\ell_g(t)$, $\mathrm{logsumexp}_g(\log\pi_g+\ell_g(t)) = \log\sum_g \pi_g e^{\ell_g(t)} \ge \max_{g\in G}(\log\pi_g + \ell_g(t))$; applying (a) to absolute bets ($\lambda_j\le1/(2\kminus)$) and (b) to relative bets ($\rho\in R$) yields Theorem~6.6(c). Validity against $\mathcal{H}_0(V,\kminus)$: under any law in $\mathcal{H}_0(V,\kminus)$, Algorithm~2's $D<-\kminus$ alarm never triggers, every factor $1+\lambda_sD_s\ge 0$ ($\lambda_j\le1/\kminus$ and $D_s\ge-\kminus$; $\rho\le1$ and $D_s\ge-V(x_{s-1})$) with $\F_{s-1}$-measurable stake $\lambda_s$ has conditional mean $\le 1$. Thus each $e^{\ell_g(t)}$ and the convex mixture $M^{\mathrm{CC}}_t=\sum_g\pi_g e^{\ell_g(t)}$ are non-negative supermartingales with $M^{\mathrm{CC}}_0=1$, giving level $\alpha$ via Ville's inequality. \hfill$\square$
+
+\subsection{Corollary 6.7 (tripwire condition)}
+Let the path enter $\U$ at $\tau<\infty$. Then $x_{\tau-1}\notin\U$ and $Q(x_{\tau-1},\U)>0$, so $P(x_{\tau-1},\U)>0$ by $\Qa\ll_{\mathrm{loc}}\Pn$ ($\Qa$-a.s.), giving $V(x_{\tau-1})\ge\kU$. \emph{Relative component} ($1\in R$, $\rho=1$, prior $\pi_{\rho=1}$): by Theorem~6.6(c), $\log M_{\tau-1}\ge\log(V(x_{\tau-1})/\eps)+\log\pi_{\rho=1}\ge\log(\pi_{\rho=1}\kU/\eps)\ge\log(1/\alpha)$ whenever $\pi_{\rho=1}\ge\eps/(\alpha\kU)$ (equivalently $\kU\ge\eps/(\pi_{\rho=1}\alpha)$, reducing to $|G|\eps/\alpha$ for uniform $\pi_g=1/|G|$), so $T\le\tau-1$. \emph{Absolute component}: since $V(x_{\tau-1})\ge\kU\ge c$, $\sigma_c\le\tau-1$ and $V(x_{\sigma_c})\ge c$; for any $j$ with $\lambda_j\le 1/(2\kminus)$ and prior $\pi_j$, Theorem~6.6(c) gives $\log M_{\sigma_c}\ge\lambda_j(c-\eps)-\lambda_j^2\QV_{\sigma_c}+\log\pi_j\ge\log(1/\alpha)$ whenever $\QV_{\sigma_c}\le\Theta_j(\pi_j):=(\lambda_j(c-\eps)-\log(1/(\pi_j\alpha)))/\lambda_j^2$, so $T\le\sigma_c<\tau$. Direct is the singleton case $|G|=1,\pi_1=1$. \hfill$\square$
+
+\subsection{Theorem 6.8 and Corollary 6.9}
+Theorem~6.8 is proved in Section~6. For Corollary~6.9: (i) is Theorem~6.8 with $h(x_0)=\eps$ and KL cost from Theorem~6.2(3); (ii) is Corollary~6.7 for Direct ($V(x_{t\wedge\tau})/V(x_0)$ is a test supermartingale under $\Hnull$); (iii) follows because CC-Mix has level $\alpha$ under $\Pn\in\Hnull$, $\{\QV_{\sigma_c}\le\Theta_j\}\cap A\subseteq\{T<\tau\}$, $\Ph(A)=1$, and Theorem~6.8 gives $\Ph(T<\tau)\le\alpha/\eps$. \hfill$\square$
+
+\subsection{Theorem 6.10 (delay, T5)}
+(a) For $t<\nu$, $D_t\ge -2\kappa^2/\mu$ and $\lambda=\mu/(2\kappa^2)$ give $f_t=1+\lambda D_t\ge0$ and $\E[f_t\mid\F_{t-1}]\le1$. Hence $\E[R_t\mid\F_{t-1}]=(1+R_{t-1})\E[f_t\mid\F_{t-1}]\le R_{t-1}+1$, so $R_t-t$ is a supermartingale ($R_0=0$). For stopping time $T$, $\E[R_{T\wedge m}]\le\E[T\wedge m]$; Fatou and $R_T\ge A$ give $\E T\ge A$ (or $\E T=\infty\ge A$). For fixed $n$, $Z_t=R_t+(n-t)$ ($t\le n$) is a non-negative supermartingale ($Z_0=n$); on $\{\max_{t\le n}R_t\ge A\}$, $\max_tZ_t\ge A$, so Ville gives $\Pn(T\le n)\le n/A$. By induction $C_t=\max(C_{t-1},1)f_t\le(1+R_{t-1})f_t=R_t$, so CUSUM alarms no earlier. Grid averaging preserves the supermartingale property.
+
+(b) On $\{x_{\nu-1}\notin\U\cup\mathcal{G}\}$, $\tau_{\mathrm{abs}}\ge\nu$, and $R_t\ge W_t:=\prod_{s=\nu}^tf_s$ for $t\ge\nu$. With $Y_s=\lambda D_s-\lambda^2D_s^2$ and $\lambda\kappa=\mu/(2\kappa)\le\frac12$, $\log f_s\ge Y_s\le\frac12$; on $\{x_{s-1}\notin\U\cup\mathcal{G}\}$, $\E[Y_s\mid\F_{s-1}]\ge\lambda\mu-\lambda^2\kappa^2=g:=\mu^2/(4\kappa^2)$. Let $\sigma=\inf\{t\ge\nu:\sum_{s=\nu}^tY_s\ge\log A\}$ and $\sigma'=\sigma\wedge\tau_{\mathrm{abs}}$, so $s\le\sigma'\implies x_{s-1}\notin\U\cup\mathcal{G}$ and $T\wedge\tau_{\mathrm{abs}}\le\sigma'$ ($R_\sigma\ge W_\sigma\ge A$). Optional stopping on $\sum_{s=\nu}^t(Y_s-\E[Y_s\mid\F_{s-1}])$ at $\sigma'\wedge m\ge\nu$ gives $g\,\E[\sigma'\wedge m-\nu+1\mid\F_{\nu-1}]\le\E[\sum_{s=\nu}^{\sigma'\wedge m}Y_s\mid\F_{\nu-1}]\le\log A+\tfrac12$; $m\to\infty$ yields $\E_\Qa[(T\wedge\tau_{\mathrm{abs}})-\nu+1\mid\F_{\nu-1}]\le\E_\Qa[\sigma'-\nu+1\mid\F_{\nu-1}]\le 4\kappa^2(\log A+\tfrac12)/\mu^2$ (grid replaces $A$ by $A/\pi_j$, or $|G|A$ uniformly).
+
+(c) Let $V(x_{\nu-1})\le1-m\kappa$ ($m\ge1$), so $x_{\nu-1}\notin\U$. If $x_{\nu-1}\in\mathcal{G}$, $\tau=\infty$ a.s.\ and LHS $=0$. Otherwise $x_{\nu-1}\notin\U\cup\mathcal{G}$ ($\tau_{\mathrm{abs}}\ge\nu$) and $V(x_t)\le V(x_{\nu-1})+(t-\nu+1)\kappa<1$ for $t<\nu-1+m$, so $\tau-\nu+1\ge m$. On $\{\tau\le T,\tau<\infty\}$, $\U$ precedes $\mathcal{G}$, so $\sigma'\ge T\wedge\tau_{\mathrm{abs}}=\tau\ge\nu-1+m$; as $\sigma'\ge\nu$ makes $\sigma'-\nu+1\ge1>0$, Markov with (b) yields $\Qa(\tau\le T,\tau<\infty\mid\F_{\nu-1})\le 4\kappa^2(\log A+\tfrac12)/(m\mu^2)$. \hfill$\square$
+
+\subsection{Proposition 6.11 (bet starvation)}
+DAB sets $S_t=\gamma S_{t-1}+D_t$ ($S_0=0$) and $\lambda_t=\min\{\max(S_t/(Q_t+\epsilon),0),\,U,\,1/V(x_t)\}$ for $D_{t+1}$. With $D_{2i-1}=-\gamma a$ and $D_{2i}=a$, induction gives $S_{2i-1}=-\gamma^{2i-1}a$ ($S_1=-\gamma a$; $S_{2i}=(1-\gamma^{2i})a$; $S_{2i+1}=-\gamma^{2i+1}a$). Thus $\lambda_{2i-1}=0$: DAB stakes zero on positive increments $D_{2i}$, factors on negative increments are $\le1$, and wealth stays $<1/\alpha$, while $V(x_{2n})=V(x_0)+n(1-\gamma)a$ and $V(x_{2n+1})\ge V(x_0)-\gamma a\ge0$ for $a\le V(x_0)/\gamma$. CC-Mix's stakes do not depend on $D_{1:s-1}$, so Theorem~6.6 applies whenever $a\le\kminus/\gamma$ (Assumption~2). \hfill$\square$
+
+\end{document}

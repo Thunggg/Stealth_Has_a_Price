@@ -60,45 +60,45 @@ Warning--empty publisher in zhang2020robust
 Warning--empty address in zhang2020robust
 Warning--empty publisher in zikelic2023learning
 Warning--empty address in zikelic2023learning
-You've used 51 entries,
+You've used 50 entries,
             6335 wiz_defined-function locations,
-            1829 strings with 29712 characters,
-and the built_in function-call counts, 57978 in all, are:
-= -- 7012
-> -- 2001
+            1826 strings with 29513 characters,
+and the built_in function-call counts, 57269 in all, are:
+= -- 6933
+> -- 1984
 < -- 0
-+ -- 673
-- -- 674
-* -- 4232
-:= -- 5628
-add.period$ -- 242
-call.type$ -- 51
-change.case$ -- 414
-chr.to.int$ -- 51
-cite$ -- 97
-duplicate$ -- 5210
-empty$ -- 3692
-format.name$ -- 838
-if$ -- 13890
++ -- 669
+- -- 667
+* -- 4202
+:= -- 5551
+add.period$ -- 237
+call.type$ -- 50
+change.case$ -- 409
+chr.to.int$ -- 50
+cite$ -- 96
+duplicate$ -- 5138
+empty$ -- 3641
+format.name$ -- 831
+if$ -- 13730
 int.to.chr$ -- 2
 int.to.str$ -- 1
 missing$ -- 162
-newline$ -- 455
-num.names$ -- 357
-pop$ -- 2030
+newline$ -- 447
+num.names$ -- 350
+pop$ -- 2004
 preamble$ -- 1
-purify$ -- 809
+purify$ -- 796
 quote$ -- 0
-skip$ -- 1928
+skip$ -- 1899
 stack$ -- 0
-substring$ -- 4385
-swap$ -- 484
+substring$ -- 4334
+swap$ -- 480
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 1318
+type$ -- 1288
 warning$ -- 46
-while$ -- 300
+while$ -- 293
 width$ -- 0
-write$ -- 995
+write$ -- 978
 (There were 46 warnings)

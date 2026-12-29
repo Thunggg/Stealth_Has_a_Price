@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{51}
+\begin{thebibliography}{50}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -61,17 +61,6 @@
 \newblock \showarticletitle{Control Barrier Functions: Theory and
   Applications}. In \bibinfo{booktitle}{\emph{18th European Control Conference
   (ECC)}}. \bibinfo{pages}{3420--3431}.
-\newblock
-
-
-\bibitem[{Anonymous}(2026)]%
-        {ward2027}
-\bibfield{author}{\bibinfo{person}{{Anonymous}}.}
-  \bibinfo{year}{2026}\natexlab{}.
-\newblock \bibinfo{title}{{WARD}: Watching Actions via Latent-Space
-  Reachability for Runtime Backdoor Defense in {VLA} Models}.
-\newblock \bibinfo{howpublished}{Submitted to ICLR 2027, under review.
-  \url{https://openreview.net/forum?id=eXRKslhHmT}}.
 \newblock
 
 
@@ -594,15 +583,17 @@
 \href{https://doi.org/10.1093/jrsssb/qkad009}{doi:\nolinkurl{10.1093/jrsssb/qkad009}}
 
 
-\bibitem[Wooding et~al\mbox{.}(2026)]%
+\bibitem[Wooding et~al\mbox{.}(2025)]%
         {wooding2026protect}
 \bibfield{author}{\bibinfo{person}{Ben Wooding}, \bibinfo{person}{Viacheslav
   Horbanov}, {and} \bibinfo{person}{Abolfazl Lavaei}.}
-  \bibinfo{year}{2026}\natexlab{}.
+  \bibinfo{year}{2025}\natexlab{}.
 \newblock \showarticletitle{{PRoTECT}: Parallelized Construction of Safety
   Barrier Certificates for Nonlinear Polynomial Systems}. In
-  \bibinfo{booktitle}{\emph{Theoretical Aspects of Computing -- {ICTAC} 2025}}.
-  \bibinfo{publisher}{Springer Nature Switzerland}, \bibinfo{pages}{448--458}.
+  \bibinfo{booktitle}{\emph{Theoretical Aspects of Computing -- {ICTAC} 2025}}
+  \emph{(\bibinfo{series}{Lecture Notes in Computer Science},
+  Vol.~\bibinfo{volume}{16237})}. \bibinfo{publisher}{Springer Nature
+  Switzerland}, \bibinfo{pages}{448--458}.
 \newblock
 
 

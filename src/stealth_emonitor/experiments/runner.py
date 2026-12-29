@@ -8,11 +8,22 @@ from typing import Any
 from ..threat_model import ThreatModel
 from ..utils.provenance import RunRecord
 from ..utils.seeding import seed_everything
-from . import run_rq1, run_rq2, run_rq2b, run_rq3, run_rq4, run_rq5, run_rq6
+from . import (
+    run_lqr2d,
+    run_rq1,
+    run_rq2,
+    run_rq2b,
+    run_rq3,
+    run_rq3_ext,
+    run_rq4,
+    run_rq5,
+    run_rq6,
+)
 from .common import LOG, Writer
 
 REGISTRY = {"rq1": run_rq1.run, "rq2": run_rq2.run, "rq2b": run_rq2b.run, "rq3": run_rq3.run,
-            "rq4": run_rq4.run, "rq5": run_rq5.run, "rq6": run_rq6.run}
+            "rq3_ext": run_rq3_ext.run, "rq4": run_rq4.run, "rq5": run_rq5.run,
+            "rq6": run_rq6.run, "lqr2d": run_lqr2d.run}
 
 
 def run_experiment(cfg: dict[str, Any], rqs: list[str], out_root: str | Path,

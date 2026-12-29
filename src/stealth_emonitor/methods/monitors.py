@@ -28,7 +28,11 @@ class Monitor:
         raise NotImplementedError
 
 
-def logmeanexp(x: np.ndarray, axis: int = 1) -> np.ndarray:
+def logmeanexp(x: np.ndarray, axis: int = 1, log_weights: np.ndarray | None = None) -> np.ndarray:
+    if log_weights is not None:
+        xw = x + log_weights[None, :]
+        mx = xw.max(axis)
+        return mx + np.log(np.sum(np.exp(xw - np.expand_dims(mx, axis)), axis))
     mx = x.max(axis)
     return mx + np.log(np.mean(np.exp(x - np.expand_dims(mx, axis)), axis))
 
@@ -66,7 +70,7 @@ class CCMix(Monitor):
 
     def __init__(self, kappa_minus: float, n_abs: int = 5,
                  rel_grid: Sequence[float] = (1.0, 0.5, 0.25), name: str | None = None,
-                 n_grid: int | None = None) -> None:
+                 n_grid: int | None = None, weights: Sequence[float] | None = None) -> None:
         if n_grid is not None:   # ablation helper (RQ5): total grid size, absolute bets first
             n_rel = min(len(rel_grid), max(0, n_grid - n_abs)) if n_grid > n_abs else 0
             n_abs = n_grid - n_rel
@@ -77,6 +81,13 @@ class CCMix(Monitor):
         self.G = len(self.lams) + len(self.rhos)
         if self.G == 0:
             raise ValueError("empty grid")
+        if weights is not None:
+            w = np.asarray(weights, float)
+            if w.shape != (self.G,) or np.any(w <= 0):
+                raise ValueError(f"weights must have length {self.G} and be > 0")
+            self.log_weights = np.log(w / w.sum())
+        else:
+            self.log_weights = None
         self.name = name or f"CC-Mix-{self.G}"
 
     def reset(self, B, V0):
@@ -87,12 +98,14 @@ class CCMix(Monitor):
 
     def update(self, Vp, Vn, active, info=None):
         d = Vn - Vp                                                     # line 1
-        violated = active & (d < -self.km - 1e-12)                       # line 2
-        lam = np.concatenate([np.broadcast_to(self.lams, (len(Vp), len(self.lams))),
-                              self.rhos[None] / np.maximum(Vp, 1e-12)[:, None]], 1)
+        zero_pos = (len(self.rhos) > 0) & (Vp <= 0.0) & (d > 0.0)       # line 6 V=0, D>0 -> ALARM
+        violated = active & ((d < -self.km - 1e-12) | zero_pos)         # line 2 + line 6 guard
+        rel_lam = np.where(Vp[:, None] > 0.0,
+                           self.rhos[None] / np.maximum(Vp, 1e-12)[:, None], 0.0)
+        lam = np.concatenate([np.broadcast_to(self.lams, (len(Vp), len(self.lams))), rel_lam], 1)
         f = np.maximum(1.0 + lam * d[:, None], _TINY)                    # lines 3-4
         self.logw = np.where(active[:, None], self.logw + np.log(f), self.logw)
-        s = logmeanexp(self.logw)                                        # line 5
+        s = logmeanexp(self.logw, log_weights=self.log_weights)           # line 5
         self.flagged = self.flagged | violated
         s = np.where(self.flagged, np.inf, s)
         self.stat = np.where(active, s, self.stat)

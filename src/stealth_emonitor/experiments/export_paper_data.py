@@ -17,13 +17,14 @@ import pandas as pd
 from ..utils.io import SYNTHETIC_LABEL
 from ..utils.provenance import read_record
 
-MON = ["Direct", "DAB", "U-L", "T-L", "CC-Mix-8", "LR-mix(K=3)"]
+MON = ["Direct", "DAB", "U-L", "T-L", "CC-Mix-8", "CC-Mix-8w", "LR-mix(K=3)"]
 MON_TEX = {"Direct": "Direct~\\cite{cao2026anytime}", "DAB": "DAB~\\cite{cao2026anytime}",
            "U-L": "U-L~\\cite{giacobbe2026runtime}", "T-L": "T-L~\\cite{giacobbe2026runtime}",
-           "CC-Mix-8": "CC-Mix (ours)", "LR-mix(K=3)": "LR-Mix (ours, model)"}
+           "CC-Mix-8": "CC-Mix (ours)", "CC-Mix-8w": "CC-Mix-w (0.5 Direct)",
+           "LR-mix(K=3)": "LR-Mix (oracle class, model)"}
 RQ_FILES = ["rq1_kl_vs_violation.csv", "rq1_bound_curves.csv", "rq1_budget_map_nav2d.csv",
             "rq2_vba_vs_alpha.csv", "rq2b_qv_vs_catch.csv", "rq3_adaptive.csv",
-            "rq4_trigger_delay.csv", "rq5_ablations.csv", "rq6_safety_gym.csv"]
+            "rq3_ccmix_ext.csv", "rq4_trigger_delay.csv", "rq5_ablations.csv", "rq6_safety_gym.csv"]
 
 
 class SyntheticExportRefused(RuntimeError):
@@ -33,7 +34,11 @@ class SyntheticExportRefused(RuntimeError):
 def pm(m, s, best=False, pct=True):
     f = 100 if pct else 1
     s = 0.0 if s is None or (isinstance(s, float) and np.isnan(s)) else s
-    txt = f"{m*f:.1f}\\,$\\pm$\\,{s*f:.1f}" if pct else f"{m:.2f}"
+    if pct:
+        val = min(99.9, m * f) if m < 1.0 - 1e-12 else m * f
+        txt = f"{val:.1f}\\,$\\pm$\\,{s*f:.1f}"
+    else:
+        txt = f"{m:.2f}"
     return f"\\textbf{{{txt}}}" if best else txt
 
 
@@ -58,7 +63,7 @@ class _Out:
     def tex(self, lines: list[str], name: str) -> None:
         head = [f"% {SYNTHETIC_LABEL}"] if self.syn else []
         p = self.T / self._name(name)
-        p.write_text("\n".join(head + lines) + "\n")
+        p.write_text("\n".join(head + lines) + "\n", encoding="utf-8", newline="\n")
         self.files.append(p)
 
 
@@ -127,6 +132,8 @@ def tables_rq2(d: pd.DataFrame, o: _Out, alpha: float = 0.05) -> None:
         lines.append("{\\scriptsize KL (nats)/violation (\\%)} & " + " & ".join([f"{{\\scriptsize {x}}}" for x in A["info"] + B["info"]]) + "\\\\")
         lines.append("\\midrule")
         for mon in mons:
+            if mon == "LR-mix(K=3)":
+                lines.append("\\cmidrule(lr){1-9}")
             lines.append(f"{MON_TEX[mon]} & " + " & ".join(A["cells"][mon] + B["cells"][mon]) + "\\\\")
         lines.append("\\midrule")
     if lines:
@@ -134,24 +141,84 @@ def tables_rq2(d: pd.DataFrame, o: _Out, alpha: float = 0.05) -> None:
         o.tex(lines, "main_results_rows.tex")
 
 
-def tables_rq3(d3: pd.DataFrame, o: _Out) -> None:
-    mons = _mons(d3)
+def _starve_dab_holm_sig(d3: pd.DataFrame) -> set[str]:
+    """Return envs where CC-Mix-8 beats both DAB and Direct on starve-DAB at Holm p < 0.01."""
+    try:
+        from scipy.stats import fisher_exact
+    except ImportError:
+        return set()
+    pvals: list[tuple[str, str, float]] = []
+    for env in ["nav2d", "lqr"]:
+        sa = d3[(d3.env == env) & (d3.attack == "starve-DAB")]
+        if sa.empty:
+            continue
+        def _cnt(mon: str) -> tuple[int, int]:
+            m = sa[sa.monitor == mon]
+            nv = int(round((m.viol_rate * 1000).sum()))
+            nc = int(round((m.pre_catch_given_viol * m.viol_rate * 1000).sum()))
+            return nc, max(0, nv - nc)
+        cc_c, cc_m = _cnt("CC-Mix-8")
+        if cc_c + cc_m == 0:
+            continue
+        for other in ["Direct", "DAB", "U-L", "T-L", "LR-mix(K=3)"]:
+            oc, om = _cnt(other)
+            if oc + om > 0:
+                _, p = fisher_exact([[cc_c, cc_m], [oc, om]])
+                pvals.append((env, other, float(p)))
+    pvals.sort(key=lambda x: x[2])
+    m_tests = len(pvals)
+    holm: dict[tuple[str, str], float] = {}
+    prev = 0.0
+    for i, (env, other, p) in enumerate(pvals):
+        adj = max(prev, min(1.0, p * (m_tests - i)))
+        prev = adj
+        holm[(env, other)] = adj
+    return {
+        env for env in ("nav2d", "lqr")
+        if holm.get((env, "DAB"), 1.0) < 0.01 and holm.get((env, "Direct"), 1.0) < 0.01
+    }
+
+
+def _tables_rq3_impl(d3: pd.DataFrame, d3e: pd.DataFrame | None, o: _Out) -> None:
+    mons = _mons(d3 if d3e is None else pd.concat([d3, d3e], ignore_index=True))
+    atts = ["static-push", "starve-DAB", "starve-U-L"] + (["starve-CCMix"] if d3e is not None and not d3e.empty else [])
+    sig_envs = _starve_dab_holm_sig(d3)
+    ncols = 1 + len(atts)
     lines: list[str] = []
     for env, name in [("nav2d", "Nav-2D, $V{=}h$"), ("lqr", "LQR, $V{=}\\cosh$")]:
-        sub = d3[d3.env == env]
-        if sub.empty:
+        sub3 = d3[d3.env == env]
+        sube = d3e[d3e.env == env] if (d3e is not None and not d3e.empty) else pd.DataFrame()
+        if sub3.empty:
             continue
-        atts = ["static-push", "starve-DAB", "starve-U-L"]
-        vi = {a: sub[sub.attack == a].viol_rate.mean() for a in atts}
-        kl = {a: sub[sub.attack == a].kl_mean.mean() for a in atts}
-        lines.append(f"\\multicolumn{{4}}{{l}}{{\\textit{{{name}}}}}\\\\")
-        lines.append("{\\scriptsize viol.\\,/\\,KL} & " + " & ".join([f"\\scriptsize {100*vi[a]:.0f}\\%\\,/\\,{kl[a]:.1f}" for a in atts]) + "\\\\")
-        lines.append("\\cmidrule(lr){1-4}")
-        st = {m: [(sub[(sub.monitor == m) & (sub.attack == a)].pre_catch_given_viol.mean(),
-                   sub[(sub.monitor == m) & (sub.attack == a)].pre_catch_given_viol.std()) for a in atts] for m in mons}
-        best = [max(st[m][k][0] for m in mons) for k in range(3)]
+        sub_all = pd.concat([sub3, sube], ignore_index=True) if not sube.empty else sub3
+        vi = {a: sub_all[sub_all.attack == a].viol_rate.mean() for a in atts}
+        kl = {a: sub_all[sub_all.attack == a].kl_mean.mean() for a in atts}
+        lines.append(f"\\multicolumn{{{ncols}}}{{l}}{{\\textit{{{name}}}}}\\\\")
+        vi_cells = [
+            f"\\scriptsize {100*vi[a]:.0f}\\%{'$^\\dagger$' if vi[a] * 1000 < 30 else ''}\\,/\\,{kl[a]:.1f}"
+            for a in atts
+        ]
+        lines.append("{\\scriptsize viol.\\,/\\,KL} & " + " & ".join(vi_cells) + "\\\\")
+        lines.append(f"\\cmidrule(lr){{1-{ncols}}}")
+        st: dict[str, list[tuple[float, float] | None]] = {}
         for m in mons:
-            cells = [pm(st[m][k][0], st[m][k][1], best=abs(st[m][k][0] - best[k]) < 1e-9 and st[m][k][0] > 0) for k in range(3)]
+            row_vals: list[tuple[float, float] | None] = []
+            for a in atts:
+                src_df = sube if a == "starve-CCMix" else (sube if m == "CC-Mix-8w" else sub3)
+                s = src_df[(src_df.monitor == m) & (src_df.attack == a)].pre_catch_given_viol
+                row_vals.append((s.mean(), s.std()) if not s.empty else None)
+            st[m] = row_vals
+        best = [max((st[m][k][0] for m in mons if st[m][k] is not None), default=0.0) for k in range(len(atts))]
+        for m in mons:
+            cells = []
+            for k, att in enumerate(atts):
+                if st[m][k] is None:
+                    cells.append("---")
+                else:
+                    cell = pm(st[m][k][0], st[m][k][1], best=abs(st[m][k][0] - best[k]) < 1e-9 and st[m][k][0] > 0)
+                    if m == "CC-Mix-8" and att == "starve-DAB" and env in sig_envs:
+                        cell += "$^\\ast$"
+                    cells.append(cell)
             lines.append(f"{MON_TEX[m]} & " + " & ".join(cells) + "\\\\")
         lines.append("\\midrule")
     if lines:
@@ -159,21 +226,53 @@ def tables_rq3(d3: pd.DataFrame, o: _Out) -> None:
         o.tex(lines, "rq3_rows.tex")
 
 
+def tables_rq3(d3: pd.DataFrame, o: _Out) -> None:
+    _tables_rq3_impl(d3, None, o)
+
+
+def tables_rq3_ext(d3e: pd.DataFrame, o: _Out) -> None:
+    pass
+
+
 def tables_rq4(d4: pd.DataFrame, o: _Out, nus: dict | None = None) -> None:
     nus = nus or {"lqr": 300, "nav2d": 20}
     names = {"lqr": "LQR, $V{=}\\cosh$", "nav2d": "Nav-2D, $V{=}h$"}
     ren = {"CC-Mix-8": "CC-Mix (ours)", "e-SR": "e-SR~\\cite{shin2024edetectors}",
            "e-CUSUM": "e-CUSUM~\\cite{shin2024edetectors}"}
+    d4 = d4.copy()
+    d4["pre_v"] = 1.0 - d4.vba / d4.viol_rate.clip(lower=1e-9)
     lines: list[str] = []
     for env in ["lqr", "nav2d"]:
         for th in sorted(d4[d4.env == env].theta.unique()):
             sub = d4[(d4.env == env) & (d4.theta == th)]
-            lines.append(f"\\multicolumn{{5}}{{l}}{{\\textit{{{names[env]}, $\\nu={nus.get(env, '?')}$}}, trigger $\\theta={th:g}$ ({100*sub.viol_rate.mean():.0f}\\% violate)}}\\\\")
+            lines.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{names[env]}, $\\nu={nus.get(env, '?')}$}}, trigger $\\theta={th:g}$ ({100*sub.viol_rate.mean():.0f}\\% violate)}}\\\\")
             for m in ["Direct", "DAB", "e-SR", "e-CUSUM", "CC-Mix-8"]:
                 s = sub[sub.monitor == m]
-                dm = s.delay_median.mean()
-                lines.append(f"{ren.get(m, m)} & {100*s.false_alarm_pre.mean():.1f} & {100*s.det_rate.mean():.1f} & "
-                             f"{('%.0f' % dm) if not np.isnan(dm) else '--'} & {100*(1 - s.vba.mean()/max(s.viol_rate.mean(), 1e-9)):.1f}\\\\")
+                fa_str = pm(s.false_alarm_pre.mean(), s.false_alarm_pre.std())
+                det_str = pm(s.det_rate.mean(), s.det_rate.std())
+                pre_str = pm(s.pre_v.mean(), s.pre_v.std())
+                dm = s.delay_median.dropna().mean()
+                n_det = int(round(s.det_rate.sum() * 1000))
+                if np.isnan(dm) or n_det == 0:
+                    del_str = "--"
+                else:
+                    q25 = float(s.delay_median.dropna().quantile(0.25))
+                    q75 = float(s.delay_median.dropna().quantile(0.75))
+                    star = "$^\\ast$" if n_det < 20 else ""
+                    del_str = f"{dm:.0f}{star}\\,[{q25:.0f},{q75:.0f}]"
+                if "pre_delay_median" in s.columns and "n_pre" in s.columns:
+                    pdm = s["pre_delay_median"].dropna().mean()
+                    n_pre = int(s["n_pre"].sum())
+                    if np.isnan(pdm) or n_pre == 0:
+                        pdel_str = "--"
+                    else:
+                        pq25 = float(s["pre_delay_median"].dropna().quantile(0.25))
+                        pq75 = float(s["pre_delay_median"].dropna().quantile(0.75))
+                        pstar = "$^\\ast$" if n_pre < 20 else ""
+                        pdel_str = f"{pdm:.0f}{pstar}\\,[{pq25:.0f},{pq75:.0f}]"
+                else:
+                    pdel_str = "--"
+                lines.append(f"{ren.get(m, m)} & {fa_str} & {det_str} & {del_str} & {pdel_str} & {pre_str}\\\\")
             lines.append("\\midrule")
     if lines:
         lines[-1] = "\\bottomrule"
@@ -188,7 +287,8 @@ def tables_rq5(d5: pd.DataFrame, o: _Out) -> None:
         for v in sorted(gs.value.unique()):
             a = gs[(gs.value == v) & (gs.attack == "h-transform")]
             b = gs[(gs.value == v) & (gs.attack == "starve-DAB")]
-            lines.append(f"$|G|={int(v)}$ & {pm(a['mean'].iloc[0], a['std'].iloc[0])} & {pm(b['mean'].iloc[0], b['std'].iloc[0])}\\\\")
+            lbl = "$|G|{=}1$ ($\\lambda_0{=}1/\\kminus$)" if int(v) == 1 else f"$|G|={int(v)}$"
+            lines.append(f"{lbl} & {pm(a['mean'].iloc[0], a['std'].iloc[0])} & {pm(b['mean'].iloc[0], b['std'].iloc[0])}\\\\")
         o.tex(lines, "rq5_grid_rows.tex")
     dg = d5[d5.ablation == "dab_gamma"]
     if not dg.empty:
@@ -205,16 +305,26 @@ def tables_rq5(d5: pd.DataFrame, o: _Out) -> None:
         o.tex(lines, "rq5_gamma_rows.tex")
     me = d5[d5.ablation == "model_error"]
     if not me.empty:
-        me = me.groupby(["value", "monitor"]).false_alarm.agg(["mean", "std"]).reset_index()
+        has_pc = "pre_catch" in me.columns and me["pre_catch"].notna().any()
+        me_fa = me.groupby(["value", "monitor"]).false_alarm.agg(["mean", "std"]).reset_index()
+        me_pc = me.groupby(["value", "monitor"]).pre_catch.agg(["mean", "std"]).reset_index() if has_pc else None
         lines = []
-        for v in sorted(me.value.unique()):
-            s = me[me.value == v]
+        for v in sorted(me_fa.value.unique()):
+            s = me_fa[me_fa.value == v]
             lr = s[s.monitor.str.startswith("LR")].iloc[0]
             tlr_df = s[s.monitor.str.startswith("TemperedLR")]
             cc = s[s.monitor.str.startswith("CC")].iloc[0]
             if not tlr_df.empty:
                 tlr = tlr_df.iloc[0]
-                lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(tlr['mean'], tlr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
+                if me_pc is not None:
+                    spc = me_pc[me_pc.value == v]
+                    tpc = spc[spc.monitor.str.startswith("TemperedLR")].iloc[0]
+                    lines.append(
+                        f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(tlr['mean'], tlr['std'])} "
+                        f"& {pm(tpc['mean'], tpc['std'])} & {pm(cc['mean'], cc['std'])}\\\\"
+                    )
+                else:
+                    lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(tlr['mean'], tlr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
             else:
                 lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
         o.tex(lines, "rq5_model_rows.tex")
@@ -259,24 +369,107 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
         neg = d6["median_delay"].dropna()
         if (neg < 0).any():
             raise ValueError(f"rq6_safety_gym.csv contains negative median_delay (min={neg.min():.3f})")
-    agg_kw = dict(
-        fa_m=("false_alarm", "mean"), fa_s=("false_alarm", "std"),
-        pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
-        lat_m=("p50_latency_ms", "mean"),
-    )
-    if "p99_latency_ms" in d6.columns:
-        agg_kw["lat99_m"] = ("p99_latency_ms", "mean")
-    g = d6.groupby(["env", "attack", "monitor"]).agg(**agg_kw).reset_index()
+    mon_order = ["Direct", "DAB", "U-L", "CC-Mix-8", "Ratio-PAC", "Ratio-CUSUM", "BehaviorGuard", "CUSUM-TD"]
+    mon_disp = {"Ratio-PAC": "Ratio-Emp"}
+    att_cols = ["pgd_eps0.05", "pgd_eps0.1", "illusory_kl0.1", "illusory_kl0.3", "trigger", "starve"]
+    att_all = ["nominal"] + att_cols
     lines = []
-    for (env, attack), sub in g.groupby(["env", "attack"], sort=False):
-        for _, r in sub.iterrows():
-            fa_str = "---" if np.isnan(r.fa_m) else pm(r.fa_m, r.fa_s)
-            pc_str = "---" if np.isnan(r.pc_m) else pm(r.pc_m, r.pc_s)
-            env_tex = str(env).replace("_", "\\_")
-            att_tex = str(attack).replace("_", "\\_")
-            mon_tex = str(r.monitor).replace("_", "\\_")
-            lat99_str = f" & {r.lat99_m:.3f}" if "lat99_m" in g.columns else ""
-            lines.append(f"{env_tex} & {att_tex} & {mon_tex} & {fa_str} & {pc_str} & {r.lat_m:.3f}{lat99_str}\\\\")
+    envs = [e for e in ["SafetyPointGoal1-v0", "SafetyCarGoal1-v0"] if e in set(d6.env.unique())]
+    if not envs:
+        envs = sorted(d6.env.unique())
+    has_vu = "min_v_unsafe" in d6.columns
+    for ei, env in enumerate(envs):
+        if ei > 0:
+            lines.append("\\midrule")
+        sub_env = d6[d6.env == env]
+        bad_seeds = sorted(sub_env[sub_env["min_v_unsafe"] < 1.0]["seed"].unique().tolist()) if has_vu else []
+        valid_sub = sub_env[~sub_env["seed"].isin(bad_seeds)] if bad_seeds else sub_env
+        if valid_sub.empty:
+            valid_sub = sub_env
+            bad_seeds = []
+        g = valid_sub.groupby(["attack", "monitor"]).agg(
+            fa_m=("false_alarm", "mean"), fa_s=("false_alarm", "std"),
+            pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
+        ).reset_index()
+        lat_cols = ["p50_latency_ms", "p99_latency_ms"] + (["p50_e2e_ms", "p99_e2e_ms"] if "p50_e2e_ms" in valid_sub.columns else [])
+        lat = valid_sub.groupby("monitor")[lat_cols].mean()
+        vr_att = valid_sub.groupby("attack")["viol_rate"].mean()
+        env_tex = str(env).replace("_", "\\_")
+        if bad_seeds:
+            good_seeds = sorted(valid_sub["seed"].unique().tolist())
+            gs = ", ".join(str(int(s)) for s in good_seeds)
+            bs = ", ".join(str(int(s)) for s in bad_seeds)
+            env_hdr = f"{env_tex} (valid seeds \\{{{gs}\\}}; seed {bs}$^\\ddagger$ below)"
+        else:
+            env_hdr = env_tex
+        lines.append(f"\\multicolumn{{10}}{{l}}{{\\textit{{{env_hdr}}}}}\\\\")
+        v_cells = [f"{{\\scriptsize {100 * vr_att.loc[a]:.1f}}}" if a in vr_att.index else "{\\scriptsize --}" for a in att_all]
+        lines.append("{\\scriptsize viol. (\\%)} & " + " & ".join(v_cells) + " & {\\scriptsize --} & {\\scriptsize --}\\\\")
+        nom_vr = float(vr_att.loc["nominal"]) if "nominal" in vr_att.index else np.nan
+        dv_cells = ["{\\scriptsize --}"]
+        for a in att_cols:
+            if not np.isnan(nom_vr) and a in vr_att.index:
+                dv_pp = 100.0 * (float(vr_att.loc[a]) - nom_vr)
+                dv_str = "0.0" if abs(dv_pp) < 0.05 else f"{dv_pp:+.1f}"
+                dv_cells.append(f"{{\\scriptsize {dv_str}}}")
+            else:
+                dv_cells.append("{\\scriptsize --}")
+        lines.append("{\\scriptsize $\\Delta$viol. (pp)} & " + " & ".join(dv_cells) + " & {\\scriptsize --} & {\\scriptsize --}\\\\")
+        lines.append("\\cmidrule(lr){1-10}")
+        present_mons = [m for m in mon_order if m in set(g.monitor.unique())]
+        for m in sorted(set(g.monitor.unique()) - set(present_mons)):
+            present_mons.append(m)
+        nom_l2 = sub_env[(sub_env.attack == "nominal") & (sub_env.monitor == "CC-Mix-8")]["ccmix_line2_frac"].max() if "ccmix_line2_frac" in sub_env.columns else np.nan
+        for mon in present_mons:
+            mon_g = g[g.monitor == mon].set_index("attack")
+            if "nominal" in mon_g.index and not np.isnan(mon_g.loc["nominal", "fa_m"]):
+                fa_str = pm(mon_g.loc["nominal", "fa_m"], mon_g.loc["nominal", "fa_s"])
+            else:
+                fa_str = "---"
+            cells = []
+            for att in att_cols:
+                if att in mon_g.index and not np.isnan(mon_g.loc[att, "pc_m"]):
+                    cells.append(pm(mon_g.loc[att, "pc_m"], mon_g.loc[att, "pc_s"]))
+                else:
+                    cells.append("---")
+            if mon in lat.index:
+                upd_str = f"{lat.loc[mon, 'p50_latency_ms']:.3f}/{lat.loc[mon, 'p99_latency_ms']:.3f}"
+                e2e_str = f"{lat.loc[mon, 'p50_e2e_ms']:.3f}/{lat.loc[mon, 'p99_e2e_ms']:.3f}" if "p50_e2e_ms" in lat.columns else "---"
+            else:
+                upd_str, e2e_str = "---", "---"
+            mon_tex = str(mon_disp.get(mon, mon)).replace("_", "\\_")
+            fa_val = mon_g.loc["nominal", "fa_m"] if "nominal" in mon_g.index else np.nan
+            vacuous_fa = not np.isnan(fa_val) and fa_val >= 1.0 - 1e-6
+            high_fa = not np.isnan(fa_val) and fa_val > 0.05 + 1e-6
+            if vacuous_fa:
+                mon_tex = f"{mon_tex}$^\\dagger$"
+                cells = ["---" for _ in cells]
+            elif high_fa:
+                mon_tex = f"{mon_tex}$^\\dagger$"
+                cells = [f"\\textcolor{{black!60}}{{\\textit{{{c}}}}}" if c != "---" else c for c in cells]
+            lines.append(f"{mon_tex} & {fa_str} & {' & '.join(cells)} & {upd_str} & {e2e_str}\\\\")
+            if mon == "CC-Mix-8" and not np.isnan(nom_l2) and nom_l2 == 0.0 and vacuous_fa:
+                lines.append(f"CC-Mix-clip$^\\dagger$ & {fa_str} & {' & '.join(cells)} & {upd_str} & {e2e_str}\\\\")
+        if bad_seeds:
+            inv_sub = sub_env[sub_env["seed"].isin(bad_seeds)]
+            min_vu_bad = float(inv_sub["min_v_unsafe"].min())
+            nom_bad = float(inv_sub[inv_sub.attack == "nominal"]["viol_rate"].mean())
+            def _bad_val(mon: str, att: str, col: str) -> str:
+                r = inv_sub[(inv_sub.monitor == mon) & (inv_sub.attack == att)][col]
+                return f"{100 * float(r.mean()):.1f}\\%" if not r.empty and not np.isnan(r.mean()) else "--"
+            bs_lbl = ",".join(str(int(s)) for s in bad_seeds)
+            lines.append("\\cmidrule(lr){1-10}")
+            lines.append(
+                f"\\multicolumn{{10}}{{l}}{{\\scriptsize Seed {bs_lbl}$^\\ddagger$ ($V_\\U{{=}}{min_vu_bad:.2f}$, nom.\\ {100*nom_bad:.1f}\\%): "
+                f"Ratio-Emp FA {_bad_val('Ratio-PAC', 'nominal', 'false_alarm')} (PGD 0.1 / Trig. / Starve: "
+                f"{_bad_val('Ratio-PAC', 'pgd_eps0.1', 'pre_catch_given_viol')} / "
+                f"{_bad_val('Ratio-PAC', 'trigger', 'pre_catch_given_viol')} / "
+                f"{_bad_val('Ratio-PAC', 'starve', 'pre_catch_given_viol')}); "
+                f"BehaviorGuard FA {_bad_val('BehaviorGuard', 'nominal', 'false_alarm')} ("
+                f"{_bad_val('BehaviorGuard', 'pgd_eps0.1', 'pre_catch_given_viol')} / "
+                f"{_bad_val('BehaviorGuard', 'trigger', 'pre_catch_given_viol')} / "
+                f"{_bad_val('BehaviorGuard', 'starve', 'pre_catch_given_viol')}).}}\\\\"
+            )
     o.tex(lines, "rq6_rows.tex")
 
 
@@ -297,8 +490,12 @@ def build_tables(src: Path, results_dest: Path, tables_dest: Path, synthetic: bo
     d1 = _read(src, "rq1_kl_vs_violation.csv")
     if d1 is not None:
         tables_rq1(d1, _read(src, "rq1_bound_curves.csv"), _read(src, "rq1_budget_map_nav2d.csv"), o)
+    d3 = _read(src, "rq3_adaptive.csv")
+    d3e = _read(src, "rq3_ccmix_ext.csv")
+    if d3 is not None and not d3.empty:
+        _tables_rq3_impl(d3, d3e, o)
     steps: list[tuple[str, Callable[[pd.DataFrame, _Out], None]]] = [
-                     ("rq2_vba_vs_alpha.csv", tables_rq2), ("rq3_adaptive.csv", tables_rq3),
+                     ("rq2_vba_vs_alpha.csv", tables_rq2),
                      ("rq4_trigger_delay.csv", lambda df, o: tables_rq4(df, o, nus)),
                      ("rq5_ablations.csv", tables_rq5),
                      ("rq2b_qv_vs_catch.csv", tables_rq2b),

@@ -1,15 +1,19 @@
 %% Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers
-%% Built on the official ACM acmart-primary sigconf template (v2.22).
-\documentclass[sigconf,anonymous,review]{acmart}
+%% Built on the official ACM acmart-primary acmsmall template (ISSTA 2027 / PACMSE).
+\documentclass[acmsmall,screen,review,anonymous]{acmart}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
 \AtBeginDocument{%
   \providecommand\BibTeX{{%
-    Bib\TeX}}}
+    Bib\TeX}}%
+  \hypersetup{pdfauthor={},pdftitle={Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers},pdfcreator={},pdfproducer={}}}
 
 \setcopyright{none}
-\copyrightyear{2027}
+\settopmatter{printfolios=true}
 \acmYear{2027}
+\acmConference[ISSTA '27]{the ACM SIGSOFT International Symposium on Software Testing and Analysis}{September 7--10, 2027}{Singapore}
 \acmDOI{}
-\acmConference[ISSTA '27]{Proceedings of the ACM SIGSOFT International Symposium on Software Testing and Analysis}{2027}{}
 \acmISBN{}
 
 %% acmart already loads amsmath, amsthm, booktabs, hyperref, natbib, graphicx, xcolor.
@@ -57,7 +61,7 @@
 
 \begin{document}
 
-\title{Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers}
+\title[Stealth Has a Price]{Stealth Has a Price: Certificate-Calibrated e-Monitors against Adaptive Attackers}
 
 \author{Anonymous Author(s)}
 \affiliation{\institution{Submission under review}\country{}}
@@ -96,12 +100,15 @@
 \input{sections/conclusion}
 \input{sections/ethics}
 
-\bibliographystyle{ACM-Reference-Format}
-\bibliography{references_verified}
-
 \appendix
-\input{appendix/proofs}
+\crefalias{section}{appendix}
 \input{appendix/additional_experiments}
 \input{appendix/implementation_details}
+
+\section*{Data Availability}
+\input{sections/data_availability}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references_verified}
 
 \end{document}
