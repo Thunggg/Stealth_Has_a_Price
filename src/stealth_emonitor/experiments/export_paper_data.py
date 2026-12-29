@@ -128,6 +128,8 @@ def tables_rq2(d: pd.DataFrame, o: _Out, alpha: float = 0.05) -> None:
         lines.append("{\\scriptsize KL (nats)/violation (\\%)} & " + " & ".join([f"{{\\scriptsize {x}}}" for x in A["info"] + B["info"]]) + "\\\\")
         lines.append("\\midrule")
         for mon in mons:
+            if mon == "LR-mix(K=3)":
+                lines.append("\\cmidrule(lr){1-9}")
             lines.append(f"{MON_TEX[mon]} & " + " & ".join(A["cells"][mon] + B["cells"][mon]) + "\\\\")
         lines.append("\\midrule")
     if lines:
@@ -186,6 +188,8 @@ def tables_rq4(d4: pd.DataFrame, o: _Out, nus: dict | None = None) -> None:
     names = {"lqr": "LQR, $V{=}\\cosh$", "nav2d": "Nav-2D, $V{=}h$"}
     ren = {"CC-Mix-8": "CC-Mix (ours)", "e-SR": "e-SR~\\cite{shin2024edetectors}",
            "e-CUSUM": "e-CUSUM~\\cite{shin2024edetectors}"}
+    d4 = d4.copy()
+    d4["pre_v"] = 1.0 - d4.vba / d4.viol_rate.clip(lower=1e-9)
     lines: list[str] = []
     for env in ["lqr", "nav2d"]:
         for th in sorted(d4[d4.env == env].theta.unique()):
@@ -193,9 +197,19 @@ def tables_rq4(d4: pd.DataFrame, o: _Out, nus: dict | None = None) -> None:
             lines.append(f"\\multicolumn{{5}}{{l}}{{\\textit{{{names[env]}, $\\nu={nus.get(env, '?')}$}}, trigger $\\theta={th:g}$ ({100*sub.viol_rate.mean():.0f}\\% violate)}}\\\\")
             for m in ["Direct", "DAB", "e-SR", "e-CUSUM", "CC-Mix-8"]:
                 s = sub[sub.monitor == m]
+                fa_str = pm(s.false_alarm_pre.mean(), s.false_alarm_pre.std())
+                det_str = pm(s.det_rate.mean(), s.det_rate.std())
+                pre_str = pm(s.pre_v.mean(), s.pre_v.std())
                 dm = s.delay_median.mean()
-                lines.append(f"{ren.get(m, m)} & {100*s.false_alarm_pre.mean():.1f} & {100*s.det_rate.mean():.1f} & "
-                             f"{('%.0f' % dm) if not np.isnan(dm) else '--'} & {100*(1 - s.vba.mean()/max(s.viol_rate.mean(), 1e-9)):.1f}\\\\")
+                n_det = int(round(s.det_rate.sum() * 1000))
+                if np.isnan(dm) or n_det == 0:
+                    del_str = "--"
+                else:
+                    q25 = float(s.delay_median.quantile(0.25))
+                    q75 = float(s.delay_median.quantile(0.75))
+                    star = "$^\\ast$" if n_det < 20 else ""
+                    del_str = f"{dm:.0f}{star}\\,[{q25:.0f},{q75:.0f}]"
+                lines.append(f"{ren.get(m, m)} & {fa_str} & {det_str} & {del_str} & {pre_str}\\\\")
             lines.append("\\midrule")
     if lines:
         lines[-1] = "\\bottomrule"
@@ -210,7 +224,8 @@ def tables_rq5(d5: pd.DataFrame, o: _Out) -> None:
         for v in sorted(gs.value.unique()):
             a = gs[(gs.value == v) & (gs.attack == "h-transform")]
             b = gs[(gs.value == v) & (gs.attack == "starve-DAB")]
-            lines.append(f"$|G|={int(v)}$ & {pm(a['mean'].iloc[0], a['std'].iloc[0])} & {pm(b['mean'].iloc[0], b['std'].iloc[0])}\\\\")
+            lbl = "$|G|{=}1$ ($\\lambda_0{=}1/\\kminus$)" if int(v) == 1 else f"$|G|={int(v)}$"
+            lines.append(f"{lbl} & {pm(a['mean'].iloc[0], a['std'].iloc[0])} & {pm(b['mean'].iloc[0], b['std'].iloc[0])}\\\\")
         o.tex(lines, "rq5_grid_rows.tex")
     dg = d5[d5.ablation == "dab_gamma"]
     if not dg.empty:
@@ -334,8 +349,13 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
             else:
                 lat_str = "---"
             mon_tex = str(mon).replace("_", "\\_")
-            high_fa = "nominal" in mon_g.index and not np.isnan(mon_g.loc["nominal", "fa_m"]) and mon_g.loc["nominal", "fa_m"] > 0.05 + 1e-6
-            if high_fa:
+            fa_val = mon_g.loc["nominal", "fa_m"] if "nominal" in mon_g.index else np.nan
+            vacuous_fa = not np.isnan(fa_val) and fa_val >= 1.0 - 1e-6
+            high_fa = not np.isnan(fa_val) and fa_val > 0.05 + 1e-6
+            if vacuous_fa:
+                mon_tex = f"{mon_tex}$^\\dagger$"
+                cells = ["---" for _ in cells]
+            elif high_fa:
                 mon_tex = f"{mon_tex}$^\\dagger$"
                 cells = [f"\\textcolor{{black!60}}{{\\textit{{{c}}}}}" if c != "---" else c for c in cells]
             lines.append(f"{mon_tex} & {fa_str} & {' & '.join(cells)} & {lat_str}\\\\")

@@ -52,6 +52,7 @@
 \path[name path=top] (axis cs:0.015,1.05) -- (axis cs:40,1.05);
 \addplot[hsPurpleF, fill opacity=0.8] fill between[of=bnd and top];
 \addlegendentry{impossible}
+\addplot[hsGray, dashed, line width=0.8pt, forget plot] coordinates {(1,-0.02) (1,1.05)};
 \addplot[hsBlue, mark=*, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_lqr-h_Direct.csv};
 \addlegendentry{Direct, LQR}
 \addplot[hsGreen, mark=square*, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav2d-h_Direct.csv};

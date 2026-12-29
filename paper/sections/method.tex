@@ -33,9 +33,9 @@ the nominal chain conditioned on violating. On a finite chain $h$ is the minimal
 \Require $V(x_{t-1}),V(x_t)$; grids $\{\lambda_j\}, R$; $w_g$; $\alpha$
 \State $D\gets V(x_t)-V(x_{t-1})$
 \If{$D<-\kminus$} \Return \textsc{Alarm} \EndIf
-\For{$j=0..J{-}1$} $w_j\gets w_j+\log(1+\lambda_j D)$ \EndFor
-\For{$\rho\in R$} $r\gets\tfrac{D}{V(x_{t-1})}$ (0 if $0$); $w_\rho\gets w_\rho+\log(1+\rho r)$ \EndFor
-\State $\log M_t\gets\mathrm{logmeanexp}_g(w_g)$
+\For{$j=0..J{-}1$} $w_j\gets w_j + (\log(1+\lambda_j D)\ \text{if } 1+\lambda_j D>0\ \text{else}\ -\infty)$ \EndFor
+\For{$\rho\in R$} $r\gets\tfrac{D}{V(x_{t-1})}$ (0 if $0$); $w_\rho\gets w_\rho + (\log(1+\rho r)\ \text{if } 1+\rho r>0\ \text{else}\ -\infty)$ \EndFor
+\State $\log M_t\gets\mathrm{logmeanexp}_g(w_g)$ \Comment{$e^{-\infty}=0$}
 \If{$\log M_t\ge\log(1/\alpha)$} \Return \textsc{Alarm} \EndIf
 \State \Return \textsc{Continue}
 \end{algorithmic}
@@ -57,8 +57,8 @@ with $M_t=|G|^{-1}\sum_{g\in G}\prod_{s\le t}(1+\lambda^{(g)}_sD_s)$. Absolute b
 \paragraph{LR-Mix, Tempered LR-Mix, and e-detectors}
 Given $P$ and $K$ attack kernels $\{Q_k\}$ (always including $P^h$), the likelihood-ratio mixture $M_t=K^{-1}\sum_k\prod_{s\le t}Q_k(x_{s-1},x_s)/P(x_{s-1},x_s)$ is a $\Pn$-martingale whose $P^h$ term coincides with Direct when $V=h$ (Proposition~\ref{prop:direct}). Under nominal kernel misspecification of stepwise KL/TV margin $\kappa_{\mathrm{step}}\ge 0$, \texttt{TemperedLRMix} offsets each log-ratio increment by $r^{(k)}_s = \log(Q_k(x_{s-1},x_s)/P(x_{s-1},x_s)) - \kappa_{\mathrm{step}}$, keeping expected wealth bounded under shifts within $\kappa_{\mathrm{step}}$. For triggers at unknown $\nu$, Shiryaev--Roberts and CUSUM e-detectors~\cite{shin2024edetectors} update $R_t=(1+R_{t-1})(1+\lambda D_t)$ and $C_t=\max(C_{t-1},1)(1+\lambda D_t)$, averaged over $\lambda\in G$, controlling average run length to false alarm.
 
-\paragraph{PAC-calibrated and TD monitors (continuous RL)}
-On learned neural certificates $V_\phi$ (\texttt{LQR2D}, \cref{sec:rq6}) with positive one-step drift defects, \texttt{Ratio-PAC} sets $M^{\mathrm{PAC}}_t=\prod_{s\le t} V_\phi(x_s)/(V_\phi(x_{s-1})+\eta_{\mathrm{PAC}})$ and \texttt{Ratio-CUSUM} resets via $\log C^{\mathrm{PAC}}_t = \max(0, \log C^{\mathrm{PAC}}_{t-1}) + \log\frac{V_\phi(x_t)}{V_\phi(x_{t-1})+\eta_{\mathrm{PAC}}}$ (raising an alarm when $\log C^{\mathrm{PAC}}_t - \log n_{\mathrm{cal}} \ge \log(1/\alpha)$), where $\eta_{\mathrm{PAC}}$ upper-bounds conditional drift $\hat{\E}_P[V_\phi(x_{t+1})\mid x_t]-V_\phi(x_t)$ (estimated out-of-sample via $k$-NN averaging) with PAC confidence $1-\beta$ (\cref{rem:pac}). As a certificate-free comparator, \texttt{CUSUM-TD} standardizes critic TD residuals $z_t=(|r_t+\gamma\hat{V}(x_t)-\hat{V}(x_{t-1})|-\mu_{\mathrm{TD}})/\sigma_{\mathrm{TD}}$ via $S_t=\max(0, S_{t-1}+z_t-k)$, thresholding against the clean $1-\alpha$ quantile (clamped at $\ge 10^{-6}$) assuming nominal critic stationarity.
+\paragraph{PAC-calibrated, clipped, and behavior baselines (continuous RL)}
+On learned neural certificates $V_\phi$ (\texttt{LQR2D}, \cref{sec:rq6}) with positive one-step drift defects, \texttt{Ratio-PAC} sets $M^{\mathrm{PAC}}_t=\prod_{s\le t} V_\phi(x_s)/\allowbreak(V_\phi(x_{s-1})+\eta_{\mathrm{PAC}})$ and \texttt{Ratio-CUSUM} resets via $\log C^{\mathrm{PAC}}_t = \max(0, \log C^{\mathrm{PAC}}_{t-1}) + \log\frac{V_\phi(x_t)}{V_\phi(x_{t-1})+\eta_{\mathrm{PAC}}}$ (raising an alarm when $\log C^{\mathrm{PAC}}_t - \log n_{\mathrm{cal}} \ge \log(1/\alpha)$), where $\eta_{\mathrm{PAC}}$ upper-bounds conditional drift $\hat{\E}_P[V_\phi(x_{t+1})\mid x_t]-V_\phi(x_t)$ (estimated out-of-sample via $k$-NN averaging) with PAC confidence $1-\beta$ (\cref{rem:pac}). Under unbounded Gaussian tails, \texttt{CC-Mix-clip} feeds clipped increments $\max(D_t,-\kminus)$ into \cref{alg:ccmix} to avoid Assumption~2 false alarms. As certificate-free comparators, \texttt{BehaviorGuard}~\cite{yu2026behaviorguard} accumulates CUSUM over standardized clean-policy action deviations $\|a_t-\mu_a\|_{\sigma_a}/\sqrt{d_a}$ offset to the held-out $1-\alpha$ quantile, and \texttt{CUSUM-TD} applies the same $1-\alpha$ CUSUM scheme to critic TD residuals $z_t=(|r_t+\gamma\hat{V}(x_t)-\hat{V}(x_{t-1})|-\mu_{\mathrm{TD}})/\sigma_{\mathrm{TD}}$.
 
 \subsection{Step 3: adaptive attackers}
 We evaluate every monitor against four attacker types, all of which know $V$ and the monitor: (i)~the exact $h$-transform (the KL-cheapest sure violation); (ii)~exponential tilts

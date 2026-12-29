@@ -45,8 +45,8 @@ Let $Q_1,\dots,Q_K$ be attack kernels with $Q_k(x,\cdot)\ll P(x,\cdot)$, and let
 (a) follows from Ville's inequality; (b)--(c) change measure via $L_k(\tau)<K/\alpha$ on $\{T>\tau\}$ (or $\F_{\tau-1}$), yielding $\VBA_T\le K\Pn(A)/\alpha$ (\cref{app:proofs}). When $\eps\ll\alpha/K$, silent violations are rare, though false-alarm validity requires the nominal likelihood (\cref{sec:rq5}).
 \end{proof}
 
-\begin{proposition}[Direct monitoring is a likelihood-ratio test]\label{prop:direct}
-If $V=h$, then $d\Ph_{x_0}/d\Pn_{x_0}|_{\F_t}=h(x_{t\wedge\tau})/h(x_0)$, which is the Direct statistic $V(x_t)/V(x_0)$ of \citet{cao2026anytime}.
+\begin{proposition}[Direct monitoring as likelihood ratio]\label{prop:direct}
+If $V = h$, then $d\Ph_{x_0}/d\Pn_{x_0}|_{\F_t} = h(x_{t\wedge\tau})/h(x_0)$, the Direct statistic $V(x_t)/V(x_0)$ of \citet{cao2026anytime}.
 \end{proposition}
 \noindent The product $\prod_s P^h(x_{s-1},x_s)/P(x_{s-1},x_s)$ telescopes. Our experiments confirm the identity numerically: Direct and the single-component LR monitor produce the same alarms on every run.
 

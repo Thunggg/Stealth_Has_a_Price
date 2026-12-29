@@ -80,6 +80,7 @@
 \citation{cao2026anytime,giacobbe2026runtime}
 \citation{cao2026anytime}
 \citation{shin2024edetectors}
+\citation{yu2026behaviorguard}
 \@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Stealth budget map \& $P^h$}}{5}{figure.caption.13}\protected@file@percent }
 \newlabel{alg:budget}{{1}{5}{Stealth budget map \& $P^h$}{figure.caption.13}{}}
 \newlabel{alg:budget@cref}{{[algorithm][1][]1}{[1][4][]5}{}{}{}}
@@ -93,7 +94,7 @@
 \newlabel{eq:rel}{{3}{5}{CC-Mix (model-free)}{equation.3}{}}
 \newlabel{eq:rel@cref}{{[equation][3][]3}{[1][5][]5}{}{}{}}
 \@writefile{toc}{\contentsline {paragraph}{LR-Mix, Tempered LR-Mix, and e-detectors}{5}{section*.15}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{PAC-calibrated and TD monitors (continuous RL)}{5}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{PAC-calibrated, clipped, and behavior baselines (continuous RL)}{5}{section*.16}\protected@file@percent }
 \citation{patil2025path}
 \citation{kushner1967stochastic,prajna2007framework}
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Step 3: adaptive attackers}{6}{subsection.5.3}\protected@file@percent }
@@ -114,7 +115,7 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Model-based monitoring: LR-Mix}{7}{subsection.6.2}\protected@file@percent }
 \newlabel{thm:lrmix}{{6.4}{7}{Violation before alarm for LR-Mix, T2}{theorem.6.4}{}}
 \newlabel{thm:lrmix@cref}{{[theorem][4][6]6.4}{[1][7][]7}{}{}{}}
-\newlabel{prop:direct}{{6.5}{7}{Direct monitoring is a likelihood-ratio test}{theorem.6.5}{}}
+\newlabel{prop:direct}{{6.5}{7}{Direct monitoring as likelihood ratio}{theorem.6.5}{}}
 \newlabel{prop:direct@cref}{{[theorem][5][6]6.5}{[1][7][]7}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Model-free monitoring: a pathwise tripwire}{7}{subsection.6.3}\protected@file@percent }
 \newlabel{ass:dec}{{2}{7}{Decrease bound}{assumption.2}{}}
@@ -175,8 +176,8 @@
 \newlabel{rqtwoalegend@cref}{{[subsection][3][7]7.3}{[1][9][]10}{}{}{}}
 \newlabel{rqtwoblegend}{{\expandafter\protect\csname pgfplots@legend@to@name@rqtwoblegend\endcsname}{10}{RQ2: the $\eps /\alpha $ dichotomy}{pgfplotslink.7.2}{}}
 \newlabel{rqtwoblegend@cref}{{[subsection][3][7]7.3}{[1][9][]10}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \textbf  {Pre-violation detection of the cheapest attack is governed by $\varepsilon /\alpha $, and the cheap attacks are the high-variance ones.} (a) Pre-violation catch rate of the $h$-transform versus $\varepsilon /\alpha $ ($\alpha \in [0.005,0.3]$, tight certificates); no monitor can enter the shaded region (\cref  {thm:impossible}). (b) Fine-step LQR with the smooth certificate ($\kappa _{-}=0.061$): every violating path with $\mathrm  {QV}_{\sigma _c}\le \Theta $ is caught by the fixed-$\lambda $ product, as Corollary\nonbreakingspace \ref {cor:tripwire} guarantees pathwise (907 of 907); cheap attacks (low KL) violate through high quadratic variation.}}{10}{figure.caption.23}\protected@file@percent }
-\newlabel{fig:rq2}{{4}{10}{\textbf {Pre-violation detection of the cheapest attack is governed by $\eps /\alpha $, and the cheap attacks are the high-variance ones.} (a) Pre-violation catch rate of the $h$-transform versus $\eps /\alpha $ ($\alpha \in [0.005,0.3]$, tight certificates); no monitor can enter the shaded region (\cref {thm:impossible}). (b) Fine-step LQR with the smooth certificate ($\kminus =0.061$): every violating path with $\QV _{\sigma _c}\le \Theta $ is caught by the fixed-$\lambda $ product, as Corollary~\ref {cor:tripwire} guarantees pathwise (907 of 907); cheap attacks (low KL) violate through high quadratic variation}{figure.caption.23}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \textbf  {Pre-violation detection of the cheapest attack is governed by $\varepsilon /\alpha $, and the cheap attacks are the high-variance ones.} (a) Pre-violation catch rate of the $h$-transform versus $\varepsilon /\alpha $ ($\alpha \in [0.005,0.3]$, tight certificates; vertical dashed line at $\varepsilon /\alpha =1$); no monitor can enter the shaded region (\cref  {thm:impossible}). (b) Fine-step LQR with smooth $\cosh $ ($\kappa _{-}=0.061$, $|G|=1$, $\lambda =1/(2\kappa _{-})$, $\Theta =0.050$): every violating path with $\mathrm  {QV}_{\sigma _c}\le \Theta $ is caught before $\tau $ (907 of 907, Corollary\nonbreakingspace \ref {cor:tripwire}); cheap attacks (low KL) violate through high quadratic variation.}}{10}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:rq2}{{4}{10}{\textbf {Pre-violation detection of the cheapest attack is governed by $\eps /\alpha $, and the cheap attacks are the high-variance ones.} (a) Pre-violation catch rate of the $h$-transform versus $\eps /\alpha $ ($\alpha \in [0.005,0.3]$, tight certificates; vertical dashed line at $\eps /\alpha =1$); no monitor can enter the shaded region (\cref {thm:impossible}). (b) Fine-step LQR with smooth $\cosh $ ($\kminus =0.061$, $|G|=1$, $\lambda =1/(2\kminus )$, $\Theta =0.050$): every violating path with $\QV _{\sigma _c}\le \Theta $ is caught before $\tau $ (907 of 907, Corollary~\ref {cor:tripwire}); cheap attacks (low KL) violate through high quadratic variation}{figure.caption.23}{}}
 \newlabel{fig:rq2@cref}{{[figure][4][]4}{[1][9][]10}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {7.3}RQ2: the $\varepsilon /\alpha $ dichotomy}{10}{subsection.7.3}\protected@file@percent }
 \citation{cao2026anytime}
@@ -195,31 +196,34 @@
 \citation{shin2024edetectors}
 \citation{shin2024edetectors}
 \citation{shin2024edetectors}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {No model-free monitor wins everywhere; which one catches violations is predicted by $\varepsilon /\alpha $ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow $) at $\alpha =0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow $) under $\mathbb  {P}$; mean\,$\pm $\,std over 3 seeds; best per column in bold. The second header row gives each attack's empirical finite-horizon KL cost (truncated at $H$ steps, hence at most \Cref  {tab:rq1}'s infinite-horizon exact KL) and violation probability. Here LR-Mix uses $K=3$ transition kernels $\{P^h, \mathrm  {tilt}_4, \mathrm  {tilt}_{16}\}$ ($H=400$ on Nav-2D).}}{11}{table.caption.24}\protected@file@percent }
-\newlabel{tab:main}{{2}{11}{\textbf {No model-free monitor wins everywhere; which one catches violations is predicted by $\eps /\alpha $ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow $) at $\alpha =0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow $) under $\Pn $; mean\,$\pm $\,std over 3 seeds; best per column in bold. The second header row gives each attack's empirical finite-horizon KL cost (truncated at $H$ steps, hence at most \Cref {tab:rq1}'s infinite-horizon exact KL) and violation probability. Here LR-Mix uses $K=3$ transition kernels $\{P^h, \mathrm {tilt}_4, \mathrm {tilt}_{16}\}$ ($H=400$ on Nav-2D)}{table.caption.24}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {No model-free monitor wins everywhere; which one catches violations is predicted by $\varepsilon /\alpha $ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow $) at $\alpha =0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow $) under $\mathbb  {P}$; mean\,$\pm $\,std over 3 seeds; best per column in bold. The second header row gives empirical finite-horizon KL cost (truncated at $H$ steps) and violation probability. Model-based LR-Mix (bottom rule) uses $K=3$ kernels covering the evaluated attack class: $\{P^h, \mathrm  {tilt}_4, \mathrm  {tilt}_{16}\}$ on Nav ($H=400$) and $\{P^h, \mathrm  {tilt}_{10}, \mathrm  {tilt}_{40}\}$ on LQR.}}{11}{table.caption.24}\protected@file@percent }
+\newlabel{tab:main}{{2}{11}{\textbf {No model-free monitor wins everywhere; which one catches violations is predicted by $\eps /\alpha $ and by the certificate's smoothness.} Pre-violation catch rate (\%, $\uparrow $) at $\alpha =0.05$ under the $h$-transform and two tilt attacks, and false-alarm rate FA (\%, $\downarrow $) under $\Pn $; mean\,$\pm $\,std over 3 seeds; best per column in bold. The second header row gives empirical finite-horizon KL cost (truncated at $H$ steps) and violation probability. Model-based LR-Mix (bottom rule) uses $K=3$ kernels covering the evaluated attack class: $\{P^h, \mathrm {tilt}_4, \mathrm {tilt}_{16}\}$ on Nav ($H=400$) and $\{P^h, \mathrm {tilt}_{10}, \mathrm {tilt}_{40}\}$ on LQR}{table.caption.24}{}}
 \newlabel{tab:main@cref}{{[table][2][]2}{[1][10][]11}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {7.4}RQ3--RQ4: monitor-aware attackers and triggers}{11}{subsection.7.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces \textbf  {RQ3: Adaptive attacks ($\alpha =0.05$).} Pre-violation catch (\%). ``starve-X'' retreats when X bets; \texttt  {starve-CCMix} and \texttt  {CC-Mix-w} (0.5 Direct) are from \texttt  {rq3\_ccmix\_ext.csv}; LR-Mix uses $K{=}3$ transition kernels $\{P^h, \mathrm  {tilt}_{16}, \mathrm  {tilt}_{-2}\}$ ($H_{\mathrm  {starve}}{=}600$ on Nav-2D; $\approx 16$--$27$ violations/seed on ``starve-U-L'').}}{12}{table.caption.25}\protected@file@percent }
-\newlabel{tab:rq3}{{3}{12}{\textbf {RQ3: Adaptive attacks ($\alpha =0.05$).} Pre-violation catch (\%). ``starve-X'' retreats when X bets; \texttt {starve-CCMix} and \texttt {CC-Mix-w} (0.5 Direct) are from \texttt {rq3\_ccmix\_ext.csv}; LR-Mix uses $K{=}3$ transition kernels $\{P^h, \mathrm {tilt}_{16}, \mathrm {tilt}_{-2}\}$ ($H_{\mathrm {starve}}{=}600$ on Nav-2D; $\approx 16$--$27$ violations/seed on ``starve-U-L'')}{table.caption.25}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces \textbf  {RQ3: Adaptive attacks ($\alpha =0.05$).} Pre-violation catch (\%). ``starve-X'' retreats when X bets; \texttt  {CC-Mix-w} puts $0.5$ weight on Direct; LR-Mix uses $K{=}3$ kernels $\{P^h, \mathrm  {tilt}_{16}, \mathrm  {tilt}_{-2}\}$ ($H_{\mathrm  {starve}}{=}600$ on Nav-2D; $\approx 16$--$27$ violations/seed on ``starve-U-L'').}}{12}{table.caption.25}\protected@file@percent }
+\newlabel{tab:rq3}{{3}{12}{\textbf {RQ3: Adaptive attacks ($\alpha =0.05$).} Pre-violation catch (\%). ``starve-X'' retreats when X bets; \texttt {CC-Mix-w} puts $0.5$ weight on Direct; LR-Mix uses $K{=}3$ kernels $\{P^h, \mathrm {tilt}_{16}, \mathrm {tilt}_{-2}\}$ ($H_{\mathrm {starve}}{=}600$ on Nav-2D; $\approx 16$--$27$ violations/seed on ``starve-U-L'')}{table.caption.25}{}}
 \newlabel{tab:rq3@cref}{{[table][3][]3}{[1][11][]12}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces \textbf  {RQ4: Triggers ($\alpha =0.05$).} Pre-trigger FA (\%), post-trigger Det.\ (\%), median delay after $\nu $, and pre-violation catch Pre (\%). Horizon-calibrated e-detectors rarely reach $A=n/\alpha $; CC-Mix catches strong triggers before violation.}}{12}{table.caption.25}\protected@file@percent }
-\newlabel{tab:rq4}{{4}{12}{\textbf {RQ4: Triggers ($\alpha =0.05$).} Pre-trigger FA (\%), post-trigger Det.\ (\%), median delay after $\nu $, and pre-violation catch Pre (\%). Horizon-calibrated e-detectors rarely reach $A=n/\alpha $; CC-Mix catches strong triggers before violation}{table.caption.25}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces \textbf  {RQ4: Triggers ($\alpha =0.05$).} Mean\,$\pm $\,std over 3 seeds ($10^3$/seed): pre-trigger FA (\%) and post-trigger Det.\ (\%) over all $B$ runs, delay (median [IQR] over $n$ detections; $^\ast n{<}20$), and Pre (\%) over violating runs. CC-Mix catches strong LQR triggers early while horizon-calibrated e-detectors rarely reach $A=n/\alpha $.}}{12}{table.caption.25}\protected@file@percent }
+\newlabel{tab:rq4}{{4}{12}{\textbf {RQ4: Triggers ($\alpha =0.05$).} Mean\,$\pm $\,std over 3 seeds ($10^3$/seed): pre-trigger FA (\%) and post-trigger Det.\ (\%) over all $B$ runs, delay (median [IQR] over $n$ detections; $^\ast n{<}20$), and Pre (\%) over violating runs. CC-Mix catches strong LQR triggers early while horizon-calibrated e-detectors rarely reach $A=n/\alpha $}{table.caption.25}{}}
 \newlabel{tab:rq4@cref}{{[table][4][]4}{[1][11][]12}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces \textbf  {Ablations ($B=600$ trajectories/seed).} (a) CC-Mix grid size on LQR-$\cosh $ (pre-violation catch, \%; $|G|=1$ uses $\lambda _0=1/\kappa _{-}$, valid under \cref  {ass:dec} though outside \cref  {thm:tripwire}'s $\lambda \le 1/(2\kappa _{-})$ regime in \cref  {fig:rq2}(b); minor difference at $|G|=8$ from \Cref  {tab:main}'s $3.8\pm 1.0\%$ reflects $B=600$ vs.\ $B=1{,}000$). (b) DAB memory $\gamma $: catch under static push, and violation/catch under starvation (\%). (c) False alarms (FA, \%) on LQR-$\cosh $ ($H=4{,}000$) and \texttt  {tilt}$_{40}$ catch (\%, $H=3{,}000$) under nominal feedback gain loss using oracle-free TV-ball tempering; LR-Mix uses $K=2$ kernels $\{P^h,\mathrm  {tilt}_{10}\}$ ($4.3\pm 0.8\%$ at 0\% loss vs.\ $3.7\pm 0.9\%$ with $K=3$ in \Cref  {tab:main}), and CC-Mix ($|G|=8$) holds $0.0\pm 0.0\%$ FA.}}{13}{table.caption.26}\protected@file@percent }
+\newlabel{tab:rq5}{{5}{13}{\textbf {Ablations ($B=600$ trajectories/seed).} (a) CC-Mix grid size on LQR-$\cosh $ (pre-violation catch, \%; $|G|=1$ uses $\lambda _0=1/\kminus $, valid under \cref {ass:dec} though outside \cref {thm:tripwire}'s $\lambda \le 1/(2\kminus )$ regime in \cref {fig:rq2}(b); minor difference at $|G|=8$ from \Cref {tab:main}'s $3.8\pm 1.0\%$ reflects $B=600$ vs.\ $B=1{,}000$). (b) DAB memory $\gamma $: catch under static push, and violation/catch under starvation (\%). (c) False alarms (FA, \%) on LQR-$\cosh $ ($H=4{,}000$) and \texttt {tilt}$_{40}$ catch (\%, $H=3{,}000$) under nominal feedback gain loss using oracle-free TV-ball tempering; LR-Mix uses $K=2$ kernels $\{P^h,\mathrm {tilt}_{10}\}$ ($4.3\pm 0.8\%$ at 0\% loss vs.\ $3.7\pm 0.9\%$ with $K=3$ in \Cref {tab:main}), and CC-Mix ($|G|=8$) holds $0.0\pm 0.0\%$ FA}{table.caption.26}{}}
+\newlabel{tab:rq5@cref}{{[table][5][]5}{[1][13][]13}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}RQ5: ablations}{13}{subsection.7.5}\protected@file@percent }
+\newlabel{sec:rq5}{{7.5}{13}{RQ5: ablations}{subsection.7.5}{}}
+\newlabel{sec:rq5@cref}{{[subsection][5][7]7.5}{[1][13][]13}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}RQ6: continuous neural certificates, learned policies, and latency}{13}{subsection.7.6}\protected@file@percent }
+\newlabel{sec:rq6}{{7.6}{13}{RQ6: continuous neural certificates, learned policies, and latency}{subsection.7.6}{}}
+\newlabel{sec:rq6@cref}{{[subsection][6][7]7.6}{[1][13][]13}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Continuous 2D LQR with neural supermartingale certificates (\texttt  {LQR2D}, 5 seeds)}{13}{section*.27}\protected@file@percent }
 \citation{ji2023safety}
 \citation{schulman2017proximal}
 \citation{madry2018towards,zhang2020robust}
 \citation{kiourti2020trojdrl}
 \citation{franzmeyer2024illusory}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces \textbf  {Ablations ($B=600$ trajectories/seed).} (a) CC-Mix grid size on LQR-$\cosh $ (pre-violation catch, \%; $|G|=1$ uses $\lambda _0=1/\kappa _{-}$, valid under \cref  {ass:dec} though outside \cref  {thm:tripwire}'s $\lambda \le 1/(2\kappa _{-})$ regime used in \cref  {fig:rq2}(b); minor difference at $|G|=8$ from \Cref  {tab:main}'s $3.8\pm 1.0\%$ reflects $B=600$ vs.\ $B=1{,}000$). (b) DAB memory $\gamma $: catch under static push, and violation/catch under starvation (\%). (c) False alarms (FA, \%) on LQR-$\cosh $ ($H=4{,}000$) and \texttt  {tilt}$_{40}$ catch (\%, $H=3{,}000$) under nominal feedback gain loss using oracle-free TV-ball tempering (\texttt  {true\_prob=None}); LR-Mix uses $K=2$ kernels $\{P^h,\mathrm  {tilt}_{10}\}$ ($4.3\pm 0.8\%$ at 0\% loss vs.\ $3.7\pm 0.9\%$ with $K=3$ in \Cref  {tab:main}), and CC-Mix ($|G|=8$) holds $0.0\pm 0.0\%$ FA.}}{13}{table.caption.26}\protected@file@percent }
-\newlabel{tab:rq5}{{5}{13}{\textbf {Ablations ($B=600$ trajectories/seed).} (a) CC-Mix grid size on LQR-$\cosh $ (pre-violation catch, \%; $|G|=1$ uses $\lambda _0=1/\kminus $, valid under \cref {ass:dec} though outside \cref {thm:tripwire}'s $\lambda \le 1/(2\kminus )$ regime used in \cref {fig:rq2}(b); minor difference at $|G|=8$ from \Cref {tab:main}'s $3.8\pm 1.0\%$ reflects $B=600$ vs.\ $B=1{,}000$). (b) DAB memory $\gamma $: catch under static push, and violation/catch under starvation (\%). (c) False alarms (FA, \%) on LQR-$\cosh $ ($H=4{,}000$) and \texttt {tilt}$_{40}$ catch (\%, $H=3{,}000$) under nominal feedback gain loss using oracle-free TV-ball tempering (\texttt {true\_prob=None}); LR-Mix uses $K=2$ kernels $\{P^h,\mathrm {tilt}_{10}\}$ ($4.3\pm 0.8\%$ at 0\% loss vs.\ $3.7\pm 0.9\%$ with $K=3$ in \Cref {tab:main}), and CC-Mix ($|G|=8$) holds $0.0\pm 0.0\%$ FA}{table.caption.26}{}}
-\newlabel{tab:rq5@cref}{{[table][5][]5}{[1][12][]13}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}RQ5: ablations}{13}{subsection.7.5}\protected@file@percent }
-\newlabel{sec:rq5}{{7.5}{13}{RQ5: ablations}{subsection.7.5}{}}
-\newlabel{sec:rq5@cref}{{[subsection][5][7]7.5}{[1][12][]13}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}RQ6: continuous neural certificates, learned policies, and latency}{13}{subsection.7.6}\protected@file@percent }
-\newlabel{sec:rq6}{{7.6}{13}{RQ6: continuous neural certificates, learned policies, and latency}{subsection.7.6}{}}
-\newlabel{sec:rq6@cref}{{[subsection][6][7]7.6}{[1][13][]13}{}{}{}}
-\@writefile{toc}{\contentsline {paragraph}{Continuous 2D LQR with neural supermartingale certificates (\texttt  {LQR2D}, 5 seeds)}{13}{section*.27}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces \textbf  {RQ6: Scaling diagnostic on Safety-Gymnasium PPO agents with PAC-calibrated neural certificates} (3 seeds, 200 episodes/seed; row \texttt  {viol. (\%)} gives empirical violation rate per scenario; nominal FA\%, pre-violation catch\%, update $p_{50}/p_{99}$ latency in ms, end-to-end $0.024$--$0.241 / 0.046$--$0.341$\,ms). $^\dagger $FA $>0.05$ due to positive neural drift defects; vacuous catch omitted (\texttt  {---}) where nominal FA $=100\%$ violates $\alpha =0.05$ (grayed/italicized for partial invalid FA). Building/Tanks omitted (PRoTECT files unavailable).}}{14}{table.caption.28}\protected@file@percent }
+\newlabel{tab:rq6}{{6}{14}{\textbf {RQ6: Scaling diagnostic on Safety-Gymnasium PPO agents with PAC-calibrated neural certificates} (3 seeds, 200 episodes/seed; row \texttt {viol. (\%)} gives empirical violation rate per scenario; nominal FA\%, pre-violation catch\%, update $p_{50}/p_{99}$ latency in ms, end-to-end $0.024$--$0.241 / 0.046$--$0.341$\,ms). $^\dagger $FA $>0.05$ due to positive neural drift defects; vacuous catch omitted (\texttt {---}) where nominal FA $=100\%$ violates $\alpha =0.05$ (grayed/italicized for partial invalid FA). Building/Tanks omitted (PRoTECT files unavailable)}{table.caption.28}{}}
+\newlabel{tab:rq6@cref}{{[table][6][]6}{[1][13][]14}{}{}{}}
 \citation{giacobbe2026runtime}
 \citation{cao2026anytime}
 \citation{yu2025neural,henzinger2025formal}
@@ -231,9 +235,6 @@
 \citation{ames2019control}
 \citation{rao2026geometry}
 \citation{prajna2007framework,lechner2022stability,zikelic2023learning,badings2025policy,neustroev2025neural,kong2026training}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces \textbf  {RQ6: Scaling diagnostic on Safety-Gymnasium PPO agents with PAC-calibrated neural certificates} (3 seeds, 200 episodes/seed; row \texttt  {viol. (\%)} gives empirical violation rate per scenario; nominal FA\%, pre-violation catch\%, update $p_{50}/p_{99}$ latency in ms, end-to-end $0.024$--$0.241 / 0.046$--$0.341$\,ms). $^\dagger $FA $>0.05$ due to positive neural drift defects (catch columns grayed/italicized). Building/Tanks omitted (PRoTECT files unavailable).}}{14}{table.caption.28}\protected@file@percent }
-\newlabel{tab:rq6}{{6}{14}{\textbf {RQ6: Scaling diagnostic on Safety-Gymnasium PPO agents with PAC-calibrated neural certificates} (3 seeds, 200 episodes/seed; row \texttt {viol. (\%)} gives empirical violation rate per scenario; nominal FA\%, pre-violation catch\%, update $p_{50}/p_{99}$ latency in ms, end-to-end $0.024$--$0.241 / 0.046$--$0.341$\,ms). $^\dagger $FA $>0.05$ due to positive neural drift defects (catch columns grayed/italicized). Building/Tanks omitted (PRoTECT files unavailable)}{table.caption.28}{}}
-\newlabel{tab:rq6@cref}{{[table][6][]6}{[1][13][]14}{}{}{}}
 \citation{bai2017data,russo2021balancing,franzmeyer2024illusory,patil2025path}
 \citation{teixeira2015secure,zhou2026optimal}
 \citation{singh2026limits}
@@ -246,7 +247,7 @@
 \citation{du2024doob}
 \@writefile{toc}{\contentsline {section}{\numberline {8}Related Work}{15}{section.8}\protected@file@percent }
 \newlabel{sec:related}{{8}{15}{Related Work}{section.8}{}}
-\newlabel{sec:related@cref}{{[section][8][]8}{[1][14][]15}{}{}{}}
+\newlabel{sec:related@cref}{{[section][8][]8}{[1][15][]15}{}{}{}}
 \@writefile{toc}{\contentsline {paragraph}{Runtime monitoring and safety assurance}{15}{section*.29}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Stealthy attacks and adversarial RL}{15}{section*.30}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {9}Discussion and Limitations}{15}{section.9}\protected@file@percent }
@@ -257,20 +258,20 @@
 \newlabel{sec:threats}{{9.1}{15}{Threats to Validity}{subsection.9.1}{}}
 \newlabel{sec:threats@cref}{{[subsection][1][9]9.1}{[1][15][]15}{}{}{}}
 \@writefile{toc}{\contentsline {paragraph}{Scaling and attacker limits}{15}{section*.32}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{15}{section.10}\protected@file@percent }
-\newlabel{sec:conclusion}{{10}{15}{Conclusion}{section.10}{}}
-\newlabel{sec:conclusion@cref}{{[section][10][]10}{[1][15][]15}{}{}{}}
 \citation{kushner1967stochastic,prajna2007framework}
 \citation{doob1957conditional}
 \citation{ville1939etude}
+\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{16}{section.10}\protected@file@percent }
+\newlabel{sec:conclusion}{{10}{16}{Conclusion}{section.10}{}}
+\newlabel{sec:conclusion@cref}{{[section][10][]10}{[1][16][]16}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {A}Proofs}{16}{appendix.A}\protected@file@percent }
 \newlabel{app:proofs}{{A}{16}{Proofs}{appendix.A}{}}
 \newlabel{app:proofs@cref}{{[appendix][1][]A}{[1][16][]16}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.1}Lemma \ref {lem:cert} (certificate bound)}{16}{subsection.A.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.2}Theorem \ref {thm:stealth} (stealth lower bound)}{16}{subsection.A.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.3}Lemma \ref {lem:drift} (drift budget)}{16}{subsection.A.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}Theorem \ref {thm:lrmix} (LR-Mix)}{16}{subsection.A.4}\protected@file@percent }
 \citation{cao2026anytime}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}Theorem \ref {thm:lrmix} (LR-Mix)}{17}{subsection.A.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.5}Proposition \ref {prop:direct}}{17}{subsection.A.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.6}Theorem \ref {thm:tripwire} (pathwise tripwire)}{17}{subsection.A.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.7}Corollary \ref {cor:tripwire}}{17}{subsection.A.7}\protected@file@percent }
@@ -283,10 +284,9 @@
 \@writefile{toc}{\contentsline {section}{\numberline {B}Additional Experimental Material}{18}{appendix.B}\protected@file@percent }
 \newlabel{app:exp}{{B}{18}{Additional Experimental Material}{appendix.B}{}}
 \newlabel{app:exp@cref}{{[appendix][2][]B}{[1][18][]18}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces \textbf  {Exact benchmark and attack parameters (RQ1--RQ5 and RQ2b).} Under $P^h$, mission end has probability $0$, so LQR runs reaching horizon $H$ without hitting $\mathcal  {U}$ (37\%) count as non-violating.}}{18}{table.caption.34}\protected@file@percent }
-\newlabel{tab:params}{{7}{18}{\textbf {Exact benchmark and attack parameters (RQ1--RQ5 and RQ2b).} Under $P^h$, mission end has probability $0$, so LQR runs reaching horizon $H$ without hitting $\U $ (37\%) count as non-violating}{table.caption.34}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces \textbf  {Exact benchmark and attack parameters (RQ1--RQ6 and LQR2D).} Under $P^h$, mission end has probability $0$, so LQR runs reaching horizon $H$ without hitting $\mathcal  {U}$ (37\%) count as non-violating.}}{18}{table.caption.34}\protected@file@percent }
+\newlabel{tab:params}{{7}{18}{\textbf {Exact benchmark and attack parameters (RQ1--RQ6 and LQR2D).} Under $P^h$, mission end has probability $0$, so LQR runs reaching horizon $H$ without hitting $\U $ (37\%) count as non-violating}{table.caption.34}{}}
 \newlabel{tab:params@cref}{{[table][7][]7}{[1][18][]18}{}{}{}}
-\@writefile{toc}{\contentsline {paragraph}{Held-out PAC diagnostics (\texttt  {cp\_ucb}).}{18}{section*.35}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {C}Implementation Details and Reproducibility}{18}{appendix.C}\protected@file@percent }
 \newlabel{app:impl}{{C}{18}{Implementation Details and Reproducibility}{appendix.C}{}}
 \newlabel{app:impl@cref}{{[appendix][3][]C}{[1][18][]18}{}{}{}}
@@ -311,8 +311,8 @@
 \bibcite{kneissl2026anchor}{{17}{2026}{{Kneissl et~al\mbox  {.}}}{{}}}
 \bibcite{kong2026training}{{18}{2026}{{Kong et~al\mbox  {.}}}{{}}}
 \bibcite{kushner1967stochastic}{{19}{1967}{{Kushner}}{{}}}
+\@writefile{toc}{\contentsline {section}{References}{19}{section*.37}\protected@file@percent }
 \bibcite{lechner2022stability}{{20}{2022}{{Lechner et~al\mbox  {.}}}{{}}}
-\@writefile{toc}{\contentsline {section}{References}{19}{section*.38}\protected@file@percent }
 \bibcite{lindemann2023conformal}{{21}{2023}{{Lindemann et~al\mbox  {.}}}{{}}}
 \bibcite{lorden1971procedures}{{22}{1971}{{Lorden}}{{}}}
 \bibcite{madry2018towards}{{23}{2018}{{Madry et~al\mbox  {.}}}{{}}}
@@ -345,8 +345,8 @@
 \bibcite{zikelic2023learning}{{50}{2023}{{{\v {Z}}ikeli{\'c} et~al\mbox  {.}}}{{}}}
 \newlabel{tocindent-1}{0pt}
 \newlabel{tocindent0}{0pt}
-\newlabel{tocindent1}{9.29999pt}
-\newlabel{tocindent2}{16.14998pt}
+\newlabel{tocindent1}{6.95pt}
+\newlabel{tocindent2}{13.79999pt}
 \newlabel{tocindent3}{0pt}
 \newlabel{tocindent4}{0pt}
 \newlabel{tocindent5}{0pt}

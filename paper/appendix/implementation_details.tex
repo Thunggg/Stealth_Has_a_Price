@@ -1,4 +1,6 @@
 \section{Implementation Details and Reproducibility}
 \label{app:impl}
 
-Package \texttt{stealth\_emonitor} provides finite chains, certificates, attacks, monitors, PPO/LQR2D PAC calibration, and table export. Defaults follow \Cref{tab:params}: DAB ($\gamma{=}0.92, U{=}100$)~\cite{cao2026anytime}; U-L/T-L ($D/\kminus$, 31-grid $[0,0.75]$, window $100$/scale $50$)~\cite{giacobbe2026runtime}; CC-Mix ($\lambda_j{=}\kminus^{-1}2^{-j}, \rho{\in}\{1,\tfrac12,\tfrac14\}$); e-detectors ($n/\alpha, n{=}H{+}\nu$); seeds 0--2 (RQ1--RQ6) and 0--4 (LQR2D).
+\begin{sloppypar}
+Package \texttt{stealth\_emonitor} provides chains, certificates, attacks, monitors (\texttt{CC-Mix-clip}, \texttt{BehaviorGuard}, \texttt{CUSUM-TD}), PPO/LQR2D calibration, and table export. Defaults follow \Cref{tab:params}: DAB ($\gamma=0.92, U=100$)~\cite{cao2026anytime}; U-L/T-L ($D/\kminus$, 31-grid $[0,0.75]$, $W=100/50$)~\cite{giacobbe2026runtime}; CC-Mix ($\lambda_j=\kminus^{-1}2^{-j}, \rho\in\{1,\tfrac12,\tfrac14\}$); e-detectors ($n/\alpha, n=H+\nu$); TemperedLRMix uses \texttt{true\_prob=None}. Artifact CSVs live under \texttt{outputs/} (\texttt{rq1}--\texttt{rq6}, \texttt{rq2b}, \texttt{rq3\_ext}, \texttt{lqr2d}; e.g., \texttt{rq3\_ccmix\_ext.csv}, \texttt{lqr2d\_results.csv}, \texttt{rq6\_safety\_gym.csv}).
+\end{sloppypar}

@@ -39,7 +39,7 @@ A monitor is a stopping time $T$ of $(\F_t)$. It has level $\alpha$ against a se
 \end{definition}
 
 \begin{definition}[Stealthy-violation game]\label{def:game}
-$\mathsf{Game}(T,\mathcal{A},x_0)$: (1) the defender publishes $T$; (2) the adversary $\mathcal{A}$, who knows $V$, $P$ and $T$, chooses an adaptive law $\Qa$; (3) a path is drawn from $\Qa_{x_0}$. The adversary wins if $\tau<\infty$ and $T\ge\tau$ (the violation is not pre-empted). Its advantage is the \emph{violation-before-alarm} probability $\VBA_T(\Qa)=\Qa(\tau<\infty,\;T\ge\tau)$, and its stealth cost is $\KL(\Qa\|\Pn)$. A violation with $T>\tau$ is \emph{silent} (no alarm even at the violating step).
+$\mathsf{Game}(T,\mathcal{A},x_0)$: (1) the defender publishes $T$; (2) the adversary $\mathcal{A}$, who knows $V$, $P$ and $T$, chooses an adaptive law $\Qa$; (3) a path is drawn from $\Qa_{x_0}$. The outcome partitions violations ($\tau<\infty$) into \emph{pre-empted} ($T<\tau$), \emph{caught-at-violation} ($T=\tau$), and \emph{silent} ($T>\tau$). The adversary wins whenever $\tau<\infty$ and $T\ge\tau$ (violation not pre-empted), with advantage $\VBA_T(\Qa)=\Qa(\tau<\infty,\;T\ge\tau)$ and stealth cost $\KL(\Qa\|\Pn)$.
 \end{definition}
 
 \noindent Prior monitors~\cite{giacobbe2026runtime,cao2026anytime} are level-$\alpha$ in this sense, without bounding $\VBA$~\cite[Remark~5]{cao2026anytime}; the next sections characterise $\VBA$ via $V$, $\alpha$, and KL stealth cost.
