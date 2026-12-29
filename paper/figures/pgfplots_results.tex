@@ -60,10 +60,10 @@
 \addplot[hsOrange, mark=triangle*, mark size=1.8pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav3d-h_Direct.csv};
 \addlegendentry{Direct, Nav-3D}
 \addplot[hsGray, dashed, mark=o, mark size=1.4pt] table[x=eps_alpha, y=pre, col sep=comma] {\resdir/plot_rq2_nav2d-h_LR-mixK3.csv};
-\addlegendentry{LR-Mix, Nav-2D}
+\addlegendentry{LR-Mix, Nav-2D (oracle class, model)}
 \end{axis}
 \end{tikzpicture}\\[2pt]
-\pgfplotslegendfromname{rqtwoalegend}}
+\resizebox{\linewidth}{!}{\pgfplotslegendfromname{rqtwoalegend}}}
 
 \newcommand{\figRQtwoB}{%
 \begin{tikzpicture}
