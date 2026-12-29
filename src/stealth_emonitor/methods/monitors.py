@@ -98,7 +98,8 @@ class CCMix(Monitor):
 
     def update(self, Vp, Vn, active, info=None):
         d = Vn - Vp                                                     # line 1
-        violated = active & (d < -self.km - 1e-12)                       # line 2
+        zero_pos = (len(self.rhos) > 0) & (Vp <= 0.0) & (d > 0.0)       # line 6 V=0, D>0 -> ALARM
+        violated = active & ((d < -self.km - 1e-12) | zero_pos)         # line 2 + line 6 guard
         rel_lam = np.where(Vp[:, None] > 0.0,
                            self.rhos[None] / np.maximum(Vp, 1e-12)[:, None], 0.0)
         lam = np.concatenate([np.broadcast_to(self.lams, (len(Vp), len(self.lams))), rel_lam], 1)

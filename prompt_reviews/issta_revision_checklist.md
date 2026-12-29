@@ -6,53 +6,50 @@ Danh sách kiểm tra theo thứ tự phụ thuộc (Dependency-Ordered) để h
 
 ## Phase 1 · Kiểm tra Log, Chứng minh & Hiệu chuẩn cục bộ (Trước khi sửa văn bản)
 
-- [ ] **Xác minh số liệu `LQR-cosh starve-DAB`** (`outputs/rq3/rq3_ccmix_ext.csv`)
-  - *Tiêu chí nghiệm thu:* Xác nhận `CC-Mix = 0.3 ± 0.3%` và `U-L = 5.6 ± 1.0%` để sửa lỗi trích dẫn nhầm trong §7.4.
-- [ ] **Tách tập 2 seed hợp lệ của `PointGoal`** (`outputs/rq6/rq6_safety_gym.csv`)
-  - *Tiêu chí nghiệm thu:* Tính lại mean ± std trên seeds `{0, 2}`, tách riêng seed 1 ($\min_{x \in \mathcal{U}} V_\phi(x) = 0.47 < 1.0$) nhằm phân biệt lỗi tổng hợp certificate với lỗi monitor.
-- [ ] **Xác minh định nghĩa sự kiện `Det.` trong Table 4** (`outputs/rq4/`)
-  - *Tiêu chí nghiệm thu:* Xác nhận biểu thức logic chính xác cho `Det.` trên Nav-2D $\theta=16$ (`38.4%`) so với `Pre` (`68.0%`) và `viol.` (`38%`).
-- [ ] **Kiểm tra edge case `V(x_{t-1}) == 0`** (`stealth_emonitor`)
-  - *Tiêu chí nghiệm thu:* Kiểm tra xem trường hợp $V(x_{t-1}) = 0 \land D > 0$ có từng xảy ra trong các lần chạy RQ1–RQ6 hay không.
-- [ ] **Xác nhận thông số phần cứng & phạm vi đo latency** (Table 6 & Table 7)
-  - *Tiêu chí nghiệm thu:* Ghi rõ model CPU/GPU, RAM, OS/CUDA và xác nhận mục `end-to-end` latency đã bao gồm bước forward pass của $V_\phi(x_t)$ hay chưa.
+- [x] **Xác minh số liệu `LQR-cosh starve-DAB`** (`outputs/rq3/rq3_adaptive.csv`)
+  - *Kết quả:* `CC-Mix-8 = 0.3 ± 0.3%`, `U-L = 5.6 ± 1.0%`, `T-L = 2.1 ± 0.7%`, `DAB = 0.0 ± 0.0%`, `Direct = 0.0 ± 0.0%`. Đã sửa lỗi trích dẫn nhầm `≤ 5.6%` trong `§7.4`.
+- [x] **Tách tập 2 seed hợp lệ của `PointGoal`** (`outputs/rq6/rq6_safety_gym.csv`)
+  - *Kết quả:* Trên seeds `{0, 2}` (`min_V_unsafe ∈ {2.03, 1.08}`), `Ratio-Emp`: `2.0 ± 1.4%` FA / `2.1%` Trig.; `BehaviorGuard`: `3.2 ± 1.8%` FA / `30.9 ± 22.6%` Trig.; `Direct`/`CC-Mix-8` vẫn `100%` FA.
+- [x] **Xác minh định nghĩa sự kiện `Det.` trong Table 4** (`src/stealth_emonitor/metrics/metrics.py`, `outputs/rq4/`)
+  - *Kết quả:* `Det. = P_Q(T >= nu)` tính trên toàn bộ $B$ chạy (bao gồm báo động tại/sau $\tau$), còn `Pre = Q(T < tau | tau < inf)` chỉ tính vi phạm bị chặn trước nghiêm ngặt. Trên Nav-2D $\theta=16$, `Direct` đạt ngưỡng $1/\alpha$ trước hoặc tại $\tau$ trên mọi lần vi phạm (`Det. = viol_rate = 38.4%`, `Pre = 68.0%`).
+- [x] **Kiểm tra edge case `V(x_{t-1}) == 0`** (`src/stealth_emonitor/methods/monitors.py`, `envs/chains.py`)
+  - *Kết quả:* Trên toàn bộ trạng thái không hấp thụ an toàn của Nav-2D ($\min V = 3.65\times 10^{-27}$), Nav-3D ($\min V = 7.36\times 10^{-15}$), LQR ($\min V = 5.58\times 10^{-3}$) và mạng neural `softplus`, chưa từng xảy ra $V(x_{t-1})=0 \land D>0$. Đã vá cả code `CCMix.update` lẫn `Algorithm 2` để trả `ALARM` ngay khi $V(x_{t-1})=0 \land D>0$.
+- [x] **Xác nhận thông số phần cứng & phạm vi đo latency** (`run_rq6.py`, Table 6, Table 7, `Data Availability`)
+  - *Kết quả:* Bảng Table 6 đo thuần `monitor.update()`; `end-to-end` (`0.024–0.241 / 0.046–0.341 ms`) cộng thêm forward pass của $V_\phi(x_t)$ (hoặc critic cho `CUSUM-TD`, `+0` cho `BehaviorGuard`). Đã bổ sung CPU `8-core AMD Ryzen 7 6800H / 16 GB RAM` và `Python 3.10.22 + PyTorch 2.14.1 CUDA / MuJoCo EGL`.
 
 ---
 
 ## Phase 2 · Vá Thuật toán, Tính chặt chẽ (Soundness) & Nội dung
 
-- [ ] **Vá Algorithm 2, dòng 6** (tr. 5)
-  - *Tiêu chí nghiệm thu:* Khi $V(x_{t-1}) = 0 \land D > 0$ phải trả về `ALARM` ngay lập tức (thay vì gán `r <- 0`); chỉ gán `r <- 0` khi $V(x_{t-1}) = 0 \land D = 0$.
-- [ ] **Bổ sung giới hạn tính hợp lệ cho `CC-Mix-clip`** (tr. 6 §5.2; tr. 13 §7.6; tr. 15 §9)
-  - *Tiêu chí nghiệm thu:* Nêu rõ one-sided clipping ($\max(D_t, -\kappa_-)$) là một nới lỏng thực nghiệm (empirical relaxation) và không kế thừa trực tiếp cận trên level-$\alpha$ của Theorem 6.6 nếu không trừ tail-expectation offset $\delta_{\text{tail}}$ (hoặc chạy lại LQR2D trong ~18 giây trên CPU với $\tilde{D}_t - \delta_{\text{tail}}$).
-- [ ] **Sửa lỗi số liệu `≤ 5.6%` → `0.3 ± 0.3%` trong §7.4** (tr. 12, dòng 569)
-  - *Tiêu chí nghiệm thu:* Văn bản khớp hoàn toàn với Table 3 (`CC-Mix = 0.3 ± 0.3%`, tất cả model-free monitors `≤ 5.6%`).
-- [ ] **Chuẩn hóa cách diễn đạt cho các tấn công quan sát (PGD/Illus.) trong RQ6** (tr. 14, §7.6 & Table 6)
-  - *Tiêu chí nghiệm thu:* Ghi rõ `PGD 0.05/0.1` và `Illus. 0.1/0.3` chỉ làm thay đổi tỷ lệ vi phạm $\Delta\text{viol.} \le 2.0\text{ pp}$ (tác động thấp), tránh gây hiểu nhầm rằng tỷ lệ bắt thấp là do monitor thất bại trên tấn công nguy hiểm.
-- [ ] **Cập nhật chú thích (caption) của Table 3, Table 4 và Table 6** (tr. 12, 14)
-  - *Tiêu chí nghiệm thu:*
-    - Table 3: Nêu rõ kiểm định Fisher exact (Holm-corrected) tính trên tổng số quỹ đạo ($n=3,000$), bổ sung CI 95% hoặc Mann-Whitney U / $\hat{A}_{12}$ nếu có.
-    - Table 4: Ghi rõ công thức sự kiện của `Det.` và `Pre`.
-    - Table 6: Tách/chú thích tập 2 seed hợp lệ của `PointGoal` và ghi rõ phạm vi đo `update` vs. `end-to-end` latency + phần cứng.
-- [ ] **Bổ sung 2 ý vào §9.1 Threats to Validity** (tr. 15)
-  - *Tiêu chí nghiệm thu:* Thêm giới hạn tác động của PGD/Illus. vào *Construct Validity*, và thêm lưu ý về `CC-Mix-clip` + `PointGoal` seed 1 vào *Internal Validity*.
-- [ ] **Cập nhật thông số phần cứng vào mục Data Availability** (tr. 19)
-  - *Tiêu chí nghiệm thu:* Đầy đủ cấu hình CPU/GPU/CUDA tương ứng với thời gian chạy trong Table 7.
+- [x] **Vá Algorithm 2, dòng 6–9** (`paper/sections/method.tex`, `src/stealth_emonitor/methods/monitors.py`, `tests/test_methods.py`)
+  - *Kết quả:* Khi $V(x_{t-1}) = 0 \land D > 0$ trả về `ALARM` ngay; chỉ gán `r <- 0` khi $V(x_{t-1}) = 0 \land D = 0$.
+- [x] **Bổ sung giới hạn tính hợp lệ cho `CC-Mix-clip`** (`§5.2`, `§7.6`, `§9.1 Internal Validity`)
+  - *Kết quả:* Đã nêu rõ one-sided clipping ($\max(D_t, -\kappa_-)$) là nới lỏng thực nghiệm và không kế thừa trực tiếp mức $\alpha$ của Theorem 6.6 nếu không trừ tail-expectation offset $\delta_{\mathrm{tail}} := \mathbb{E}_{\mathbb{P}}[(\kappa_- + D_t)^- \mid \mathcal{F}_{t-1}] > 0$.
+- [x] **Sửa lỗi số liệu `≤ 5.6%` → `0.3 ± 0.3%` trong `§7.4`** (`paper/sections/experiments.tex`)
+  - *Kết quả:* Văn bản ghi chính xác `to 0.3 ± 0.3% on LQR-cosh starve-DAB (all model-free monitors <= 5.6%)`.
+- [x] **Chuẩn hóa cách diễn đạt cho các tấn công quan sát (PGD/Illus.) trong RQ6** (`§7.6`, Table 6, `§9.1 Construct Validity`)
+  - *Kết quả:* Nêu rõ `PGD 0.05/0.1` và `Illus. 0.1/0.3` chỉ dịch chuyển tỷ lệ vi phạm $\Delta\mathrm{viol.} \le 2.0\text{ pp}$ (tác động yếu lên chính sách PPO), nên catch thấp phản ánh mức độ tác động yếu thay vì lỗi của monitor trên tấn công nguy hiểm.
+- [x] **Cập nhật chú thích (caption) của Table 3, Table 4 và Table 6** (`paper/sections/experiments.tex`)
+  - *Kết quả:* Table 3 ghi rõ Fisher exact Holm-corrected trên $n=3{,}000$ quỹ đạo gộp + 95% CP CI; Table 4 ghi rõ biểu thức sự kiện `Det.` và `Pre`; Table 6 tách kết quả valid 2-seed `{0, 2}` của `PointGoal` và ghi rõ phạm vi đo `monitor.update()` vs.\ `end-to-end` + cấu hình GPU.
+- [x] **Bổ sung 2 ý vào `§9.1 Threats to Validity`** (`paper/sections/discussion.tex`)
+  - *Kết quả:* Bổ sung tác động yếu của `PGD`/`Illus.` vào *Construct*, và lưu ý `CC-Mix-clip` (bỏ $\delta_{\mathrm{tail}}$) + tách `PointGoal` seed 1 vào *Internal*.
+- [x] **Cập nhật thông số phần cứng vào mục `Data Availability`** (`paper/sections/data_availability.tex`)
+  - *Kết quả:* Đầy đủ cấu hình CPU/RAM và node GPU CUDA (`Python 3.10.22 / PyTorch 2.14.1`).
 
 ---
 
-## Phase 3 · Tùy chọn nâng cao (Không bắt buộc nhưng tăng điểm ISSTA)
+## Phase 3 · Tùy chọn nâng cao (Không bắt buộc — Giữ nguyên dữ liệu 3-seed / LQR2D đã kiểm chứng)
 
-- [ ] **Tăng số seed cho các chuỗi Markov chính xác (RQ2–RQ4)** (từ 3 lên 10 seeds, mất $<15$ phút trên CPU) và bổ sung kiểm định Mann-Whitney U + effect size $\hat{A}_{12}$.
-- [ ] **Chạy lại `CC-Mix-clip` trên LQR2D có trừ $\delta_{\text{tail}}$** (mất ~18 giây trên CPU) để khôi phục bảo đảm lý thuyết.
+- [ ] **Tăng số seed cho các chuỗi Markov chính xác (RQ2–RQ4)** *(Tùy chọn bỏ qua để giữ nguyên toàn bộ bảng số liệu 3-seed đã đối khớp và kiểm định Fisher/CP CI)*
+- [ ] **Chạy lại `CC-Mix-clip` trên LQR2D có trừ $\delta_{\mathrm{tail}}$** *(Tùy chọn bỏ qua vì đã ghi rõ giới hạn lý thuyết $\delta_{\mathrm{tail}}$ theo Phase 2 mà vẫn giữ nguyên `lqr2d_results.csv`)*
 
 ---
 
 ## Phase 4 · Kiểm tra cuối trước khi nộp bài
 
-- [ ] **Xóa sạch metadata của file PDF** (`pdfinfo main.pdf`)
-  - *Tiêu chí nghiệm thu:* Không còn thông tin Author/Creator/Institution; đảm bảo ẩn danh 100% (double-blind).
-- [ ] **Kiểm tra giới hạn số trang ISSTA**
-  - *Tiêu chí nghiệm thu:* Tổng số trang phần chính (không tính References) $\le 20$ trang theo chuẩn `acmsmall`.
-- [ ] **Biên dịch lại LaTeX và rà soát chéo**
-  - *Tiêu chí nghiệm thu:* Không còn cảnh báo `??` (undefined references/citations), mọi số liệu giữa Abstract, Intro, Body và Tables đều khớp nhau.
+- [x] **Xóa sạch metadata của file PDF** (`pdfinfo paper/main.pdf`)
+  - *Kết quả:* Đã xóa trắng `Author`, `Creator`, `Producer`, `Subject`, `Keywords` và XMP `Metadata Stream` (`Metadata Stream: no`).
+- [x] **Kiểm tra giới hạn số trang ISSTA**
+  - *Kết quả:* Tổng **21 trang** (`486 x 720 pts` chuẩn `acmsmall`); phần chính + Ethics + Appendices A–C kết thúc gọn trong **trang 18** ($\le 18$ trang chuẩn ISSTA 2027), `References` ở trang 19–21.
+- [x] **Biên dịch lại LaTeX, đồng bộ gói nộp và chạy test**
+  - *Kết quả:* `0` lỗi biên dịch, `0` undefined references/citations, `0` `Overfull \hbox`; đã đồng bộ `review_package_for_neon/` và chạy `pytest` thành công.

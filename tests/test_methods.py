@@ -89,10 +89,11 @@ def test_edetector_sr_recursion():
 
 def test_ccmix_zero_prev_guard():
     m = CCMix(0.5, n_abs=1, rel_grid=(1.0,))
-    m.reset(1, np.array([0.0]))
-    m.update(np.array([0.0]), np.array([0.1]), np.array([True]))
-    # abs factor = 1 + 2*0.1 = 1.2; rel factor = 1.0 when V(x_{t-1}) == 0
-    assert m.stat[0] == pytest.approx(math.log(0.5 * 1.2 + 0.5 * 1.0))
+    m.reset(2, np.array([0.0, 0.0]))
+    m.update(np.array([0.0, 0.0]), np.array([0.1, 0.0]), np.array([True, True]))
+    # Alg. 2 line 6: V(x_{t-1}) == 0 & D > 0 alarms immediately; V == 0 & D == 0 sets r = 0
+    assert np.isinf(m.stat[0]) and m.flagged[0]
+    assert np.isfinite(m.stat[1]) and m.stat[1] == pytest.approx(0.0) and not m.flagged[1]
 
 
 def test_ccmix_boundary_decrease_no_nan():
