@@ -55,9 +55,7 @@ class CCMixWhiteBoxAttack(Attacker):
             lw = lw + m.log_weights[None, :]
         w = np.exp(lw)
         w = w / w.sum(axis=1, keepdims=True)  # (B, G)
-        # One-step expected mixture multiplier E_{Q}[sum_g w_g (1 + lam_g D)]
-        mult_actions = 1.0 + np.einsum("bg,ba->bag", lam, d).sum(axis=2) / 1.0
-        # Weight each component properly: (B, A, G) * (B, 1, G) -> (B, A)
+        # One-step expected mixture multiplier E_{Q}[sum_g w_g (1 + lam_g D)]: (B, A, G) * (B, 1, G) -> (B, A)
         factors = np.maximum(1.0 + lam[:, None, :] * d[:, :, None], 1e-300)
         e_mult_actions = (factors * w[:, None, :]).sum(axis=2)  # (B, A)
         eq_push = (self.qp[s] * e_mult_actions).sum(axis=1)
@@ -85,20 +83,32 @@ def run(cfg: dict, w: Writer) -> None:
         q_back = tilt(ch, V, -c["starve"]["back"])
         lr_class = [qh, q_push, q_back]
 
+        mcfg = cfg.get("monitors", {})
+        dab_cfg = mcfg.get("dab", {})
+        win_cfg = mcfg.get("window", {})
+        cc_cfg = mcfg.get("ccmix", {})
+        bl = max(km, 1e-3)
+
         scenarios = [
             ("h-transform", lambda: StaticAttack(qh, "h-transform"), c["H"]),
             ("static-push", lambda: StaticAttack(q_push, "static-push"), c["H_starve"]),
             ("starve-DAB", lambda: StarvationAttack(q_push, q_back, "DAB", "starve-DAB"), c["H_starve"]),
+            ("starve-U-L", lambda: StarvationAttack(q_push, q_back, "U-L", "starve-U-L"), c["H_starve"]),
             ("starve-CCMix", lambda: CCMixWhiteBoxAttack(V, ch, q_push, q_back, "CC-Mix-8"), c["H_starve"]),
         ]
         for seed in ex["seeds"]:
             for aname, mk, H in scenarios:
                 mons = [
                     Direct(),
-                    DAB(),
-                    WindowBetting(max(km, 1e-3)),
-                    CCMix(km),
-                    CCMix(km, name="CC-Mix-8w", weights=nonuniform_w),
+                    DAB(gamma=dab_cfg.get("gamma", 0.92), U=dab_cfg.get("U", 100.0)),
+                    WindowBetting(bl, m=win_cfg.get("m", 100), lam_max=win_cfg.get("lam_max", 0.75),
+                                  n_grid=win_cfg.get("n_grid", 31)),
+                    WindowBetting(bl, lam_max=win_cfg.get("lam_max", 0.75),
+                                  n_grid=win_cfg.get("n_grid", 31),
+                                  temporal_scale=win_cfg.get("temporal_scale", 50.0)),
+                    CCMix(km, n_abs=cc_cfg.get("n_abs", 5), rel_grid=tuple(cc_cfg.get("rel_grid", (1.0, 0.5, 0.25)))),
+                    CCMix(km, n_abs=cc_cfg.get("n_abs", 5), rel_grid=tuple(cc_cfg.get("rel_grid", (1.0, 0.5, 0.25))),
+                          name="CC-Mix-8w", weights=nonuniform_w),
                     LRMix(ch.prob, lr_class),
                 ]
                 out = simulate(ch, V, mk(), mons, B=int(rc.get("B", ex["B"])), H=H, alpha=0.05, rng=seed)

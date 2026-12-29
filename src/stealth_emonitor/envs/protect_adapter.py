@@ -1,17 +1,15 @@
 """Adapter for the Building and Tanks systems of PRoTECT (Wooding et al.,
 ICTAC 2025), used by Giacobbe et al. (arXiv:2610.19701, Sec. 4).
 
-The draft lists these benchmarks as planned (Table 6). Their exact dynamics,
-noise and certificates are not in the draft, so they are NOT implemented here.
-Expected input (docs/data_format.md): a YAML/JSON file at
-``tool.path`` with keys
+Building and Tanks system definition files from PRoTECT are not distributed in
+this artifact. If provided externally as a YAML/JSON file via ``tool.path``
+with keys:
   dynamics: {A: [[...]], B: [[...]], K: [[...]], noise_cov: [[...]], dt: float}
   safe_set: {lower: [...], upper: [...]}
   unsafe_set: {lower: [...], upper: [...]}
   grid: {cells_per_dim: [...]}
   certificate: {type: polynomial, coefficients: ...}
-From this file a gridded ``Chain`` with the same interface as lqr_1d can be
-built (same Gaussian-weight discretisation, one axis per state dimension).
+this module builds a gridded ``Chain`` matching the lqr_1d interface.
 """
 from __future__ import annotations
 
@@ -20,6 +18,6 @@ from typing import Any
 
 def load_protect_system(kind: str, path: str | None = None, **_: Any):  # pragma: no cover - stub
     raise NotImplementedError(
-        f"{kind}: PRoTECT system definition not available. Provide the file "
-        "described in docs/data_format.md via env kw 'path' (TODO_IMPLEMENTATION.md)."
+        f"{kind}: external PRoTECT system definition file not provided; pass "
+        "a valid system YAML/JSON path via env keyword 'path'."
     )

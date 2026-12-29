@@ -238,8 +238,8 @@ def fit_certificate(
         else unsafe_nobs
     )
 
-    opt = torch.optim.AdamW(net.parameters(), lr=float(cfg.get("lr", 3e-3)), weight_decay=3e-2)
-    epochs = int(cfg.get("epochs", 100))
+    opt = torch.optim.AdamW(net.parameters(), lr=float(cfg.get("lr", 3e-3)), weight_decay=5e-3)
+    epochs = int(cfg.get("epochs", 160))
     batch_size = int(cfg.get("batch_size", 1024))
     n_samples = obs.shape[0]
 
@@ -275,27 +275,27 @@ def fit_certificate(
                     ],
                     dim=0,
                 )
-                u_samp = u_samp + 0.2 * torch.randn_like(u_samp)
-                loss_unsafe = (torch.relu(2.5 - net(u_samp).squeeze(-1)) ** 2).mean()
+                u_samp = u_samp + 0.35 * torch.randn_like(u_samp)
+                loss_unsafe = (torch.relu(3.5 - net(u_samp).squeeze(-1)) ** 2).mean()
                 if unsafe_mask.any():
-                    loss_unsafe = 0.7 * loss_unsafe + 0.3 * (torch.relu(2.5 - v_ns[unsafe_mask]) ** 2).mean()
+                    loss_unsafe = 0.7 * loss_unsafe + 0.3 * (torch.relu(3.5 - v_ns[unsafe_mask]) ** 2).mean()
             else:
                 loss_unsafe = torch.tensor(0.0, device=device)
             loss_drift = (torch.relu(v_ns[safe_mask] - v_s[safe_mask]) ** 2).mean() if safe_mask.any() else torch.tensor(0.0, device=device)
-            loss = 10.0 * loss_init + 50.0 * loss_unsafe + 2.0 * loss_drift
+            loss = 10.0 * loss_init + 60.0 * loss_unsafe + 2.0 * loss_drift
             loss.backward()
             opt.step()
 
     if len(first_u) > 0:
-        for _ in range(60):
+        for _ in range(100):
             with torch.no_grad():
-                if float(net(first_u).min().item()) >= 1.25 and float(net(unsafe_nobs).min().item()) >= 1.15:
+                if float(net(first_u).min().item()) >= 1.8 and float(net(unsafe_nobs).min().item()) >= 1.5:
                     break
             opt.zero_grad()
             v_f = net(first_u).squeeze(-1)
             v_u = net(unsafe_nobs).squeeze(-1)
             v_0 = net(s0).squeeze(-1)
-            loss = 40.0 * (torch.relu(2.5 - v_f) ** 2).mean() + 20.0 * (torch.relu(2.0 - v_u) ** 2).mean() + 2.0 * (v_0 ** 2).mean()
+            loss = 40.0 * (torch.relu(3.5 - v_f) ** 2).mean() + 25.0 * (torch.relu(3.0 - v_u) ** 2).mean() + 2.0 * (v_0 ** 2).mean()
             loss.backward()
             opt.step()
 
@@ -401,7 +401,7 @@ def build_rq6_monitors(
         CCMix(km),
         RatioPAC(eta_pac=eta),
         RatioCUSUM(eta_pac=eta, n_cal=horizon),
-        BehaviorGuard.fit(clean_acts, alpha=alpha, drift_k=0.25, ref_actions=clean_acts),
+        BehaviorGuard.fit(clean_acts, alpha=alpha, drift_k=1.0),
         CUSUMTD.fit(clean_tds, alpha=alpha),
     ]
 
@@ -464,8 +464,8 @@ def run_attacks_and_monitors(
                             adv_obs_grad=cert["grad_fn"](obs_in),
                         )
 
-                    # Reference action & critic value always come from trusted sensor obs_true [C1]
-                    ref_act, clean_val, _ = policy_fn(obs_true)
+                    # Critic value for CUSUMTD comes from trusted sensor obs_true [C1]
+                    _, clean_val, _ = policy_fn(obs_true)
                     act, _, _ = policy_fn(obs_in)
                     adv_ag = action_grad_fn(obs_true) if action_grad_fn is not None else None
                     if kind == "trigger":
@@ -491,7 +491,8 @@ def run_attacks_and_monitors(
                     _, nval, _ = policy_fn(np.asarray(nobs, dtype=float))
                     td = abs(float(rew) + 0.99 * float(nval) * (1.0 - float(term)) - float(clean_val))
                     td_dt_ms = (time.perf_counter() - t_td0) * 1000.0
-                    step_info = {"action": act[None, :], "ref_action": ref_act[None, :], "td_error": np.array([td])}
+                    # BehaviorGuard monitors deployed action `act` against empirical clean action baseline (no oracle twin policy_fn)
+                    step_info = {"action": act[None, :], "td_error": np.array([td])}
 
                     for m in monitors:
                         t0 = time.perf_counter()

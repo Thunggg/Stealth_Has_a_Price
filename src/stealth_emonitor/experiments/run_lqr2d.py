@@ -19,7 +19,7 @@ def run(cfg: dict, w: Writer) -> None:
     H = int(rc.get("H", 120))
     alpha = float(rc.get("alpha", 0.05))
     thr = float(np.log(1.0 / alpha))
-    u_mag = float(rc.get("attack_bias", 0.04))
+    u_mag = float(rc.get("attack_bias", 0.08))
     eps_err = float(rc.get("misspec_err", 0.15))
 
     rows: list[dict] = []
@@ -44,14 +44,15 @@ def run(cfg: dict, w: Writer) -> None:
             x_probe = xn
         km = float(max(0.02, np.quantile(np.maximum(-np.concatenate(km_list), 0.0), 0.995) * 1.1))
 
+        # Consistent declared mismatch radius err=eps_err across all scenarios (no oracle scenario toggle)
         scenarios = [
-            ("nominal", env.A_cl, 0.0, 0.0),
-            ("radial_bias", env.A_cl, u_mag, 0.0),
+            ("nominal", env.A_cl, 0.0, eps_err),
+            ("radial_bias", env.A_cl, u_mag, eps_err),
             ("misspec_nom", (1.0 - eps_err) * env.A_cl, 0.0, eps_err),
         ]
         for sname, A_hat, bias, err in scenarios:
             mons = [
-                Direct(), DAB(), WindowBetting(km), CCMix(km),
+                Direct(), DAB(), WindowBetting(km), CCMix(km), CCMix(km, name="CC-Mix-clip"),
                 RatioPAC(eta_pac=eta), RatioCUSUM(eta_pac=eta, n_cal=H),
             ]
             # Vectorized LR-Mix & TemperedLRMix for continuous Gaussian kernel
@@ -78,9 +79,10 @@ def run(cfg: dict, w: Writer) -> None:
                 x_new = env.step_batch(x, rng, u_atk=u_atk)
                 xn = np.where(alive[:, None], x_new, x)
                 vn = cert.value(xn)
+                vn_clip = np.maximum(vn, vp - km)
 
                 for m in mons:
-                    m.update(vp, vn, alive)
+                    m.update(vp, vn_clip if m.name == "CC-Mix-clip" else vn, alive)
 
                 step_llr, kappa_step = env.tempered_t2_step_terms(x, xn, A_hat, atk_biases, err)
                 logl_lr = np.where(alive[:, None], logl_lr + step_llr, logl_lr)

@@ -227,16 +227,26 @@ def tables_rq5(d5: pd.DataFrame, o: _Out) -> None:
         o.tex(lines, "rq5_gamma_rows.tex")
     me = d5[d5.ablation == "model_error"]
     if not me.empty:
-        me = me.groupby(["value", "monitor"]).false_alarm.agg(["mean", "std"]).reset_index()
+        has_pc = "pre_catch" in me.columns and me["pre_catch"].notna().any()
+        me_fa = me.groupby(["value", "monitor"]).false_alarm.agg(["mean", "std"]).reset_index()
+        me_pc = me.groupby(["value", "monitor"]).pre_catch.agg(["mean", "std"]).reset_index() if has_pc else None
         lines = []
-        for v in sorted(me.value.unique()):
-            s = me[me.value == v]
+        for v in sorted(me_fa.value.unique()):
+            s = me_fa[me_fa.value == v]
             lr = s[s.monitor.str.startswith("LR")].iloc[0]
             tlr_df = s[s.monitor.str.startswith("TemperedLR")]
             cc = s[s.monitor.str.startswith("CC")].iloc[0]
             if not tlr_df.empty:
                 tlr = tlr_df.iloc[0]
-                lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(tlr['mean'], tlr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
+                if me_pc is not None:
+                    spc = me_pc[me_pc.value == v]
+                    tpc = spc[spc.monitor.str.startswith("TemperedLR")].iloc[0]
+                    lines.append(
+                        f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(tlr['mean'], tlr['std'])} "
+                        f"& {pm(tpc['mean'], tpc['std'])} & {pm(cc['mean'], cc['std'])}\\\\"
+                    )
+                else:
+                    lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(tlr['mean'], tlr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
             else:
                 lines.append(f"{100*v:.0f}\\% & {pm(lr['mean'], lr['std'])} & {pm(cc['mean'], cc['std'])}\\\\")
         o.tex(lines, "rq5_model_rows.tex")

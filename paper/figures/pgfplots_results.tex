@@ -7,7 +7,7 @@
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=4 by 1, horizontal sep=1.28cm},
-  hsplot, width=0.27\textwidth, height=0.15\textwidth]
+  hsplot, width=0.27\textwidth, height=0.14\textwidth]
 % (a) nav2d
 \nextgroupplot[title={\footnotesize (a) Nav-2D}, xlabel={$\Qa(A)$}, ylabel={$\KL(\Qa\|\Pn)$ (nats)},
   xmin=0, xmax=1.02, ymin=0, ymax=10.5, legend to name=rqonelegend, legend columns=4]
@@ -44,7 +44,7 @@
 % ---------------------------------------------------------------- RQ2 figures
 \newcommand{\figRQtwoA}{%
 \begin{tikzpicture}
-\begin{axis}[hsplot, height=0.50\linewidth, xmode=log, xlabel={$\eps/\alpha$ (certificate / FA budget)},
+\begin{axis}[hsplot, height=0.42\linewidth, xmode=log, xlabel={$\eps/\alpha$ (certificate / FA budget)},
   ylabel={pre-violation catch rate}, ymin=-0.02, ymax=1.05, xmin=0.015, xmax=40,
   legend to name=rqtwoalegend, legend columns=2]
 \addplot[name path=bnd, hsPurple, line width=1.1pt, domain=0.015:40, samples=80] {min(1,1/x)};
@@ -66,7 +66,7 @@
 
 \newcommand{\figRQtwoB}{%
 \begin{tikzpicture}
-\begin{axis}[hsplot, height=0.50\linewidth, xmode=log, ymode=log, xlabel={$\QV_{\sigma_c}$ (quadratic variation at tripwire)},
+\begin{axis}[hsplot, height=0.42\linewidth, xmode=log, ymode=log, xlabel={$\QV_{\sigma_c}$ (quadratic variation at tripwire)},
   ylabel={path KL (nats)}, xmin=0.004, xmax=1.2, ymin=0.3, ymax=60,
   legend to name=rqtwoblegend, legend columns=2]
 \addplot[hsGreen, only marks, mark=o, mark size=1.0pt, opacity=0.55] table[x=qv, y=kl, col sep=comma] {\resdir/rq2b_caught.csv};

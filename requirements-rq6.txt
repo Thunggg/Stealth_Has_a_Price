@@ -1,0 +1,10 @@
+# RQ6 GPU / Safety-Gymnasium environment (requires Python 3.10 + CUDA + MuJoCo EGL)
+# CPU benchmarks (RQ1-RQ5, RQ2b, LQR2D, RQ3-Ext) use pyproject.toml / requirements.txt (Python >= 3.11).
+gymnasium==0.28.1
+safety-gymnasium>=1.0
+stable-baselines3>=2.2
+torch>=2.1
+numpy>=1.24,<2.0
+scipy>=1.10
+pandas>=2.0
+pyyaml>=6.0

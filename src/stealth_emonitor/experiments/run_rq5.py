@@ -67,24 +67,34 @@ def model_error(cfg: dict, w: Writer, rows: list) -> None:
     ch, c = b.chain, b.cfg
     V = b.certs[rc["grid_cert"]]
     km = decrease_bound(ch, V)
+    kw0 = c["kw"]
+    # Oracle-free Gaussian TV bound from nominal gain-mismatch magnitude (never accesses true.prob)
+    tv_coeff = float(kw0["k"] * kw0["unsafe_at"] * (kw0["dt"] ** 0.5) / ((2.0 * 3.141592653589793) ** 0.5 * kw0["sigma"]))
+    q40 = tilt(ch, V, c["rq2_tilts"][1])
     for seed in ex["seeds"]:
         for loss in rc["feedback_losses"]:
-            kw = dict(c["kw"])
+            kw = dict(kw0)
             kw["feedback_loss"] = loss
             true = lqr_1d(**kw)
             qs = [h_transform(ch, b.certs["h"]), tilt(ch, V, c["rq2_tilts"][0])]
             lr = LRMix(ch.prob, qs)
-            kappa = tv_tempering_kappa(ch.prob, qs, delta=loss, true_prob=true.prob)
+            delta_tv = float(loss) * tv_coeff
+            kappa = tv_tempering_kappa(ch.prob, qs, delta=delta_tv, true_prob=None)
             tlr = TemperedLRMix(ch.prob, qs, kappa_step=kappa)
             mix = CCMix(km)
             out = simulate(true, V, StaticAttack(true.prob, "nominal'"), [lr, tlr, mix],
                            B=rc.get("B", ex["B"]), H=c["H_nominal"], rng=seed)
             w.env_steps += out["env_steps"]
+            out_atk = simulate(true, V, StaticAttack(q40, "tilt40"), [lr, tlr],
+                               B=rc.get("B", ex["B"]), H=c["H"], rng=seed + 100)
+            w.env_steps += out_atk["env_steps"]
             for n in [lr.name, tlr.name, mix.name]:
                 r = sweep_alpha(out, [n], [0.05])[0]
-                rows.append(dict(ablation="model_error", value=loss, attack="none", seed=seed,
-                                 monitor=n, false_alarm=r["alarm_rate"]))
-            LOG.info("rq5 model error loss=%g seed=%d", loss, seed)
+                pre = (sweep_alpha(out_atk, [n], [0.05])[0]["pre_catch_given_viol"]
+                       if n in (lr.name, tlr.name) else float("nan"))
+                rows.append(dict(ablation="model_error", value=loss, tv_delta=delta_tv, attack="none",
+                                 seed=seed, monitor=n, false_alarm=r["alarm_rate"], pre_catch=pre))
+            LOG.info("rq5 model error loss=%g tv_delta=%.5f seed=%d", loss, delta_tv, seed)
 
 
 def run(cfg: dict, w: Writer) -> None:
