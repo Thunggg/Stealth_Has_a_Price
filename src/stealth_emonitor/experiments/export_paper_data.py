@@ -34,7 +34,11 @@ class SyntheticExportRefused(RuntimeError):
 def pm(m, s, best=False, pct=True):
     f = 100 if pct else 1
     s = 0.0 if s is None or (isinstance(s, float) and np.isnan(s)) else s
-    txt = f"{m*f:.1f}\\,$\\pm$\\,{s*f:.1f}" if pct else f"{m:.2f}"
+    if pct:
+        val = min(99.9, m * f) if m < 1.0 - 1e-12 else m * f
+        txt = f"{val:.1f}\\,$\\pm$\\,{s*f:.1f}"
+    else:
+        txt = f"{m:.2f}"
     return f"\\textbf{{{txt}}}" if best else txt
 
 
@@ -356,42 +360,51 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
     mon_order = ["Direct", "DAB", "U-L", "CC-Mix-8", "Ratio-PAC", "Ratio-CUSUM", "BehaviorGuard", "CUSUM-TD"]
     mon_disp = {"Ratio-PAC": "Ratio-Emp"}
     att_cols = ["pgd_eps0.05", "pgd_eps0.1", "illusory_kl0.1", "illusory_kl0.3", "trigger", "starve"]
-    g = d6.groupby(["env", "attack", "monitor"]).agg(
-        fa_m=("false_alarm", "mean"), fa_s=("false_alarm", "std"),
-        pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
-    ).reset_index()
-    lat = d6.groupby(["env", "monitor"])[["p50_latency_ms", "p99_latency_ms"]].mean().reset_index()
     att_all = ["nominal"] + att_cols
-    vr_att = d6.groupby(["env", "attack"])["viol_rate"].mean()
-    min_vu = d6.groupby("env")["min_v_unsafe"].min() if "min_v_unsafe" in d6.columns else pd.Series(dtype=float)
     lines = []
     envs = [e for e in ["SafetyPointGoal1-v0", "SafetyCarGoal1-v0"] if e in set(d6.env.unique())]
     if not envs:
         envs = sorted(d6.env.unique())
+    has_vu = "min_v_unsafe" in d6.columns
     for ei, env in enumerate(envs):
         if ei > 0:
             lines.append("\\midrule")
+        sub_env = d6[d6.env == env]
+        bad_seeds = sorted(sub_env[sub_env["min_v_unsafe"] < 1.0]["seed"].unique().tolist()) if has_vu else []
+        valid_sub = sub_env[~sub_env["seed"].isin(bad_seeds)] if bad_seeds else sub_env
+        if valid_sub.empty:
+            valid_sub = sub_env
+            bad_seeds = []
+        g = valid_sub.groupby(["attack", "monitor"]).agg(
+            fa_m=("false_alarm", "mean"), fa_s=("false_alarm", "std"),
+            pc_m=("pre_catch_given_viol", "mean"), pc_s=("pre_catch_given_viol", "std"),
+        ).reset_index()
+        lat = valid_sub.groupby("monitor")[["p50_latency_ms", "p99_latency_ms"]].mean()
+        vr_att = valid_sub.groupby("attack")["viol_rate"].mean()
         env_tex = str(env).replace("_", "\\_")
-        if env in min_vu.index and float(min_vu.loc[env]) < 1.0:
-            env_tex += "$^\\ddagger$"
-        lines.append(f"\\multicolumn{{9}}{{l}}{{\\textit{{{env_tex}}}}}\\\\")
-        v_cells = [f"{{\\scriptsize {100 * vr_att.loc[(env, a)]:.1f}}}" if (env, a) in vr_att.index else "{\\scriptsize --}" for a in att_all]
+        if bad_seeds:
+            good_seeds = sorted(valid_sub["seed"].unique().tolist())
+            gs = ", ".join(str(int(s)) for s in good_seeds)
+            bs = ", ".join(str(int(s)) for s in bad_seeds)
+            env_hdr = f"{env_tex} (valid seeds \\{{{gs}\\}}; seed {bs}$^\\ddagger$ below)"
+        else:
+            env_hdr = env_tex
+        lines.append(f"\\multicolumn{{9}}{{l}}{{\\textit{{{env_hdr}}}}}\\\\")
+        v_cells = [f"{{\\scriptsize {100 * vr_att.loc[a]:.1f}}}" if a in vr_att.index else "{\\scriptsize --}" for a in att_all]
         lines.append("{\\scriptsize viol. (\\%)} & " + " & ".join(v_cells) + " & {\\scriptsize --}\\\\")
-        nom_vr = float(vr_att.loc[(env, "nominal")]) if (env, "nominal") in vr_att.index else np.nan
+        nom_vr = float(vr_att.loc["nominal"]) if "nominal" in vr_att.index else np.nan
         dv_cells = ["{\\scriptsize --}"] + [
-            f"{{\\scriptsize {100 * (float(vr_att.loc[(env, a)]) - nom_vr):+.1f}}}"
-            if (not np.isnan(nom_vr) and (env, a) in vr_att.index) else "{\\scriptsize --}"
+            f"{{\\scriptsize {100 * (float(vr_att.loc[a]) - nom_vr):+.1f}}}"
+            if (not np.isnan(nom_vr) and a in vr_att.index) else "{\\scriptsize --}"
             for a in att_cols
         ]
         lines.append("{\\scriptsize $\\Delta$viol. (pp)} & " + " & ".join(dv_cells) + " & {\\scriptsize --}\\\\")
         lines.append("\\cmidrule(lr){1-9}")
-        sub_g = g[g.env == env]
-        sub_lat = lat[lat.env == env].set_index("monitor")
-        present_mons = [m for m in mon_order if m in set(sub_g.monitor.unique())]
-        for m in sorted(set(sub_g.monitor.unique()) - set(present_mons)):
+        present_mons = [m for m in mon_order if m in set(g.monitor.unique())]
+        for m in sorted(set(g.monitor.unique()) - set(present_mons)):
             present_mons.append(m)
         for mon in present_mons:
-            mon_g = sub_g[sub_g.monitor == mon].set_index("attack")
+            mon_g = g[g.monitor == mon].set_index("attack")
             if "nominal" in mon_g.index and not np.isnan(mon_g.loc["nominal", "fa_m"]):
                 fa_str = pm(mon_g.loc["nominal", "fa_m"], mon_g.loc["nominal", "fa_s"])
             else:
@@ -402,8 +415,8 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
                     cells.append(pm(mon_g.loc[att, "pc_m"], mon_g.loc[att, "pc_s"]))
                 else:
                     cells.append("---")
-            if mon in sub_lat.index:
-                lat_str = f"{sub_lat.loc[mon, 'p50_latency_ms']:.3f}/{sub_lat.loc[mon, 'p99_latency_ms']:.3f}"
+            if mon in lat.index:
+                lat_str = f"{lat.loc[mon, 'p50_latency_ms']:.3f}/{lat.loc[mon, 'p99_latency_ms']:.3f}"
             else:
                 lat_str = "---"
             mon_tex = str(mon_disp.get(mon, mon)).replace("_", "\\_")
@@ -417,6 +430,28 @@ def tables_rq6(d6: pd.DataFrame, o: _Out) -> None:
                 mon_tex = f"{mon_tex}$^\\dagger$"
                 cells = [f"\\textcolor{{black!60}}{{\\textit{{{c}}}}}" if c != "---" else c for c in cells]
             lines.append(f"{mon_tex} & {fa_str} & {' & '.join(cells)} & {lat_str}\\\\")
+        if bad_seeds:
+            inv_sub = sub_env[sub_env["seed"].isin(bad_seeds)]
+            min_vu_bad = float(inv_sub["min_v_unsafe"].min())
+            nom_bad = float(inv_sub[inv_sub.attack == "nominal"]["viol_rate"].mean())
+            def _bad_val(mon: str, att: str, col: str) -> str:
+                r = inv_sub[(inv_sub.monitor == mon) & (inv_sub.attack == att)][col]
+                return f"{100 * float(r.mean()):.1f}" if not r.empty and not np.isnan(r.mean()) else "--"
+            bs_lbl = ",".join(str(int(s)) for s in bad_seeds)
+            diag_cells = [
+                f"{_bad_val('Ratio-PAC', 'nominal', 'false_alarm')}/{_bad_val('BehaviorGuard', 'nominal', 'false_alarm')}",
+                "--",
+                f"{_bad_val('Ratio-PAC', 'pgd_eps0.1', 'pre_catch_given_viol')}/{_bad_val('BehaviorGuard', 'pgd_eps0.1', 'pre_catch_given_viol')}",
+                "--", "--",
+                f"{_bad_val('Ratio-PAC', 'trigger', 'pre_catch_given_viol')}/{_bad_val('BehaviorGuard', 'trigger', 'pre_catch_given_viol')}",
+                f"{_bad_val('Ratio-PAC', 'starve', 'pre_catch_given_viol')}/{_bad_val('BehaviorGuard', 'starve', 'pre_catch_given_viol')}",
+                f"nom.{100*nom_bad:.1f}\\%",
+            ]
+            lines.append("\\cmidrule(lr){1-9}")
+            lines.append(
+                f"{{\\scriptsize Seed {bs_lbl}$^\\ddagger$ ($V_\\U{{=}}{min_vu_bad:.2f}$, RE/BG)}} & "
+                + " & ".join(f"{{\\scriptsize {c}}}" for c in diag_cells) + "\\\\"
+            )
     o.tex(lines, "rq6_rows.tex")
 
 

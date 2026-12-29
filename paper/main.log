@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.9.28)  29 DEC 2026 10:31
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.9.28)  29 DEC 2026 11:35
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1728,6 +1728,18 @@ LaTeX Font Info:    Font shape `LMX/ntxexx/b/n' will be
 (Font)              scaled to size 9.0pt on input line 87.
 LaTeX Font Info:    Font shape `LMX/ntxexx/b/n' will be
 (Font)              scaled to size 6.6pt on input line 87.
+LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 87
+.
+
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/inconsolata\t1zi4.fd
+File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
+)
+LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
+(Font)              scaled to size 9.0pt on input line 87.
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `zi4' (encoding: T1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
 LaTeX Font Info:    Trying to load font information for TS1+LinuxLibertineT-TLF
  on input line 87.
 
@@ -1802,16 +1814,16 @@ LaTeX Font Info:    Font shape `LMX/ntxexx/b/n' will be
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/it' will be
 (Font)              scaled to size 10.0pt on input line 6.
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/m/n' will be
-(Font)              scaled to size 7.0pt on input line 10.
+(Font)              scaled to size 7.0pt on input line 8.
  [1.1{C:/Users/ASUS/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/
 ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn_76gpa5.enc}{C
 :/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn_25tcs
 q.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lb
-tn_oexx6f.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libe
-rtine/lbtn_naooyc.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dv
-ips/libertine/lbtn_nh77jq.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/font
-s/enc/dvips/libertine/lbtn_7grukw.enc}]
-(figures/fig_overview.tex
+tn_oexx6f.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/inco
+nsolata/i4-t1-4.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvip
+s/libertine/lbtn_naooyc.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/
+enc/dvips/libertine/lbtn_nh77jq.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTe
+X/fonts/enc/dvips/libertine/lbtn_7grukw.enc}] (figures/fig_overview.tex
 LaTeX Font Info:    Trying to load font information for U+fontawesomefree3 on i
 nput line 31.
 
@@ -1826,10 +1838,12 @@ LaTeX Font Info:    Font shape `T1/LinuxBiolinumT-TLF/b/n' will be
 (Font)              scaled to size 9.0pt on input line 15.
 LaTeX Font Info:    Font shape `T1/LinuxLibertineT-TLF/b/n' will be
 (Font)              scaled to size 10.0pt on input line 22.
+LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
+(Font)              scaled to size 10.0pt on input line 24.
 )
 (sections/background.tex
 LaTeX Font Info:    Font shape `T1/LinuxBiolinumT-TLF/m/n' will be
-(Font)              scaled to size 8.0pt on input line 6.
+(Font)              scaled to size 8.0pt on input line 1.
  [2.2{C:/Program Files/MiKTeX/fonts/enc/dvips/fontawesome5/fa5free3.enc}{C:/Pro
 gram Files/MiKTeX/fonts/enc/dvips/fontawesome5/fa5free0.enc}]) (sections/threat
 _model.tex (figures/fig_threat_model.tex)
@@ -2016,21 +2030,21 @@ ine 42.
 
 Class acmart Warning: A possible image without description on input line 47.
 
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 50.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 50.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 50.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 50.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 50.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 50.
 [4.4{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbtn
 _edcawa.enc}{C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libert
 ine/lbtn_fygcup.enc}]
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 50.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 50.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 50.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 50.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 50.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 50.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 53.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -2123,18 +2137,6 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 61.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 61.
-LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 61
-.
-
-(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/inconsolata\t1zi4.fd
-File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
-)
-LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 10.0pt on input line 61.
-Package microtype Info: Loading generic protrusion settings for font family
-(microtype)             `zi4' (encoding: T1).
-(microtype)             For optimal results, create family-specific settings.
-(microtype)             See the microtype manual for details.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 61.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -2147,94 +2149,92 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 61.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 61.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 64.
-
-[5.5
+ [5.5
 pdfTeX warning (ext4): destination with the same identifier (name{figure.captio
 n.13}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
+l.62 
      
 pdfTeX warning (ext4): destination with the same identifier (name{figure.captio
 n.13}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
+l.62 
      
 pdfTeX warning (ext4): destination with the same identifier (name{ALG@line.1}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
+l.62 
      
 pdfTeX warning (ext4): destination with the same identifier (name{ALG@line.2}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
+l.62 
      {C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertine/lbt
 n_ncsllp.enc}
 pdfTeX warning (ext4): destination with the same identifier (name{ALG@line.3}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
+l.62 
      
 pdfTeX warning (ext4): destination with the same identifier (name{ALG@line.4}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
+l.62 
      
 pdfTeX warning (ext4): destination with the same identifier (name{ALG@line.5}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
+l.62 
      
 pdfTeX warning (ext4): destination with the same identifier (name{ALG@line.6}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
+l.62 
      
 pdfTeX warning (ext4): destination with the same identifier (name{ALG@line.7}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.65 
-     {C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/inconsolata/i
-4-t1-4.enc}]
+l.62 
+     ]
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 64.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 67.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -2312,11 +2312,11 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 25.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 25.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 28.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 28.
  [6.6]
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 28.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 28.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 31.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -2479,15 +2479,15 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 77.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 77.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 80.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 80.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 80.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 80.
  [7.7]
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 80.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 80.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 80.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 80.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 85.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -2640,21 +2640,21 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 109.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 109.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 112.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 112.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 112.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 112.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 112.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 112.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 112.
  [8.8]
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 112.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 112.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 112.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 112.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 112.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 112.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 112.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 114.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -2748,6 +2748,7 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 19.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 19.
+
 [9.9]
 PGFPlots: reading {code/results/rq1_bound_nav2d_h.csv}
 PGFPlots: reading {code/results/rq1_bound_nav2d_Vdelta.csv}
@@ -3091,10 +3092,28 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 62.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 62.
-LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 9.0pt on input line 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
 LaTeX Font Info:    Font shape `T1/LinuxBiolinumT-TLF/m/it' will be
 (Font)              scaled to size 9.0pt on input line 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 62.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 62.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -3409,12 +3428,11 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 75.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 75.
- [10.10]
+ [10.10] [11.11]
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 77.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 77.
- [11.11]
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 84.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -4023,6 +4041,10 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 120.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 120.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 120.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 120.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 147.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
@@ -4281,14 +4303,6 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 162.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 162.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 162.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 162.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 162.
-LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 162.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 172.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
@@ -4407,41 +4421,27 @@ rmal on input line 12.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 12.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 16.
+rmal on input line 14.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 14.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 18.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 18.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 19.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 19.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 19.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 19.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 19.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 19.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 19.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 19.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 20.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 20.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 20.
+rmal on input line 21.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 20.
+rmal on input line 21.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 20.
+rmal on input line 21.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 20.
+rmal on input line 21.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 20.
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 21.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
@@ -4465,16 +4465,6 @@ rmal on input line 23.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 23.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 23.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 23.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 23.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 23.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
-rmal on input line 23.
-LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 24.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 24.
@@ -4502,6 +4492,34 @@ LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 25.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 25.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 26.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 26.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 26.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 26.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 26.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 26.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 26.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 27.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 27.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 27.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 27.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 27.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 27.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 27.
 )
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 172.
@@ -4572,6 +4590,8 @@ LaTeX Font Info:    Font shape `T1/zi4/b/n' will be
 (Font)              scaled to size 10.0pt on input line 177.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 177.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 177.
 ) (sections/related_work.tex
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 8.
@@ -4596,7 +4616,7 @@ ine 9.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 9.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
-ine 10.
+ine 9.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 10.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -4607,6 +4627,14 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 10.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 11.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 12.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 12.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 12.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 12.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 12.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -4652,6 +4680,20 @@ ine 15.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 15.
 ) (sections/conclusion.tex [15.15]
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 4.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 4.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 4.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 4.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 4.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 4.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 4.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 4.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -5322,6 +5364,28 @@ LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 21.
 LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
 rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
+LaTeX Font Info:    Nested math: keeping math alphabet allocation in version no
+rmal on input line 21.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 21.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -5381,6 +5445,10 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 1.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 1.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 1.
+LaTeX Font Info:    No math alphabet change to frozen version normal on input l
+ine 1.
 ) [18.18] (main.bbl
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 79.
@@ -5400,12 +5468,9 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 258.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 295.
-
-Underfull \vbox (badness 1895) has occurred while \output is active []
-
- [19.19]
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 308.
+ [19.19]
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 321.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
@@ -5428,12 +5493,12 @@ LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 583.
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 610.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [20.20]
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 624.
+
+Underfull \vbox (badness 6396) has occurred while \output is active []
+
+ [20.20]
 LaTeX Font Info:    No math alphabet change to frozen version normal on input l
 ine 661.
 )
@@ -5471,11 +5536,11 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: BDD64E9B2530093DE83BA26192A8E537;8233.
  ) 
 Here is how much of TeX's memory you used:
- 52782 strings out of 467871
- 1187623 string characters out of 5418860
- 2761572 words of memory out of 5000000
+ 52764 strings out of 467871
+ 1187167 string characters out of 5418860
+ 2762846 words of memory out of 5000000
  79280 multiletter control sequences out of 15000+600000
- 968539 words of font info for 875 fonts, out of 8000000 for 9000
+ 966807 words of font info for 863 fonts, out of 8000000 for 9000
  1302 hyphenation exceptions out of 8191
  90i,18n,131p,10092b,2880s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Program Files/MiKTeX/fonts/type1/public/fontawesome5/FontAwesome5Free-Sol
@@ -5501,9 +5566,9 @@ ts/type1/public/newtx/txexs.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fo
 nts/type1/public/newtx/txmiaX.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/
 fonts/type1/public/newtx/txsym.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX
 /fonts/type1/public/newtx/txsys.pfb>
-Output written on main.pdf (21 pages, 1041756 bytes).
+Output written on main.pdf (21 pages, 1043945 bytes).
 PDF statistics:
- 903 PDF objects out of 1000 (max. 8388607)
+ 905 PDF objects out of 1000 (max. 8388607)
  187 named destinations out of 1000 (max. 500000)
  170851 words of extra memory for PDF output out of 184870 (max. 10000000)
 
